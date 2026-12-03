@@ -1,6 +1,6 @@
 // GET /api/verify?payment_id=123        (Mercado Pago)
 // GET /api/verify?session_id=cs_live_…  (Stripe)
-// Chamada pela página de obrigado. Consulta o pagamento na API e só libera o download se estiver aprovado.
+// Consulta o pagamento direto na API (nunca confia no navegador). Usada para abrir o pedido.
 import { settings, getPayment, checkPayment, json } from '../lib/shared.js';
 import { stripeApi, checkSession } from '../lib/stripe.js';
 
@@ -27,7 +27,6 @@ export default async (req, env) => {
   if (check.approved) {
     return json({
       status: 'approved',
-      downloadUrl: cfg.downloadUrl || null,
       value: Number(p.transaction_amount),
       paymentId: String(p.id),
       emailHint: maskEmail(p.payer?.email)
@@ -53,7 +52,6 @@ async function verifyStripe(cfg, sessionId) {
   if (check.paid) {
     return json({
       status: 'approved',
-      downloadUrl: cfg.downloadUrl || null,
       value: s.amount_total / 100,
       paymentId: String(s.payment_intent || s.id),
       emailHint: maskEmail(s.customer_details?.email)

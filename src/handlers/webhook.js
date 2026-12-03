@@ -1,7 +1,9 @@
 // POST /api/webhook  (notificações do Mercado Pago)
-// Quando um pagamento desta skill é aprovado, envia o link de download por e-mail (se o Resend estiver configurado).
-// Isso cobre quem paga o Pix e fecha a aba antes de voltar ao site.
-import { settings, getPayment, checkPayment, validSignature, sendDeliveryEmail, json } from '../lib/shared.js';
+// Quando um pagamento é aprovado, abre o pedido (mesmo que o cliente feche a aba depois do Pix)
+// e, se o e-mail estiver configurado, manda ao cliente o link para enviar o vídeo.
+import { settings, getPayment, checkPayment, validSignature, json } from '../lib/shared.js';
+import { orderSettings, missingConfig } from '../lib/orders.js';
+import { ensurePaidOrder, paidOrderEmail } from './pedido.js';
 
 export default async (req, env) => {
   const cfg = settings(env);
@@ -43,11 +45,16 @@ export default async (req, env) => {
   console.log('webhook', JSON.stringify({ id: p.id, status: p.status, product: check.isProduct }));
   if (!check.approved) return json({ ok: true });
 
-  const sent = await sendDeliveryEmail(cfg, {
-    to: p.payer?.email,
-    orderId: String(p.id),
-    idempotencyKey: `pe-payment-${p.id}`
+  const o = orderSettings(env);
+  const missing = missingConfig(o);
+  if (missing) {
+    console.error('webhook: pagamento aprovado, mas', missing, p.id);
+    return json({ ok: false }, 500); // o Mercado Pago tenta de novo mais tarde
+  }
+  const { order, created } = await ensurePaidOrder(o, {
+    origem: 'mercadopago', paymentId: p.id, valor: p.transaction_amount, email: p.payer?.email || ''
   });
-  return sent ? json({ ok: true }) : json({ ok: false }, 500);
+  if (created) await paidOrderEmail(o, url.origin, order);
+  return json({ ok: true, pedido: order.id });
 };
 

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel · Profissional Edit</title>
+<meta name="theme-color" content="#06080C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06080C;--bg2:#090C12;--card:#0C1017;--line2:#263042;--ink:#F2F5F9;--mute:#B4BDCB;--dim:#8E98A8;--acc:#C6FF3D;--hi:#5B7BFF;--err:#FF6B6B;--warn:#FFB020}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 64px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:6px 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
+.brand i{width:11px;height:11px;background:var(--acc);display:inline-block;transform:rotate(45deg)}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
+p{margin:0}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim)}
+.box{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+input[type=password],input[type=text]{background:var(--bg2);border:1px solid var(--line2);border-radius:8px;color:var(--ink);font:15px Inter,system-ui,sans-serif;padding:11px 12px;min-height:44px;width:100%}
+input:focus{outline:none;border-color:var(--acc)}
+button,.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--line2);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;padding:10px 14px;border-radius:8px;cursor:pointer;text-decoration:none;min-height:42px;white-space:nowrap}
+button:hover,.b:hover{border-color:var(--acc)}
+.pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.danger{color:var(--err);border-color:rgba(255,107,107,.4)}
+.wa{color:#25D366;border-color:rgba(37,211,102,.45)}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button.on{border-color:var(--acc);color:var(--acc)}
+.tabs .n{font:500 12px 'JetBrains Mono',monospace;color:var(--dim)}
+.order{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.order.novo{border-color:var(--acc)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.badge{font:500 11px 'JetBrains Mono',monospace;padding:4px 8px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase}
+.s-aguardando_envio{background:#1B2331;color:var(--mute)}
+.s-recebido{background:var(--acc);color:var(--bg)}
+.s-em_edicao{background:var(--hi);color:#fff}
+.s-entregue{background:#1E3A1E;color:#9BE89B}
+.s-expirado,.s-cancelado{background:#2A1B1B;color:#E8A0A0}
+.teste{background:var(--warn);color:#1A1000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px}
+.grid div{display:flex;flex-direction:column}
+.grid span:first-child{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.prompt{white-space:pre-wrap;background:var(--bg2);border-left:3px solid var(--acc);padding:10px 12px;border-radius:4px;color:var(--mute)}
+.bar{height:10px;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;overflow:hidden;flex:1;min-width:120px}
+.bar span{display:block;height:100%;width:0;background:var(--acc)}
+.err{color:var(--err)}
+.ok{color:var(--acc)}
+.late{color:var(--warn)}
+.empty{color:var(--dim);text-align:center;padding:40px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><i aria-hidden="true"></i>Profissional Edit · Painel</div>
+    <div class="row" id="head-actions" hidden><button id="atualizar">Atualizar</button><button id="sair">Sair</button></div>
+  </header>
+
+  <form class="box" id="login" style="max-width:420px">
+    <h2>Entrar</h2>
+    <label class="mono" for="senha">Senha do painel (ADMIN_TOKEN)</label>
+    <input type="password" id="senha" autocomplete="current-password" required>
+    <p class="err" id="login-err" hidden></p>
+    <button class="pri" type="submit">Entrar</button>
+  </form>
+
+  <div id="app" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="box">
+      <h3>Pedido de teste</h3>
+      <p class="mono" style="font-size:13px">Cria um link sem pagamento para os sócios enviarem vídeos próprios ou de clientes.</p>
+      <div class="row"><input type="text" id="nota" placeholder="Anotação interna (ex.: Teste do Pedro, cliente X)" maxlength="120" style="flex:1;min-width:220px"><button class="pri" id="criar-teste">Criar link de teste</button></div>
+      <div id="teste-out" hidden class="row"><input type="text" id="teste-link" readonly style="flex:1;min-width:220px;font:12px 'JetBrains Mono',monospace"><button id="teste-copiar">Copiar</button><a class="b wa" id="teste-wa" target="_blank" rel="noopener">Mandar no WhatsApp</a></div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="list" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+</div>
+
+<script src="/assets/envio.js"></script>
+<script>
+(function () {
+  var E = window.PEEnvio;
+  var $ = function (s) { return document.getElementById(s); };
+  var token = '';
+  try { token = sessionStorage.getItem('pe_admin') || ''; } catch (e) {}
+  var data = null, tab = 'fila', uploading = {};
+  var LABEL = { aguardando_envio: 'Aguardando vídeo', recebido: 'Novo vídeo', em_edicao: 'Em edição', entregue: 'Entregue', expirado: 'Expirado', cancelado: 'Cancelado' };
+  var FORMATO = { vertical: 'Vertical 9:16', horizontal: 'Horizontal 16:9', quadrado: 'Quadrado 1:1', manter: 'Manter original' };
+  var TABS = [
+    ['fila', 'Para editar', function (o) { return o.status === 'recebido' || o.status === 'em_edicao'; }],
+    ['espera', 'Aguardando vídeo', function (o) { return o.status === 'aguardando_envio'; }],
+    ['entregue', 'Entregues', function (o) { return o.status === 'entregue'; }],
+    ['todos', 'Todos', function () { return true; }]
+  ];
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ authorization: 'Bearer ' + token }, opts.headers || {});
+    if (opts.json) { opts.method = opts.method || 'POST'; opts.headers['content-type'] = 'application/json'; opts.body = JSON.stringify(opts.json); }
+    return fetch(path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401) { logout('Senha incorreta.'); throw new Error('401'); }
+        if (!r.ok) throw new Error(d.error || 'Erro ' + r.status);
+        return d;
+      });
+    });
+  }
+  function logout(msg) {
+    token = ''; try { sessionStorage.removeItem('pe_admin'); } catch (e) {}
+    $('app').hidden = true; $('head-actions').hidden = true; $('login').hidden = false;
+    if (msg) { $('login-err').textContent = msg; $('login-err').hidden = false; }
+  }
+  $('login').onsubmit = function (e) {
+    e.preventDefault();
+    token = $('senha').value.trim();
+    $('login-err').hidden = true;
+    load(true);
+  };
+  $('sair').onclick = function () { logout(); };
+  $('atualizar').onclick = function () { load(); };
+
+  function load(fromLogin) {
+    if (!token) return;
+    api('/api/admin/pedidos').then(function (d) {
+      if (fromLogin) { try { sessionStorage.setItem('pe_admin', token); } catch (e) {} }
+      data = d;
+      $('login').hidden = true; $('app').hidden = false; $('head-actions').hidden = false;
+      render();
+    }).catch(function (e) {
+      if (e.message !== '401') { $('login-err').textContent = e.message; $('login-err').hidden = false; }
+    });
+  }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function when(iso) { if (!iso) return '—'; var d = new Date(iso); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  function waLink(phone, text) {
+    var n = String(phone || '').replace(/\D/g, '');
+    if (n.length === 10 || n.length === 11) n = '55' + n;
+    return 'https://wa.me/' + n + '?text=' + encodeURIComponent(text);
+  }
+
+  function render() {
+    var list = data.pedidos;
+    $('tabs').innerHTML = TABS.map(function (t) {
+      var n = list.filter(t[2]).length;
+      return '<button data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + ' <span class="n">' + n + '</span></button>';
+    }).join('');
+    $('tabs').querySelectorAll('button').forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); render(); }; });
+    var filter = TABS.filter(function (t) { return t[0] === tab; })[0][2];
+    var items = list.filter(filter);
+    if (tab === 'fila') items.sort(function (a, b) { return (a.original && a.original.enviadoEm || '').localeCompare(b.original && b.original.enviadoEm || ''); });
+    $('list').innerHTML = items.length ? items.map(card).join('') : '<p class="empty">Nada por aqui.</p>';
+    items.forEach(bind);
+  }
+
+  function card(o) {
+    var c = o.cliente || {}, orig = o.original, ent = o.entrega;
+    var due = orig && orig.enviadoEm ? new Date(new Date(orig.enviadoEm).getTime() + data.prazoHoras * 3600000) : null;
+    var late = due && (o.status === 'recebido' || o.status === 'em_edicao') && due < new Date();
+    var h = '<div class="order' + (o.status === 'recebido' ? ' novo' : '') + '" id="o-' + esc(o.id) + '">';
+    h += '<div class="top"><div class="row"><span class="badge s-' + esc(o.status) + '">' + (LABEL[o.status] || esc(o.status)) + '</span>' +
+      (o.origem === 'teste' ? '<span class="badge teste">teste</span>' : '') +
+      '<strong>' + esc(c.nome || '(sem nome ainda)') + '</strong></div>' +
+      '<span class="mono">' + esc(o.id) + ' · criado ' + when(o.criadoEm) + '</span></div>';
+    if (o.nota) h += '<p class="mono" style="font-size:13px">Nota: ' + esc(o.nota) + '</p>';
+    h += '<div class="grid">';
+    h += '<div><span>WhatsApp</span><span>' + esc(c.whatsapp || '—') + '</span></div>';
+    h += '<div><span>E-mail</span><span>' + esc(c.email || '—') + '</span></div>';
+    h += '<div><span>Formato</span><span>' + esc(o.briefing ? FORMATO[o.briefing.formato] || o.briefing.formato : '—') + '</span></div>';
+    h += '<div><span>Pagamento</span><span>' + (o.pagamento ? 'R$ ' + Number(o.pagamento.valor).toFixed(2).replace('.', ',') + ' · ' + esc(o.origem) : 'sem pagamento') + '</span></div>';
+    if (orig) h += '<div><span>Vídeo enviado</span><span>' + esc(orig.nome) + ' · ' + E.fmtMB(orig.tamanho) + (orig.duracao ? ' · ' + E.fmtDur(orig.duracao) : '') + '<br><span class="mono">' + when(orig.enviadoEm) + (orig.apagado ? ' · apagado' : ' · apaga ' + when(o.originalApagaEm)) + '</span></span></div>';
+    if (due && o.status !== 'entregue') h += '<div><span>Prazo</span><span class="' + (late ? 'late' : '') + '">' + when(due.toISOString()) + (late ? ' · atrasado' : '') + '</span></div>';
+    if (ent) h += '<div><span>Entrega</span><span>' + when(ent.entregueEm) + (ent.apagado ? ' · apagada' : ' · link até ' + when(o.expiraEm)) + '</span></div>';
+    h += '</div>';
+    if (o.briefing) h += '<div class="prompt">' + esc(o.briefing.prompt) + '</div>';
+
+    h += '<div class="row">';
+    if (orig && !orig.apagado) h += '<button data-act="baixar-original">Baixar original</button>';
+    if (o.status === 'recebido') h += '<button data-act="editar">Marcar em edição</button>';
+    if (ent && !ent.apagado) h += '<button data-act="baixar-entrega">Ver entrega</button>';
+    h += '<button data-act="copiar">Copiar link do cliente</button>';
+    if (c.whatsapp) h += '<a class="b wa" target="_blank" rel="noopener" href="' + esc(waLink(c.whatsapp, o.status === 'entregue'
+      ? 'Olá, ' + (c.nome || '') + '! Seu vídeo editado está pronto. Baixe por aqui (fica disponível por ' + data.diasGuardados + ' dias): ' + o.linkCliente
+      : 'Olá, ' + (c.nome || '') + '! Aqui é da Profissional Edit. Acompanhe seu pedido por este link: ' + o.linkCliente)) + '">WhatsApp</a>';
+    h += '</div>';
+
+    if (orig && ['recebido', 'em_edicao', 'entregue'].indexOf(o.status) >= 0) {
+      h += '<div class="row" style="border-top:1px solid var(--line2);padding-top:12px">' +
+        '<label class="b pri" style="cursor:pointer">' + (ent ? 'Trocar vídeo editado' : 'Enviar vídeo editado') +
+        '<input type="file" accept="video/*" data-act="entrega" style="position:absolute;width:1px;height:1px;opacity:0"></label>' +
+        '<div class="bar" hidden><span></span></div><span class="mono up-txt"></span></div>';
+    }
+    h += '<div class="row">' +
+      (o.status !== 'cancelado' && o.status !== 'entregue' && o.status !== 'expirado' ? '<button class="danger" data-act="cancelar">Cancelar pedido</button>' : '') +
+      ((orig && !orig.apagado) || (ent && !ent.apagado) ? '<button class="danger" data-act="apagar">Apagar vídeos agora</button>' : '') +
+      '<span class="mono msg"></span></div>';
+    return h + '</div>';
+  }
+
+  function bind(o) {
+    var root = $('o-' + o.id);
+    var msg = function (t, cls) { var m = root.querySelector('.msg'); m.textContent = t; m.className = 'mono msg ' + (cls || ''); };
+    root.querySelectorAll('[data-act]').forEach(function (el) {
+      var act = el.getAttribute('data-act');
+      if (act === 'entrega') { el.onchange = function () { if (el.files[0]) deliver(o, el.files[0], root); }; return; }
+      el.onclick = function () {
+        if (act === 'baixar-original' || act === 'baixar-entrega') {
+          api('/api/admin/link?id=' + encodeURIComponent(o.id) + '&tipo=' + (act === 'baixar-original' ? 'original' : 'entrega'))
+            .then(function (d) { location.href = d.url; }).catch(function (e) { msg(e.message, 'err'); });
+        } else if (act === 'editar') {
+          api('/api/admin/status', { json: { id: o.id, status: 'em_edicao' } }).then(load).catch(function (e) { msg(e.message, 'err'); });
+        } else if (act === 'copiar') {
+          (navigator.clipboard ? navigator.clipboard.writeText(o.linkCliente) : Promise.reject()).then(function () { msg('Link copiado', 'ok'); }, function () { prompt('Link do cliente:', o.linkCliente); });
+        } else if (act === 'cancelar') {
+          if (confirm('Cancelar este pedido? O cliente verá "pedido cancelado". Reembolso é feito no Mercado Pago.')) {
+            api('/api/admin/status', { json: { id: o.id, status: 'cancelado' } }).then(load).catch(function (e) { msg(e.message, 'err'); });
+          }
+        } else if (act === 'apagar') {
+          if (confirm('Apagar agora os vídeos deste pedido? Não dá para desfazer.')) {
+            api('/api/admin/apagar', { json: { id: o.id } }).then(load).catch(function (e) { msg(e.message, 'err'); });
+          }
+        }
+      };
+    });
+  }
+
+  function deliver(o, file, root) {
+    if (uploading[o.id]) return;
+    uploading[o.id] = true;
+    var bar = root.querySelector('.bar'), txt = root.querySelector('.up-txt');
+    bar.hidden = false;
+    E.duration(file).then(function (d) {
+      return E.upload({
+        file: file,
+        headers: { authorization: 'Bearer ' + token },
+        start: { url: '/api/admin/entrega/iniciar', body: { id: o.id, arquivo: { nome: file.name, tipo: file.type || 'video/mp4', tamanho: file.size, duracao: d } } },
+        partUrl: function (n) { return '/api/admin/entrega/parte?id=' + encodeURIComponent(o.id) + '&n=' + n; },
+        complete: { url: '/api/admin/entrega/concluir', body: { id: o.id } },
+        onProgress: function (f) { bar.firstElementChild.style.width = Math.round(f * 100) + '%'; txt.textContent = Math.round(f * 100) + '%'; }
+      });
+    }).then(function (r) {
+      uploading[o.id] = false;
+      txt.textContent = r.emailEnviado ? 'Entregue · e-mail enviado ao cliente' : 'Entregue · avise o cliente no WhatsApp';
+      txt.className = 'mono up-txt ok';
+      setTimeout(load, 1200);
+    }).catch(function (e) {
+      uploading[o.id] = false;
+      txt.textContent = e.message; txt.className = 'mono up-txt err';
+    });
+  }
+
+  $('criar-teste').onclick = function () {
+    var btn = this; btn.disabled = true;
+    api('/api/admin/teste', { json: { nota: $('nota').value.trim() } }).then(function (d) {
+      btn.disabled = false;
+      $('teste-out').hidden = false;
+      $('teste-link').value = d.link;
+      $('teste-wa').href = 'https://wa.me/?text=' + encodeURIComponent('Link para enviar um vídeo de teste da Profissional Edit: ' + d.link);
+      $('nota').value = '';
+      load();
+    }).catch(function (e) { btn.disabled = false; alert(e.message); });
+  };
+  $('teste-copiar').onclick = function () {
+    var l = $('teste-link'); l.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(l.value) : Promise.reject()).catch(function () { document.execCommand('copy'); });
+    this.textContent = 'Copiado';
+  };
+
+  if (token) load();
+  setInterval(function () { if (token && !Object.keys(uploading).some(function (k) { return uploading[k]; })) load(); }, 60000);
+})();
+</script>
+</body>
+</html>

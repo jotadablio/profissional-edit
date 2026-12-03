@@ -10,9 +10,8 @@ export function settings(env = {}) {
   };
   return {
     token: get('MP_ACCESS_TOKEN'),
-    price: Number(get('PRICE', '67')),
-    productName: get('PRODUCT_NAME', 'Profissional Edit - Skill de edição de vídeo para Claude'),
-    downloadUrl: get('DOWNLOAD_URL'),
+    price: Number(get('PRICE', '49.90')),
+    productName: get('PRODUCT_NAME', 'Profissional Edit - Edicao de video com IA e revisao humana'),
     webhookSecret: get('MP_WEBHOOK_SECRET'),
     resendKey: get('RESEND_API_KEY'),
     emailFrom: get('EMAIL_FROM'),
@@ -21,43 +20,6 @@ export function settings(env = {}) {
     stripeSecret: get('STRIPE_SECRET_KEY'),
     stripeWebhookSecret: get('STRIPE_WEBHOOK_SECRET')
   };
-}
-
-// E-mail de entrega pelo Resend. A chave de idempotência evita envio duplicado em reenvios.
-export async function sendDeliveryEmail(cfg, { to, orderId, idempotencyKey }) {
-  if (!(cfg.resendKey && cfg.emailFrom && cfg.downloadUrl && to)) {
-    console.warn('pagamento aprovado, mas o e-mail de entrega não está configurado', orderId);
-    return true;
-  }
-  const support = cfg.supportEmail ? `<p style="color:#555">Dúvidas ou reembolso (até 7 dias): ${cfg.supportEmail}</p>` : '';
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${cfg.resendKey}`,
-      'Content-Type': 'application/json',
-      'Idempotency-Key': idempotencyKey
-    },
-    body: JSON.stringify({
-      from: cfg.emailFrom,
-      to: [to],
-      reply_to: cfg.supportEmail || undefined,
-      subject: 'Seu acesso à Profissional Edit',
-      html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px">
-  <h2 style="margin:0 0 12px">Obrigado pela compra!</h2>
-  <p>Seu pagamento foi aprovado. Baixe a skill e siga o passo a passo de instalação que está no arquivo.</p>
-  <p style="margin:24px 0"><a href="${cfg.downloadUrl}" style="background:#C6FF3D;color:#06080C;padding:14px 22px;border-radius:6px;text-decoration:none;font-weight:bold">Baixar a Profissional Edit</a></p>
-  <p style="color:#555">Pedido: ${orderId}</p>
-  ${support}
-</div>`,
-      text: `Obrigado pela compra!\n\nBaixe a Profissional Edit aqui: ${cfg.downloadUrl}\n\nPedido: ${orderId}` +
-        (cfg.supportEmail ? `\nDúvidas ou reembolso (7 dias): ${cfg.supportEmail}` : '')
-    })
-  });
-  if (!res.ok && res.status !== 409) {
-    console.error('falha no e-mail', res.status, await res.text());
-    return false;
-  }
-  return true;
 }
 
 export function json(data, status = 200, extra = {}) {
@@ -80,7 +42,7 @@ export async function getPayment(id, token) {
   return res.json();
 }
 
-// O pagamento é desta skill, foi aprovado e no valor certo?
+// O pagamento é deste produto, foi aprovado e no valor certo?
 export function checkPayment(p, price) {
   const isProduct = p?.metadata?.product === PRODUCT_ID;
   const amountOk = Number(p?.transaction_amount) >= price - 0.01 && p?.currency_id === 'BRL';

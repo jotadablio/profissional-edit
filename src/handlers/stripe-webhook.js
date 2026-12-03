@@ -1,6 +1,8 @@
 // POST /api/stripe-webhook  (eventos da Stripe)
 // Ouça os eventos: checkout.session.completed e checkout.session.async_payment_succeeded.
-import { settings, sendDeliveryEmail, json } from '../lib/shared.js';
+import { settings, json } from '../lib/shared.js';
+import { orderSettings, missingConfig } from '../lib/orders.js';
+import { ensurePaidOrder, paidOrderEmail } from './pedido.js';
 import { stripeApi, checkSession, validStripeSignature } from '../lib/stripe.js';
 
 export default async (req, env) => {
@@ -30,11 +32,13 @@ export default async (req, env) => {
   console.log('stripe-webhook', JSON.stringify({ id: s.id, type: event.type, payment_status: s.payment_status, product: check.isProduct }));
   if (!check.paid) return json({ ok: true });
 
-  const sent = await sendDeliveryEmail(cfg, {
-    to: s.customer_details?.email,
-    orderId: s.payment_intent || s.id,
-    idempotencyKey: `pe-stripe-${s.id}`
+  const o = orderSettings(env);
+  const missing = missingConfig(o);
+  if (missing) { console.error('stripe-webhook:', missing); return json({ ok: false }, 500); }
+  const { order, created } = await ensurePaidOrder(o, {
+    origem: 'stripe', paymentId: s.payment_intent || s.id, valor: s.amount_total / 100, email: s.customer_details?.email || ''
   });
-  return sent ? json({ ok: true }) : json({ ok: false }, 500);
+  if (created) await paidOrderEmail(o, new URL(req.url).origin, order);
+  return json({ ok: true, pedido: order.id });
 };
 

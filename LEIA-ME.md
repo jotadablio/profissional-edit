@@ -1,4 +1,4 @@
-# Profissional Edit: landing page + pagamento Mercado Pago
+# Profissional Edit: serviço de edição de vídeo (landing + pagamento + pedidos)
 
 Este projeto já vem pronto para colocar no ar:
 
@@ -6,7 +6,9 @@ Este projeto já vem pronto para colocar no ar:
 - **Título adaptável ao vídeo do anúncio** pelo parâmetro `?v=`.
 - **Checkout Pro do Mercado Pago**: Pix, cartão em até 12x e saldo/cartões salvos na conta Mercado Pago. O boleto fica desligado.
 - **Checkout da Stripe (opcional)**: cartão, Apple Pay, Google Pay e Link, naquela tela de checkout limpa. Fica desligado até você ativar (passo 10).
-- **Entrega automática:** o link de download aparece na página de obrigado e também vai por e-mail.
+- **Pedidos do serviço:** depois do pagamento, o cliente cai na página do pedido, escreve como quer a edição e envia o vídeo (até 3 min e 1 GB). O vídeo vai para o Cloudflare R2.
+- **Painel da equipe em `/admin/`:** lista os pedidos, baixa o original, marca "em edição", sobe o vídeo editado e avisa o cliente no WhatsApp. Também cria **links de teste sem pagamento**.
+- **Exclusão automática em 7 dias:** todo dia às 3h (Brasília) os vídeos com mais de 7 dias são apagados.
 - **Pixel do Meta** com os eventos PageView, ViewContent, InitiateCheckout e Purchase.
 - Modelos de termos de uso e política de privacidade.
 
@@ -20,16 +22,20 @@ Hospedagem: **Cloudflare Workers**, grátis, sem selo de propaganda e com uso co
 public/                 páginas (o que o visitante vê)
   index.html            versão A
   b/index.html          versão B
-  obrigado/index.html   confirma o pagamento e libera o download
+  obrigado/index.html   confirma o pagamento e abre o pedido
+  pedido/index.html     página do cliente: briefing, envio do vídeo, acompanhamento e download
+  admin/index.html      painel da equipe (senha ADMIN_TOKEN)
+  assets/envio.js       envio do vídeo em partes de 25 MB
   termos/  privacidade/ textos legais
   assets/config.js      <- ID do Pixel e formas de pagamento
   assets/lp.js          título adaptável, links de compra e Pixel
   _headers              cabeçalhos (obrigado fora do Google)
 src/worker.js           servidor: envia /api/* para os handlers e o resto para public/
-src/handlers/           checkout, verify, webhook, stripe-checkout, stripe-webhook
-src/lib/                funções em comum (Mercado Pago, Stripe, HMAC)
+src/handlers/           checkout, verify, webhook, stripe-*, pedido (cliente), admin (painel)
+src/lib/orders.js       pedidos, envio em partes, links assinados, limpeza de 7 dias
+src/lib/                demais funções em comum (Mercado Pago, Stripe, HMAC)
 wrangler.jsonc          configuração da Cloudflare e valores públicos (PRICE etc.)
-tests/run.mjs           testes (rode com: node tests/run.mjs)
+tests/                  testes com R2 simulado (rode com: node tests/run.mjs)
 ```
 
 ---
@@ -42,8 +48,9 @@ tests/run.mjs           testes (rode com: node tests/run.mjs)
 2. Dentro da aplicação, abra **Credenciais de teste** e copie o **Access Token** (começa com `TEST-`). Ele serve para o teste do passo 7.
 3. Depois, abra **Credenciais de produção**, ative-as e copie o **Access Token** de produção (começa com `APP_USR-`).
 
-### 2. Arquivo da skill (5 min)
-Suba o arquivo da skill (.zip com o guia de instalação dentro) no Google Drive ou no Dropbox e gere um link de compartilhamento do tipo **"qualquer pessoa com o link"**. Esse link é o `DOWNLOAD_URL` e só aparece para quem pagou.
+### 2. Armazenamento dos vídeos (R2)
+1. No painel da Cloudflare, abra **R2 Object Storage** e ative o R2 (pede um cartão no cadastro, mas os primeiros 10 GB por mês são grátis).
+2. O bucket `profissional-edit-videos` é criado no deploy. Se o deploy reclamar que ele não existe, crie à mão em **R2 > Create bucket** com esse nome exato.
 
 ### 3. Subir o projeto (Cloudflare)
 1. Coloque estes arquivos num repositório do GitHub.
@@ -59,7 +66,9 @@ Suba o arquivo da skill (.zip com o guia de instalação dentro) no Google Drive
 |---|---|---|
 | `MP_ACCESS_TOKEN` | sim | `APP_USR-...` |
 | `MP_WEBHOOK_SECRET` | sim | assinatura do webhook (passo 6) |
-| `DOWNLOAD_URL` | sim | link do arquivo da skill (fica fora do GitHub) |
+| `ORDER_SECRET` | sim | qualquer texto aleatório com 32+ caracteres. Assina os links dos pedidos: se mudar, os links antigos param de funcionar |
+| `ADMIN_TOKEN` | sim | a senha do painel `/admin/` (12+ caracteres). Compartilhe só com os sócios |
+| `NOTIFY_EMAIL` | opcional | e-mail que recebe aviso de vídeo novo (precisa do `RESEND_API_KEY`) |
 | `RESEND_API_KEY` / `EMAIL_FROM` | para o e-mail | passo 8 |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | só com Stripe | passo 10 |
 
@@ -126,17 +135,26 @@ Para mudar os textos de cada variação, edite o bloco `window.LP_COPY` no fim d
 
 ---
 
+## Operação do dia a dia
+1. Cliente paga, envia o vídeo, e o pedido aparece em **/admin/ > Para editar** (o e-mail de aviso chega se `NOTIFY_EMAIL` estiver configurado).
+2. **Baixar original** e **Marcar em edição** (o cliente não consegue mais trocar o vídeo).
+3. Edite (hoje: com a skill Profissional Edit no Claude) e revise.
+4. **Enviar vídeo editado**. O cliente vê o botão de download na página do pedido; use o botão **WhatsApp** do pedido para avisar.
+5. Em 7 dias, os vídeos somem sozinhos. Para atender um pedido de exclusão antes, use **Apagar vídeos agora**.
+
+Testes dos sócios: em **/admin/ > Pedido de teste**, crie um link e mande no WhatsApp. O pedido passa pelo mesmo fluxo, sem pagamento, marcado como TESTE.
+
+## Para mudar preço, prazo e limites
+- Preço: `PRICE` em `wrangler.jsonc` (o que é cobrado) **e** `price` em `public/assets/config.js` (o que aparece na página).
+- Prazo exibido, duração máxima, tamanho máximo e dias guardados: `DELIVERY_HOURS`, `MAX_SECONDS`, `MAX_MB` e `KEEP_DAYS` em `wrangler.jsonc`. Se mudar, ajuste também os textos das páginas, dos termos e da privacidade.
+
 ## O que ainda falta preencher
-Procure por `[` nos arquivos HTML:
-- plano do Claude necessário e se funciona no celular;
-- nível de edição exigido (FAQ da versão A);
-- bônus ou atualizações, se houver;
-- nome ou empresa, CNPJ ou CPF e e-mail de suporte (rodapés, termos, privacidade, obrigado);
-- data nos termos e na política de privacidade;
+- nome ou empresa, CNPJ ou CPF (rodapés, termos, privacidade);
 - `public/assets/demo.mp4` e `demo.jpg` (vídeo e capa da versão B). Até você adicionar, aparece um espaço reservado.
 
 ## Limitações conhecidas
 - **Apple Pay e Google Pay só pela Stripe.** No Mercado Pago, o Apple Pay exige liberação pelo time comercial e o Google Pay só aparece documentado para lojas VTEX.
 - **Na Stripe Brasil, o cartão aceita só Visa e Mastercard**, sem Elo, Amex ou Hipercard. Quem tiver outra bandeira paga pelo Mercado Pago.
-- **O link de download pode ser repassado** por quem comprou, como acontece com qualquer arquivo digital.
+- **E-mail ao cliente só com domínio próprio.** Sem domínio, o Resend só envia para o e-mail da própria conta (bom para o `NOTIFY_EMAIL`). Para o cliente, use o botão de WhatsApp do painel.
+- **Envio pelo Worker:** cada parte de 25 MB passa pelo servidor. Se o plano grátis da Cloudflare reclamar de limite de CPU em vídeos grandes, o plano Workers Paid (US$ 5/mês) resolve.
 - **Só o Pixel no navegador.** Bloqueadores de anúncio e o iOS perdem parte dos eventos. A API de Conversões do Meta é um próximo passo.

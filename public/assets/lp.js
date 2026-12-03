@@ -18,6 +18,12 @@
   }
   window.LP_TRACK = track;
 
+  // Preço em todos os lugares marcados com data-preco (muda só em config.js)
+  if (cfg.price) {
+    var preco = 'R$ ' + Number(cfg.price).toFixed(2).replace('.', ',');
+    document.querySelectorAll('[data-preco]').forEach(function (el) { el.textContent = preco; });
+  }
+
   // Páginas sem título adaptável (obrigado, termos) param aqui.
   var page = document.body.getAttribute('data-page');
   if (!page) return;

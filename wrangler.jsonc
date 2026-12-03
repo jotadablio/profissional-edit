@@ -14,12 +14,26 @@
   "workers_dev": true,
   // Prévias de versão não ficam públicas.
   "preview_urls": false,
-  // Valores públicos. Os segredos (MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, DOWNLOAD_URL)
-  // ficam só no painel da Cloudflare, em Settings > Variables and Secrets, como "Secret".
+  // Armazenamento dos vídeos (Cloudflare R2). O bucket é criado no primeiro deploy.
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "profissional-edit-videos" }
+  ],
+  // Limpeza diária às 06:00 UTC (03:00 em Brasília): apaga vídeos com mais de KEEP_DAYS dias.
+  "triggers": { "crons": ["0 6 * * *"] },
+  // Valores públicos. Os segredos (MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, ORDER_SECRET, ADMIN_TOKEN,
+  // e opcionais RESEND_API_KEY, NOTIFY_EMAIL) ficam só no painel da Cloudflare,
+  // em Settings > Variables and Secrets, como "Secret".
   "vars": {
-    "PRICE": "19.90",
+    "PRICE": "49.90",
     "SUPPORT_EMAIL": "professionalskill@gmail.com",
-    "PRODUCT_NAME": "Profissional Edit - Skill de edicao de video para Claude",
-    "STATEMENT_DESCRIPTOR": "PROFEDIT"
+    "PRODUCT_NAME": "Profissional Edit - Edicao de video com IA e revisao humana",
+    "STATEMENT_DESCRIPTOR": "PROFEDIT",
+    // Limites do vídeo enviado pelo cliente
+    "MAX_SECONDS": "180",
+    "MAX_MB": "1024",
+    // Dias que os vídeos ficam guardados (original: desde o envio; editado: desde a entrega)
+    "KEEP_DAYS": "7",
+    // Prazo de entrega exibido ao cliente
+    "DELIVERY_HOURS": "48"
   }
 }

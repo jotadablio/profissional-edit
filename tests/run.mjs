@@ -3,18 +3,29 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 
-process.env.MP_ACCESS_TOKEN = 'TEST-token';
-process.env.PRICE = '67';
-process.env.DOWNLOAD_URL = 'https://exemplo.com/skill.zip';
-process.env.MP_WEBHOOK_SECRET = 'segredo123';
-process.env.RESEND_API_KEY = 're_test';
-process.env.EMAIL_FROM = 'Profissional Edit <entrega@exemplo.com>';
+import { makeBucket } from './r2mock.mjs';
+
+const ENV = {
+  MP_ACCESS_TOKEN: 'TEST-token',
+  PRICE: '67',
+  MP_WEBHOOK_SECRET: 'segredo123',
+  RESEND_API_KEY: 're_test',
+  EMAIL_FROM: 'Profissional Edit <entrega@exemplo.com>',
+  NOTIFY_EMAIL: 'equipe@exemplo.com',
+  ORDER_SECRET: 'segredo-dos-pedidos-0123456789',
+  ADMIN_TOKEN: 'senha-do-painel-123',
+  MAX_SECONDS: '180',
+  MAX_MB: '1024',
+  KEEP_DAYS: '7',
+  FILES: makeBucket()
+};
 
 const calls = [];
 const payments = {
   '111': { id: 111, status: 'approved', transaction_amount: 67, currency_id: 'BRL', metadata: { product: 'profissional-edit' }, payer: { email: 'cliente@gmail.com' } },
   '222': { id: 222, status: 'pending', transaction_amount: 67, currency_id: 'BRL', metadata: { product: 'profissional-edit' } },
-  '333': { id: 333, status: 'approved', transaction_amount: 5, currency_id: 'BRL', metadata: { product: 'outro' } }
+  '333': { id: 333, status: 'approved', transaction_amount: 5, currency_id: 'BRL', metadata: { product: 'outro' } },
+  '444': { id: 444, status: 'approved', transaction_amount: 67, currency_id: 'BRL', metadata: { product: 'profissional-edit' }, payer: { email: 'bia@gmail.com' } }
 };
 globalThis.fetch = async (url, opts = {}) => {
   calls.push({ url: String(url), opts });
@@ -38,7 +49,7 @@ const webhook = (await import('../src/handlers/webhook.js')).default;
 const { validSignature } = await import('../src/lib/shared.js');
 
 // 1. Checkout cria a preferência certa e redireciona
-let res = await checkout(new Request('https://site.com/api/checkout?src=b&v=jump-cut&utm_campaign=teste'), process.env);
+let res = await checkout(new Request('https://site.com/api/checkout?src=b&v=jump-cut&utm_campaign=teste'), ENV);
 assert.equal(res.status, 303);
 assert.equal(res.headers.get('location'), 'https://mp.test/pay?pref=pref1');
 const pref = JSON.parse(calls.at(-1).opts.body);
@@ -54,26 +65,25 @@ assert.ok(pref.external_reference.startsWith('b-jump-cut-'));
 console.log('ok  checkout');
 
 // Parâmetros maliciosos são limpos
-await checkout(new Request('https://site.com/api/checkout?src=<script>&v=../../x'), process.env);
+await checkout(new Request('https://site.com/api/checkout?src=<script>&v=../../x'), ENV);
 const pref2 = JSON.parse(calls.at(-1).opts.body);
 assert.equal(pref2.metadata.page, 'script');
 assert.equal(pref2.metadata.video, 'x');
 console.log('ok  checkout limpa parâmetros');
 
 // 2. Verify
-let d = await (await verify(new Request('https://site.com/api/verify?payment_id=111'), process.env)).json();
+let d = await (await verify(new Request('https://site.com/api/verify?payment_id=111'), ENV)).json();
 assert.equal(d.status, 'approved');
-assert.equal(d.downloadUrl, 'https://exemplo.com/skill.zip');
 assert.equal(d.emailHint, 'cl***@gmail.com');
-d = await (await verify(new Request('https://site.com/api/verify?payment_id=222'), process.env)).json();
+d = await (await verify(new Request('https://site.com/api/verify?payment_id=222'), ENV)).json();
 assert.equal(d.status, 'pending');
 assert.equal(d.downloadUrl, undefined);
-res = await verify(new Request('https://site.com/api/verify?payment_id=333'), process.env);
+res = await verify(new Request('https://site.com/api/verify?payment_id=333'), ENV);
 assert.equal(res.status, 403);
 assert.equal((await res.json()).downloadUrl, undefined);
-res = await verify(new Request('https://site.com/api/verify?payment_id=abc'), process.env);
+res = await verify(new Request('https://site.com/api/verify?payment_id=abc'), ENV);
 assert.equal(res.status, 400);
-res = await verify(new Request('https://site.com/api/verify?payment_id=999'), process.env);
+res = await verify(new Request('https://site.com/api/verify?payment_id=999'), ENV);
 assert.equal(res.status, 404);
 console.log('ok  verify (aprovado, pendente, outro produto, inválido, inexistente)');
 
@@ -89,26 +99,30 @@ assert.equal(await validSignature({ xSignature: sig, xRequestId: 'req-abc', data
 assert.equal(await validSignature({ xSignature: 'lixo', xRequestId: 'x', dataId: '1', secret: 's' }), false);
 console.log('ok  assinatura do webhook');
 
-// 4. Webhook aprovado -> envia e-mail com idempotência
-const before = calls.length;
+// 4. Webhook aprovado -> abre o pedido e manda o link ao cliente (uma vez só)
+let before = calls.length;
 res = await webhook(new Request('https://site.com/api/webhook?source_news=webhooks&data.id=111&type=payment', {
   method: 'POST',
   headers: { 'x-signature': sig, 'x-request-id': 'req-abc', 'content-type': 'application/json' },
   body: JSON.stringify({ type: 'payment', action: 'payment.updated', data: { id: '111' } })
-}), process.env);
+}), ENV);
 assert.equal(res.status, 200);
-const mail = calls.slice(before).find(c => c.url.includes('resend'));
-assert.ok(mail, 'deveria enviar e-mail');
-assert.equal(mail.opts.headers['Idempotency-Key'], 'pe-payment-111');
-const mailBody = JSON.parse(mail.opts.body);
+assert.equal((await res.json()).pedido, 'mp-111');
+let mail = calls.slice(before).find(c => c.url.includes('resend'));
+assert.ok(mail, 'deveria enviar e-mail com o link do pedido');
+assert.equal(mail.opts.headers['Idempotency-Key'], 'pe-pago-mp-111');
+let mailBody = JSON.parse(mail.opts.body);
 assert.deepEqual(mailBody.to, ['cliente@gmail.com']);
-assert.ok(mailBody.html.includes('https://exemplo.com/skill.zip'));
-console.log('ok  webhook aprovado envia e-mail');
+assert.ok(mailBody.text.includes('https://site.com/pedido/?id=mp-111&t='));
+before = calls.length;
+await webhook(new Request('https://site.com/api/webhook?data.id=111&type=payment', { method: 'POST', body: '{"type":"payment"}' }), ENV);
+assert.equal(calls.slice(before).some(c => c.url.includes('resend')), false, 'segundo aviso não reenvia e-mail');
+console.log('ok  webhook aprovado abre pedido e envia link uma vez');
 
 // Webhook com assinatura errada é recusado
 res = await webhook(new Request('https://site.com/api/webhook?data.id=111&type=payment', {
   method: 'POST', headers: { 'x-signature': 'ts=1,v1=abc', 'x-request-id': 'r' }, body: '{"type":"payment"}'
-}), process.env);
+}), ENV);
 assert.equal(res.status, 200); // aceita, mas só age após consultar a API
 
 // Webhook pendente não envia e-mail
@@ -116,7 +130,7 @@ const before2 = calls.length;
 const sig2 = sign('222', 'r2', '1700000000', 'segredo123');
 res = await webhook(new Request('https://site.com/api/webhook?data.id=222&type=payment', {
   method: 'POST', headers: { 'x-signature': sig2, 'x-request-id': 'r2' }, body: '{"type":"payment","data":{"id":"222"}}'
-}), process.env);
+}), ENV);
 assert.equal(res.status, 200);
 assert.equal(calls.slice(before2).some(c => c.url.includes('resend')), false);
 // Aviso do painel: ID só no corpo, sem data.id na URL
@@ -125,14 +139,14 @@ const before3 = calls.length;
 res = await webhook(new Request('https://site.com/api/webhook', {
   method: 'POST', headers: { 'x-signature': sigBody, 'x-request-id': 'req-body' },
   body: JSON.stringify({ type: 'payment', action: 'payment.created', data: { id: '111' } })
-}), process.env);
+}), ENV);
 assert.equal(res.status, 200);
 assert.ok(calls.slice(before3).some(c => c.url.includes('/v1/payments/111')));
 console.log('ok  webhook aceita aviso do painel (ID no corpo) e ignora pendente');
 
 // ---------------- Stripe ----------------
-process.env.STRIPE_SECRET_KEY = 'sk_test_x';
-process.env.STRIPE_WEBHOOK_SECRET = 'whsec_teste';
+ENV.STRIPE_SECRET_KEY = 'sk_test_x';
+ENV.STRIPE_WEBHOOK_SECRET = 'whsec_teste';
 const { validStripeSignature, toForm } = await import('../src/lib/stripe.js');
 const sessions = {
   cs_test_paidpaidpaid: { id: 'cs_test_paidpaidpaid', status: 'complete', payment_status: 'paid', currency: 'brl', amount_total: 6700, metadata: { product: 'profissional-edit' }, customer_details: { email: 'ana@gmail.com' }, payment_intent: 'pi_1' },
@@ -159,7 +173,7 @@ assert.equal(toForm({ a: [{ b: { c: 1 } }], d: 'x' }).toString(), 'a%5B0%5D%5Bb%
 
 const stripeCheckout = (await import('../src/handlers/stripe-checkout.js')).default;
 const stripeWebhook = (await import('../src/handlers/stripe-webhook.js')).default;
-res = await stripeCheckout(new Request('https://site.com/api/stripe-checkout?src=b&v=som&utm_content=ad1'), process.env);
+res = await stripeCheckout(new Request('https://site.com/api/stripe-checkout?src=b&v=som&utm_content=ad1'), ENV);
 assert.equal(res.status, 303);
 assert.equal(res.headers.get('location'), 'https://checkout.stripe.com/c/pay/cs_test_new');
 const form = new URLSearchParams(calls.at(-1).opts.body);
@@ -174,15 +188,14 @@ assert.equal(form.get('cancel_url'), 'https://site.com/b/?v=som');
 assert.equal(calls.at(-1).opts.headers.Authorization, 'Bearer sk_test_x');
 console.log('ok  stripe checkout');
 
-d = await (await verify(new Request('https://site.com/api/verify?session_id=cs_test_paidpaidpaid'), process.env)).json();
+d = await (await verify(new Request('https://site.com/api/verify?session_id=cs_test_paidpaidpaid'), ENV)).json();
 assert.equal(d.status, 'approved');
 assert.equal(d.value, 67);
-assert.equal(d.downloadUrl, 'https://exemplo.com/skill.zip');
-d = await (await verify(new Request('https://site.com/api/verify?session_id=cs_test_pixpendente'), process.env)).json();
+d = await (await verify(new Request('https://site.com/api/verify?session_id=cs_test_pixpendente'), ENV)).json();
 assert.equal(d.status, 'pending');
-res = await verify(new Request('https://site.com/api/verify?session_id=cs_test_baratobarato'), process.env);
+res = await verify(new Request('https://site.com/api/verify?session_id=cs_test_baratobarato'), ENV);
 assert.equal(res.status, 403);
-res = await verify(new Request('https://site.com/api/verify?session_id=../../v1/charges'), process.env);
+res = await verify(new Request('https://site.com/api/verify?session_id=../../v1/charges'), ENV);
 assert.equal(res.status, 400);
 console.log('ok  stripe verify (pago, pendente, valor errado, id malicioso)');
 
@@ -195,21 +208,23 @@ assert.equal(await validStripeSignature(evt + ' ', stripeSign(evt, 'whsec_teste'
 assert.equal(await validStripeSignature(evt, stripeSign(evt, 'whsec_teste', 1000), 'whsec_teste'), false); // muito antigo
 
 const b3 = calls.length;
-res = await stripeWebhook(new Request('https://site.com/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': stripeSign(evt, 'whsec_teste') }, body: evt }), process.env);
+res = await stripeWebhook(new Request('https://site.com/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': stripeSign(evt, 'whsec_teste') }, body: evt }), ENV);
 assert.equal(res.status, 200);
 const smail = calls.slice(b3).find(c => c.url.includes('resend'));
 assert.ok(smail, 'stripe pago deveria enviar e-mail');
 assert.deepEqual(JSON.parse(smail.opts.body).to, ['ana@gmail.com']);
-assert.equal(smail.opts.headers['Idempotency-Key'], 'pe-stripe-cs_test_paidpaidpaid');
+assert.equal(smail.opts.headers['Idempotency-Key'], 'pe-pago-st-pi_1');
 
-res = await stripeWebhook(new Request('https://site.com/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': 't=1,v1=abc' }, body: evt }), process.env);
+res = await stripeWebhook(new Request('https://site.com/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': 't=1,v1=abc' }, body: evt }), ENV);
 assert.equal(res.status, 400);
 
 const evt2 = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_test_pixpendente' } } });
 const b4 = calls.length;
-res = await stripeWebhook(new Request('https://site.com/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': stripeSign(evt2, 'whsec_teste') }, body: evt2 }), process.env);
+res = await stripeWebhook(new Request('https://site.com/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': stripeSign(evt2, 'whsec_teste') }, body: evt2 }), ENV);
 assert.equal(res.status, 200);
 assert.equal(calls.slice(b4).some(c => c.url.includes('resend')), false);
 console.log('ok  stripe webhook (e-mail no pago, recusa assinatura, ignora pendente)');
+
+await import('./pedidos.mjs').then(m => m.run({ ENV, calls, payments }));
 
 console.log('\nTodos os testes passaram.');
