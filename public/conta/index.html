@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Minha conta · Profissional Edit</title>
+<meta name="theme-color" content="#06080C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><i aria-hidden="true"></i>Profissional Edit</a>
+    <div class="who"><span id="who"></span><button class="link" id="sair">Sair</button></div>
+  </div>
+
+  <div class="card" id="loading"><div class="spin" aria-hidden="true"></div></div>
+
+  <div class="toast" id="pay" hidden></div>
+
+  <form class="card on" id="perfil" hidden novalidate>
+    <h2>Complete seu cadastro</h2>
+    <p>Usamos o WhatsApp para avisar quando o seu vídeo ficar pronto.</p>
+    <label>Seu nome<input type="text" id="nome" autocomplete="name" maxlength="80"></label>
+    <label>WhatsApp com DDD<input type="tel" id="whats" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-0000" maxlength="30"></label>
+    <p class="err" id="perfil-err" hidden></p>
+    <button class="btn" type="submit">Salvar</button>
+  </form>
+
+  <div class="card on" id="saldo-card" hidden>
+    <span class="eyebrow">Seus créditos</span>
+    <div class="saldo"><b id="saldo">0</b><span id="saldo-txt">créditos</span></div>
+    <p id="validade"></p>
+    <div class="row">
+      <a class="btn" id="novo" href="/conta/novo/" style="flex:1;min-width:200px">Enviar novo vídeo</a>
+      <a class="btn alt" href="#comprar" style="flex:1;min-width:200px">Comprar créditos</a>
+    </div>
+    <p class="mono">1 crédito = 1 vídeo de até <span id="lim-min">3</span> minutos, editado com IA e revisado pela equipe.</p>
+  </div>
+
+  <div class="card" id="pedidos-card" hidden>
+    <h2>Seus vídeos</h2>
+    <div class="list" id="pedidos"></div>
+  </div>
+
+  <div class="card" id="comprar" hidden>
+    <h2>Comprar créditos</h2>
+    <p>Créditos valem <span id="val-dias">6 meses</span> a partir da compra. Pix ou cartão em até 12x.</p>
+    <div class="grid3" id="pacotes"></div>
+  </div>
+
+  <div class="card" id="compras-card" hidden>
+    <h2>Compras e recibos</h2>
+    <div class="list" id="compras"></div>
+  </div>
+
+  <footer>Dúvidas: <a href="mailto:professionalskill@gmail.com">professionalskill@gmail.com</a> · <a href="/termos/">Termos</a> · <a href="/privacidade/">Privacidade</a></footer>
+</div>
+<script src="/assets/config.js"></script>
+<script src="/assets/lp.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.getElementById(s); };
+  var data = null;
+  var STATUS = { recebido: 'Na fila', em_edicao: 'Em edição', entregue: 'Pronto', expirado: 'Expirado', cancelado: 'Cancelado' };
+  var FORMATO = { vertical: 'Vertical 9:16', horizontal: 'Horizontal 16:9', quadrado: 'Quadrado 1:1', manter: 'Formato original' };
+  $('sair').onclick = PE.logout;
+
+  function load() {
+    return PE.api('/api/conta').then(function (d) { data = d; render(); });
+  }
+
+  function render() {
+    var d = data, u = d.usuario;
+    $('loading').hidden = true;
+    $('who').textContent = u.email;
+    $('perfil').hidden = Boolean(u.nome && u.whatsapp);
+    if (!$('nome').value) $('nome').value = u.nome || '';
+    if (!$('whats').value) $('whats').value = u.whatsapp || '';
+
+    $('saldo-card').hidden = false;
+    $('saldo').textContent = d.saldo;
+    $('saldo-txt').textContent = d.saldo === 1 ? 'crédito disponível' : 'créditos disponíveis';
+    $('lim-min').textContent = Math.round(d.limites.maxSegundos / 60);
+    $('novo').hidden = d.saldo < 1;
+    var next = d.lotes[0];
+    $('validade').textContent = next ? (next.restantes === 1 ? '1 crédito vence' : next.restantes + ' créditos vencem') + ' em ' + PE.date(next.expiraEm) + '.' : 'Compre um pacote para enviar seu primeiro vídeo.';
+
+    $('pedidos-card').hidden = !d.pedidos.length;
+    $('pedidos').innerHTML = d.pedidos.map(function (p) {
+      var h = '<div class="item"><div class="head"><strong>' + PE.esc(FORMATO[p.formato] || p.formato) + ' · ' + PE.date(p.criadoEm) + '</strong>' +
+        '<span class="badge s-' + p.status + '">' + (STATUS[p.status] || p.status) + '</span></div>';
+      h += '<div class="clamp">' + PE.esc(p.prompt) + '</div>';
+      if (p.status === 'entregue' && p.entrega) {
+        h += '<a class="btn sm" href="/api/conta/pedidos/baixar?id=' + encodeURIComponent(p.id) + '">Baixar vídeo editado</a>' +
+          '<span class="mono">Disponível até ' + PE.dateTime(p.entrega.expiraEm) + '</span>';
+      } else if (p.status === 'recebido' || p.status === 'em_edicao') {
+        h += '<span class="mono">Previsão: até ' + PE.dateTime(p.prazoEm) + ' · avisamos no WhatsApp</span>';
+      } else if (p.status === 'cancelado') {
+        h += '<span class="mono">Pedido cancelado. O crédito voltou para a sua conta.</span>';
+      } else if (p.status === 'expirado') {
+        h += '<span class="mono">Os arquivos foram apagados depois de ' + d.diasGuardados + ' dias.</span>';
+      }
+      return h + '</div>';
+    }).join('');
+
+    $('comprar').hidden = false;
+    $('val-dias').textContent = d.validadeDias % 30 === 0 ? (d.validadeDias / 30) + ' meses' : d.validadeDias + ' dias';
+    var maxC = Math.max.apply(null, d.pacotes.map(function (p) { return p.creditos; }));
+    $('pacotes').innerHTML = d.pacotes.map(function (p) {
+      var each = p.preco / p.creditos;
+      return '<a class="pkg' + (p.creditos === maxC && d.pacotes.length > 1 ? ' best' : '') + '" href="/api/checkout?pacote=' + encodeURIComponent(p.id) + '&src=conta">' +
+        (p.creditos === maxC && d.pacotes.length > 1 ? '<span class="tag">MAIS VANTAJOSO</span>' : '') +
+        '<span class="n">' + p.creditos + (p.creditos === 1 ? ' vídeo' : ' vídeos') + '</span>' +
+        '<span class="pr">' + PE.brl(p.preco) + '</span>' +
+        '<span class="each">' + (p.creditos > 1 ? PE.brl(each) + ' por vídeo' : 'pagamento único') + '</span></a>';
+    }).join('');
+
+    $('compras-card').hidden = !d.compras.length;
+    $('compras').innerHTML = d.compras.map(function (c) {
+      var nome = c.origem === 'cortesia' ? c.creditos + ' crédito(s) de cortesia' : c.creditos + (c.creditos === 1 ? ' vídeo' : ' vídeos') + ' · ' + PE.brl(c.valor);
+      return '<div class="item"><div class="head"><strong>' + nome + '</strong><span class="badge s-' + c.status + '">' + (c.origem === 'cortesia' ? 'cortesia' : c.status === 'aprovada' ? 'paga' : c.status) + '</span></div>' +
+        '<div class="row" style="justify-content:space-between"><span class="mono">' + PE.date(c.aprovado_em || c.criado_em) + (c.status === 'aprovada' ? ' · vale até ' + PE.date(c.expira_em) : '') + '</span>' +
+        (c.origem !== 'cortesia' ? '<a href="/conta/recibo/?id=' + encodeURIComponent(c.id) + '">Ver recibo</a>' : '') + '</div></div>';
+    }).join('');
+
+    var busy = d.pedidos.some(function (p) { return p.status === 'recebido' || p.status === 'em_edicao'; });
+    clearTimeout(window.__peT);
+    if (busy) window.__peT = setTimeout(load, 60000);
+  }
+
+  $('perfil').onsubmit = function (e) {
+    e.preventDefault();
+    $('perfil-err').hidden = true;
+    PE.api('/api/conta/perfil', { json: { nome: $('nome').value, whatsapp: $('whats').value } })
+      .then(load).catch(function (e2) { $('perfil-err').textContent = e2.message; $('perfil-err').hidden = false; });
+  };
+
+  // Volta do Mercado Pago: confere o pagamento e mostra os créditos assim que forem liberados.
+  var q = new URLSearchParams(location.search);
+  var compra = q.get('compra'), pid = q.get('payment_id') || q.get('collection_id') || '';
+  function checkPay(n) {
+    PE.api('/api/conta/compra?id=' + encodeURIComponent(compra) + '&payment_id=' + encodeURIComponent(pid)).then(function (c) {
+      var box = $('pay'); box.hidden = false; box.className = 'toast';
+      if (c.status === 'aprovada') {
+        box.innerHTML = '<strong>Pagamento aprovado!</strong> ' + c.creditos + (c.creditos === 1 ? ' crédito foi adicionado' : ' créditos foram adicionados') + ' à sua conta. Já pode enviar seu vídeo.';
+        var key = 'pe_purchase_' + c.id, sent = false;
+        try { sent = localStorage.getItem(key); } catch (e) {}
+        if (!sent && window.LP_TRACK) {
+          window.LP_TRACK('Purchase', { value: c.valor, currency: 'BRL', content_name: 'Créditos Profissional Edit', num_items: c.creditos }, { eventID: 'compra_' + c.id });
+          try { localStorage.setItem(key, '1'); } catch (e) {}
+        }
+        history.replaceState(null, '', '/conta/');
+        load();
+      } else if (c.status === 'recusada') {
+        box.className = 'toast warn';
+        box.textContent = 'O pagamento não foi aprovado. Você pode tentar de novo escolhendo um pacote abaixo.';
+      } else if (n < 36) {
+        box.innerHTML = '<strong>Aguardando a confirmação do pagamento…</strong> Se pagou com Pix, leva poucos segundos. Esta página atualiza sozinha.';
+        setTimeout(function () { checkPay(n + 1); }, 5000);
+      } else {
+        box.className = 'toast warn';
+        box.textContent = 'Ainda não recebemos a confirmação. Assim que o pagamento for aprovado, os créditos aparecem aqui automaticamente.';
+      }
+    }).catch(function () {});
+  }
+
+  load().then(function () { if (compra) checkPay(0); }).catch(function (e) {
+    if (e.message === 'login') return;
+    $('loading').innerHTML = '<p class="err">' + PE.esc(e.message) + '</p>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -8,22 +8,23 @@
 <meta name="theme-color" content="#06080C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#06080C;--bg2:#090C12;--card:#0C1017;--line2:#263042;--ink:#F2F5F9;--mute:#B4BDCB;--dim:#8E98A8;--acc:#C6FF3D;--hi:#5B7BFF;--err:#FF6B6B;--warn:#FFB020}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:980px;margin:0 auto;padding:16px 16px 64px;display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 64px;display:flex;flex-direction:column;gap:16px}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:6px 0}
 .brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
 .brand i{width:11px;height:11px;background:var(--acc);display:inline-block;transform:rotate(45deg)}
-h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
+h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
 p{margin:0}
 .mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim)}
 .box{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
-input[type=password],input[type=text]{background:var(--bg2);border:1px solid var(--line2);border-radius:8px;color:var(--ink);font:15px Inter,system-ui,sans-serif;padding:11px 12px;min-height:44px;width:100%}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+input[type=password],input[type=text],input[type=email],input[type=number]{background:var(--bg2);border:1px solid var(--line2);border-radius:8px;color:var(--ink);font:15px Inter,system-ui,sans-serif;padding:10px 12px;min-height:44px;width:100%}
 input:focus{outline:none;border-color:var(--acc)}
-button,.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--line2);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;padding:10px 14px;border-radius:8px;cursor:pointer;text-decoration:none;min-height:42px;white-space:nowrap}
+button,.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--line2);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;padding:10px 14px;border-radius:8px;cursor:pointer;text-decoration:none;min-height:42px;white-space:nowrap;position:relative}
 button:hover,.b:hover{border-color:var(--acc)}
 .pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .danger{color:var(--err);border-color:rgba(255,107,107,.4)}
@@ -37,21 +38,24 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 .order.novo{border-color:var(--acc)}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
 .badge{font:500 11px 'JetBrains Mono',monospace;padding:4px 8px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase}
-.s-aguardando_envio{background:#1B2331;color:var(--mute)}
 .s-recebido{background:var(--acc);color:var(--bg)}
 .s-em_edicao{background:var(--hi);color:#fff}
 .s-entregue{background:#1E3A1E;color:#9BE89B}
-.s-expirado,.s-cancelado{background:#2A1B1B;color:#E8A0A0}
-.teste{background:var(--warn);color:#1A1000}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px}
+.s-expirado,.s-cancelado,.s-estornada{background:#2A1B1B;color:#E8A0A0}
+.s-aprovada{background:#1E3A1E;color:#9BE89B}
+.cortesia{background:var(--warn);color:#1A1000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}
 .grid div{display:flex;flex-direction:column}
 .grid span:first-child{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
 .prompt{white-space:pre-wrap;background:var(--bg2);border-left:3px solid var(--acc);padding:10px 12px;border-radius:4px;color:var(--mute)}
 .bar{height:10px;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;overflow:hidden;flex:1;min-width:120px}
 .bar span{display:block;height:100%;width:0;background:var(--acc)}
-.err{color:var(--err)}
-.ok{color:var(--acc)}
-.late{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppercase}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:6px 10px}
+.code{font:600 22px 'JetBrains Mono',monospace;letter-spacing:.2em;color:var(--acc)}
+.err{color:var(--err)}.ok{color:var(--acc)}.late{color:var(--warn)}
 .empty{color:var(--dim);text-align:center;padding:40px 0}
 [hidden]{display:none!important}
 </style>
@@ -72,11 +76,20 @@ button[disabled]{opacity:.45;cursor:not-allowed}
   </form>
 
   <div id="app" hidden style="display:flex;flex-direction:column;gap:16px">
-    <div class="box">
-      <h3>Pedido de teste</h3>
-      <p class="mono" style="font-size:13px">Cria um link sem pagamento para os sócios enviarem vídeos próprios ou de clientes.</p>
-      <div class="row"><input type="text" id="nota" placeholder="Anotação interna (ex.: Teste do Pedro, cliente X)" maxlength="120" style="flex:1;min-width:220px"><button class="pri" id="criar-teste">Criar link de teste</button></div>
-      <div id="teste-out" hidden class="row"><input type="text" id="teste-link" readonly style="flex:1;min-width:220px;font:12px 'JetBrains Mono',monospace"><button id="teste-copiar">Copiar</button><a class="b wa" id="teste-wa" target="_blank" rel="noopener">Mandar no WhatsApp</a></div>
+    <div class="cols">
+      <form class="box" id="dar">
+        <h3>Dar créditos</h3>
+        <p class="mono" style="font-size:13px">Para testes dos sócios, cortesias ou compensações. Cria a conta se o e-mail ainda não existir.</p>
+        <input type="email" id="dar-email" placeholder="e-mail do cliente" required>
+        <div class="row"><input type="number" id="dar-n" value="1" min="1" max="100" style="width:90px"><input type="text" id="dar-nota" placeholder="motivo (ex.: teste do Pedro)" maxlength="120" style="flex:1;min-width:160px"></div>
+        <button class="pri" type="submit">Dar créditos</button>
+        <p class="mono" id="dar-out" style="font-size:13px" hidden></p>
+      </form>
+      <div class="box" id="codigos-box" hidden>
+        <h3>Códigos de login (modo de teste)</h3>
+        <p class="mono" style="font-size:13px">Sem domínio de e-mail, o código não chega por e-mail. Passe o código para a pessoa. Somem quando usados ou após 10 min.</p>
+        <div id="codigos"></div>
+      </div>
     </div>
 
     <div class="tabs" id="tabs"></div>
@@ -87,19 +100,27 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 <script src="/assets/envio.js"></script>
 <script>
 (function () {
-  var E = window.PEEnvio;
-  var $ = function (s) { return document.getElementById(s); };
+  var E = window.PEEnvio, $ = function (s) { return document.getElementById(s); };
   var token = '';
   try { token = sessionStorage.getItem('pe_admin') || ''; } catch (e) {}
   var data = null, tab = 'fila', uploading = {};
-  var LABEL = { aguardando_envio: 'Aguardando vídeo', recebido: 'Novo vídeo', em_edicao: 'Em edição', entregue: 'Entregue', expirado: 'Expirado', cancelado: 'Cancelado' };
+  var LABEL = { recebido: 'Novo vídeo', em_edicao: 'Em edição', entregue: 'Entregue', expirado: 'Expirado', cancelado: 'Cancelado' };
   var FORMATO = { vertical: 'Vertical 9:16', horizontal: 'Horizontal 16:9', quadrado: 'Quadrado 1:1', manter: 'Manter original' };
   var TABS = [
-    ['fila', 'Para editar', function (o) { return o.status === 'recebido' || o.status === 'em_edicao'; }],
-    ['espera', 'Aguardando vídeo', function (o) { return o.status === 'aguardando_envio'; }],
-    ['entregue', 'Entregues', function (o) { return o.status === 'entregue'; }],
-    ['todos', 'Todos', function () { return true; }]
+    ['fila', 'Para editar', function (d) { return d.pedidos.filter(function (o) { return o.status === 'recebido' || o.status === 'em_edicao'; }); }],
+    ['entregue', 'Entregues', function (d) { return d.pedidos.filter(function (o) { return o.status === 'entregue'; }); }],
+    ['todos', 'Todos os pedidos', function (d) { return d.pedidos; }],
+    ['clientes', 'Clientes', function (d) { return d.clientes; }],
+    ['vendas', 'Vendas', function (d) { return d.compras.filter(function (c) { return c.origem !== 'cortesia'; }); }]
   ];
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var when = function (iso) { if (!iso) return '—'; var d = new Date(iso); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+  var brl = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); };
+  function waLink(phone, text) {
+    var n = String(phone || '').replace(/\D/g, '');
+    if (n.length === 10 || n.length === 11) n = '55' + n;
+    return 'https://wa.me/' + n + '?text=' + encodeURIComponent(text);
+  }
 
   function api(path, opts) {
     opts = opts || {};
@@ -118,80 +139,78 @@ button[disabled]{opacity:.45;cursor:not-allowed}
     $('app').hidden = true; $('head-actions').hidden = true; $('login').hidden = false;
     if (msg) { $('login-err').textContent = msg; $('login-err').hidden = false; }
   }
-  $('login').onsubmit = function (e) {
-    e.preventDefault();
-    token = $('senha').value.trim();
-    $('login-err').hidden = true;
-    load(true);
-  };
+  $('login').onsubmit = function (e) { e.preventDefault(); token = $('senha').value.trim(); $('login-err').hidden = true; load(true); };
   $('sair').onclick = function () { logout(); };
   $('atualizar').onclick = function () { load(); };
 
   function load(fromLogin) {
     if (!token) return;
-    api('/api/admin/pedidos').then(function (d) {
+    api('/api/admin/resumo').then(function (d) {
       if (fromLogin) { try { sessionStorage.setItem('pe_admin', token); } catch (e) {} }
       data = d;
       $('login').hidden = true; $('app').hidden = false; $('head-actions').hidden = false;
       render();
-    }).catch(function (e) {
-      if (e.message !== '401') { $('login-err').textContent = e.message; $('login-err').hidden = false; }
-    });
-  }
-
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function when(iso) { if (!iso) return '—'; var d = new Date(iso); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
-  function waLink(phone, text) {
-    var n = String(phone || '').replace(/\D/g, '');
-    if (n.length === 10 || n.length === 11) n = '55' + n;
-    return 'https://wa.me/' + n + '?text=' + encodeURIComponent(text);
+    }).catch(function (e) { if (e.message !== '401') { $('login-err').textContent = e.message; $('login-err').hidden = false; } });
   }
 
   function render() {
-    var list = data.pedidos;
+    $('codigos-box').hidden = data.codigos === null;
+    if (data.codigos) {
+      $('codigos').innerHTML = data.codigos.length ? data.codigos.map(function (c) {
+        return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line2);padding:6px 0"><span>' + esc(c.email) + '</span><span class="code">' + esc(c.codigo) + '</span></div>';
+      }).join('') : '<p class="mono">Nenhum código pendente.</p>';
+    }
     $('tabs').innerHTML = TABS.map(function (t) {
-      var n = list.filter(t[2]).length;
-      return '<button data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + ' <span class="n">' + n + '</span></button>';
+      return '<button data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + ' <span class="n">' + t[2](data).length + '</span></button>';
     }).join('');
     $('tabs').querySelectorAll('button').forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); render(); }; });
-    var filter = TABS.filter(function (t) { return t[0] === tab; })[0][2];
-    var items = list.filter(filter);
-    if (tab === 'fila') items.sort(function (a, b) { return (a.original && a.original.enviadoEm || '').localeCompare(b.original && b.original.enviadoEm || ''); });
+    var items = TABS.filter(function (t) { return t[0] === tab; })[0][2](data);
+    if (tab === 'clientes') return renderClientes(items);
+    if (tab === 'vendas') return renderVendas(items);
+    if (tab === 'fila') items = items.slice().sort(function (a, b) { return (a.original && a.original.enviadoEm || '').localeCompare(b.original && b.original.enviadoEm || ''); });
     $('list').innerHTML = items.length ? items.map(card).join('') : '<p class="empty">Nada por aqui.</p>';
     items.forEach(bind);
   }
 
+  function renderClientes(list) {
+    $('list').innerHTML = list.length ? '<div class="tablewrap"><table><tr><th>Cliente</th><th>WhatsApp</th><th>Créditos</th><th>Gasto</th><th>Pedidos</th><th>Desde</th></tr>' +
+      list.map(function (c) {
+        return '<tr><td>' + esc(c.nome || '—') + '<br><span class="mono">' + esc(c.email) + '</span></td><td>' +
+          (c.whatsapp ? '<a class="wa" style="color:#25D366" target="_blank" rel="noopener" href="' + esc(waLink(c.whatsapp, 'Olá, ' + (c.nome || '') + '! Aqui é da Profissional Edit.')) + '">' + esc(c.whatsapp) + '</a>' : '—') +
+          '</td><td>' + c.saldo + '</td><td>' + brl(c.gasto) + '</td><td>' + c.pedidos + '</td><td class="mono">' + when(c.criado_em) + '</td></tr>';
+      }).join('') + '</table></div>' : '<p class="empty">Nenhum cliente ainda.</p>';
+  }
+
+  function renderVendas(list) {
+    var total = list.filter(function (c) { return c.status === 'aprovada'; }).reduce(function (s, c) { return s + c.valor; }, 0);
+    $('list').innerHTML = '<p class="mono" style="font-size:14px">Total aprovado (sem estornos): <strong style="color:var(--acc)">' + brl(total) + '</strong> em ' + list.length + ' venda(s)</p>' +
+      (list.length ? '<div class="tablewrap"><table><tr><th>Data</th><th>Cliente</th><th>Pacote</th><th>Valor</th><th>Forma</th><th>Situação</th></tr>' +
+      list.map(function (c) {
+        return '<tr><td class="mono">' + when(c.aprovado_em || c.criado_em) + '</td><td>' + esc(c.email) + '</td><td>' + c.creditos + ' crédito(s)</td><td>' + brl(c.valor) +
+          '</td><td class="mono">' + esc(c.metodo || '—') + '</td><td><span class="badge s-' + c.status + '">' + (c.status === 'aprovada' ? 'paga' : c.status) + '</span></td></tr>';
+      }).join('') + '</table></div>' : '<p class="empty">Nenhuma venda ainda.</p>');
+  }
+
   function card(o) {
     var c = o.cliente || {}, orig = o.original, ent = o.entrega;
-    var due = orig && orig.enviadoEm ? new Date(new Date(orig.enviadoEm).getTime() + data.prazoHoras * 3600000) : null;
-    var late = due && (o.status === 'recebido' || o.status === 'em_edicao') && due < new Date();
+    var late = o.prazoEm && (o.status === 'recebido' || o.status === 'em_edicao') && new Date(o.prazoEm) < new Date();
     var h = '<div class="order' + (o.status === 'recebido' ? ' novo' : '') + '" id="o-' + esc(o.id) + '">';
-    h += '<div class="top"><div class="row"><span class="badge s-' + esc(o.status) + '">' + (LABEL[o.status] || esc(o.status)) + '</span>' +
-      (o.origem === 'teste' ? '<span class="badge teste">teste</span>' : '') +
-      '<strong>' + esc(c.nome || '(sem nome ainda)') + '</strong></div>' +
-      '<span class="mono">' + esc(o.id) + ' · criado ' + when(o.criadoEm) + '</span></div>';
-    if (o.nota) h += '<p class="mono" style="font-size:13px">Nota: ' + esc(o.nota) + '</p>';
+    h += '<div class="top"><div class="row"><span class="badge s-' + esc(o.status) + '">' + (LABEL[o.status] || esc(o.status)) + '</span><strong>' + esc(c.nome || c.email) + '</strong></div>' +
+      '<span class="mono">' + esc(o.id) + ' · ' + when(o.criadoEm) + '</span></div>';
     h += '<div class="grid">';
-    h += '<div><span>WhatsApp</span><span>' + esc(c.whatsapp || '—') + '</span></div>';
-    h += '<div><span>E-mail</span><span>' + esc(c.email || '—') + '</span></div>';
-    h += '<div><span>Formato</span><span>' + esc(o.briefing ? FORMATO[o.briefing.formato] || o.briefing.formato : '—') + '</span></div>';
-    h += '<div><span>Pagamento</span><span>' + (o.pagamento ? 'R$ ' + Number(o.pagamento.valor).toFixed(2).replace('.', ',') + ' · ' + esc(o.origem) : 'sem pagamento') + '</span></div>';
-    if (orig) h += '<div><span>Vídeo enviado</span><span>' + esc(orig.nome) + ' · ' + E.fmtMB(orig.tamanho) + (orig.duracao ? ' · ' + E.fmtDur(orig.duracao) : '') + '<br><span class="mono">' + when(orig.enviadoEm) + (orig.apagado ? ' · apagado' : ' · apaga ' + when(o.originalApagaEm)) + '</span></span></div>';
-    if (due && o.status !== 'entregue') h += '<div><span>Prazo</span><span class="' + (late ? 'late' : '') + '">' + when(due.toISOString()) + (late ? ' · atrasado' : '') + '</span></div>';
-    if (ent) h += '<div><span>Entrega</span><span>' + when(ent.entregueEm) + (ent.apagado ? ' · apagada' : ' · link até ' + when(o.expiraEm)) + '</span></div>';
-    h += '</div>';
-    if (o.briefing) h += '<div class="prompt">' + esc(o.briefing.prompt) + '</div>';
-
-    h += '<div class="row">';
+    h += '<div><span>Contato</span><span>' + esc(c.email) + '<br>' + esc(c.whatsapp || '—') + '</span></div>';
+    h += '<div><span>Formato</span><span>' + esc(FORMATO[o.formato] || o.formato) + '</span></div>';
+    if (orig) h += '<div><span>Vídeo enviado</span><span>' + esc(orig.nome) + ' · ' + E.fmtMB(orig.tamanho) + (orig.duracao ? ' · ' + E.fmtDur(orig.duracao) : '') + '<br><span class="mono">' + (orig.apagado ? 'apagado' : 'apaga ' + when(o.originalApagaEm)) + '</span></span></div>';
+    if (o.prazoEm && o.status !== 'entregue') h += '<div><span>Prazo</span><span class="' + (late ? 'late' : '') + '">' + when(o.prazoEm) + (late ? ' · atrasado' : '') + '</span></div>';
+    if (ent) h += '<div><span>Entrega</span><span>' + when(ent.entregueEm) + (ent.apagado ? ' · apagada' : ' · disponível até ' + when(o.entregaApagaEm)) + '</span></div>';
+    h += '</div><div class="prompt">' + esc(o.prompt) + '</div><div class="row">';
     if (orig && !orig.apagado) h += '<button data-act="baixar-original">Baixar original</button>';
     if (o.status === 'recebido') h += '<button data-act="editar">Marcar em edição</button>';
     if (ent && !ent.apagado) h += '<button data-act="baixar-entrega">Ver entrega</button>';
-    h += '<button data-act="copiar">Copiar link do cliente</button>';
     if (c.whatsapp) h += '<a class="b wa" target="_blank" rel="noopener" href="' + esc(waLink(c.whatsapp, o.status === 'entregue'
-      ? 'Olá, ' + (c.nome || '') + '! Seu vídeo editado está pronto. Baixe por aqui (fica disponível por ' + data.diasGuardados + ' dias): ' + o.linkCliente
-      : 'Olá, ' + (c.nome || '') + '! Aqui é da Profissional Edit. Acompanhe seu pedido por este link: ' + o.linkCliente)) + '">WhatsApp</a>';
+      ? 'Olá, ' + (c.nome || '') + '! Seu vídeo editado está pronto. Entre na sua conta para baixar: ' + location.origin + '/conta/'
+      : 'Olá, ' + (c.nome || '') + '! Aqui é da Profissional Edit, sobre o seu vídeo:')) + '">WhatsApp</a>';
     h += '</div>';
-
     if (orig && ['recebido', 'em_edicao', 'entregue'].indexOf(o.status) >= 0) {
       h += '<div class="row" style="border-top:1px solid var(--line2);padding-top:12px">' +
         '<label class="b pri" style="cursor:pointer">' + (ent ? 'Trocar vídeo editado' : 'Enviar vídeo editado') +
@@ -199,7 +218,7 @@ button[disabled]{opacity:.45;cursor:not-allowed}
         '<div class="bar" hidden><span></span></div><span class="mono up-txt"></span></div>';
     }
     h += '<div class="row">' +
-      (o.status !== 'cancelado' && o.status !== 'entregue' && o.status !== 'expirado' ? '<button class="danger" data-act="cancelar">Cancelar pedido</button>' : '') +
+      (['recebido', 'em_edicao'].indexOf(o.status) >= 0 ? '<button class="danger" data-act="cancelar">Cancelar e devolver crédito</button>' : '') +
       ((orig && !orig.apagado) || (ent && !ent.apagado) ? '<button class="danger" data-act="apagar">Apagar vídeos agora</button>' : '') +
       '<span class="mono msg"></span></div>';
     return h + '</div>';
@@ -217,16 +236,14 @@ button[disabled]{opacity:.45;cursor:not-allowed}
             .then(function (d) { location.href = d.url; }).catch(function (e) { msg(e.message, 'err'); });
         } else if (act === 'editar') {
           api('/api/admin/status', { json: { id: o.id, status: 'em_edicao' } }).then(load).catch(function (e) { msg(e.message, 'err'); });
-        } else if (act === 'copiar') {
-          (navigator.clipboard ? navigator.clipboard.writeText(o.linkCliente) : Promise.reject()).then(function () { msg('Link copiado', 'ok'); }, function () { prompt('Link do cliente:', o.linkCliente); });
         } else if (act === 'cancelar') {
-          if (confirm('Cancelar este pedido? O cliente verá "pedido cancelado". Reembolso é feito no Mercado Pago.')) {
+          if (el.dataset.sure) {
             api('/api/admin/status', { json: { id: o.id, status: 'cancelado' } }).then(load).catch(function (e) { msg(e.message, 'err'); });
-          }
+          } else { el.dataset.sure = '1'; el.textContent = 'Confirmar cancelamento'; }
         } else if (act === 'apagar') {
-          if (confirm('Apagar agora os vídeos deste pedido? Não dá para desfazer.')) {
+          if (el.dataset.sure) {
             api('/api/admin/apagar', { json: { id: o.id } }).then(load).catch(function (e) { msg(e.message, 'err'); });
-          }
+          } else { el.dataset.sure = '1'; el.textContent = 'Confirmar: apagar (não dá para desfazer)'; }
         }
       };
     });
@@ -250,32 +267,23 @@ button[disabled]{opacity:.45;cursor:not-allowed}
       uploading[o.id] = false;
       txt.textContent = r.emailEnviado ? 'Entregue · e-mail enviado ao cliente' : 'Entregue · avise o cliente no WhatsApp';
       txt.className = 'mono up-txt ok';
-      setTimeout(load, 1200);
-    }).catch(function (e) {
-      uploading[o.id] = false;
-      txt.textContent = e.message; txt.className = 'mono up-txt err';
-    });
+      setTimeout(load, 1500);
+    }).catch(function (e) { uploading[o.id] = false; txt.textContent = e.message; txt.className = 'mono up-txt err'; });
   }
 
-  $('criar-teste').onclick = function () {
-    var btn = this; btn.disabled = true;
-    api('/api/admin/teste', { json: { nota: $('nota').value.trim() } }).then(function (d) {
-      btn.disabled = false;
-      $('teste-out').hidden = false;
-      $('teste-link').value = d.link;
-      $('teste-wa').href = 'https://wa.me/?text=' + encodeURIComponent('Link para enviar um vídeo de teste da Profissional Edit: ' + d.link);
-      $('nota').value = '';
+  $('dar').onsubmit = function (e) {
+    e.preventDefault();
+    var out = $('dar-out');
+    api('/api/admin/creditos', { json: { email: $('dar-email').value, creditos: Number($('dar-n').value), nota: $('dar-nota').value } }).then(function (d) {
+      out.hidden = false; out.className = 'mono ok';
+      out.textContent = 'Créditos adicionados. A pessoa entra por: ' + d.entrar;
+      $('dar-email').value = ''; $('dar-nota').value = '';
       load();
-    }).catch(function (e) { btn.disabled = false; alert(e.message); });
-  };
-  $('teste-copiar').onclick = function () {
-    var l = $('teste-link'); l.select();
-    (navigator.clipboard ? navigator.clipboard.writeText(l.value) : Promise.reject()).catch(function () { document.execCommand('copy'); });
-    this.textContent = 'Copiado';
+    }).catch(function (e2) { out.hidden = false; out.className = 'mono err'; out.textContent = e2.message; });
   };
 
   if (token) load();
-  setInterval(function () { if (token && !Object.keys(uploading).some(function (k) { return uploading[k]; })) load(); }, 60000);
+  setInterval(function () { if (token && !Object.keys(uploading).some(function (k) { return uploading[k]; })) load(); }, 30000);
 })();
 </script>
 </body>

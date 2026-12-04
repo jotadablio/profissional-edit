@@ -1,9 +1,9 @@
 // POST /api/webhook  (notificações do Mercado Pago)
-// Quando um pagamento é aprovado, abre o pedido (mesmo que o cliente feche a aba depois do Pix)
-// e, se o e-mail estiver configurado, manda ao cliente o link para enviar o vídeo.
-import { settings, getPayment, checkPayment, validSignature, json } from '../lib/shared.js';
-import { orderSettings, missingConfig } from '../lib/orders.js';
-import { ensurePaidOrder, paidOrderEmail } from './pedido.js';
+// Libera os créditos da compra quando o pagamento é aprovado (mesmo que o cliente feche a aba depois do Pix)
+// e cancela os créditos restantes se o pagamento for estornado ou contestado.
+import { settings, getPayment, validSignature, json } from '../lib/shared.js';
+import { getDb } from '../lib/db.js';
+import { syncPayment } from '../lib/payments.js';
 
 export default async (req, env) => {
   const cfg = settings(env);
@@ -41,20 +41,12 @@ export default async (req, env) => {
     return json({ ok: false }, 500); // 500 faz o Mercado Pago tentar de novo
   }
 
-  const check = checkPayment(p, cfg.price);
-  console.log('webhook', JSON.stringify({ id: p.id, status: p.status, product: check.isProduct }));
-  if (!check.approved) return json({ ok: true });
-
-  const o = orderSettings(env);
-  const missing = missingConfig(o);
-  if (missing) {
-    console.error('webhook: pagamento aprovado, mas', missing, p.id);
+  const db = await getDb(env);
+  if (!db) {
+    console.error('webhook: banco de dados não ligado', p.id);
     return json({ ok: false }, 500); // o Mercado Pago tenta de novo mais tarde
   }
-  const { order, created } = await ensurePaidOrder(o, {
-    origem: 'mercadopago', paymentId: p.id, valor: p.transaction_amount, email: p.payer?.email || ''
-  });
-  if (created) await paidOrderEmail(o, url.origin, order);
-  return json({ ok: true, pedido: order.id });
+  const r = await syncPayment(db, env, p);
+  console.log('webhook', JSON.stringify({ pagamento: p.id, mp: p.status, ...r }));
+  return json({ ok: true, ...r });
 };
-

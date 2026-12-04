@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Novo vídeo · Profissional Edit</title>
+<meta name="theme-color" content="#06080C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/conta/"><i aria-hidden="true"></i>Profissional Edit</a>
+    <div class="who"><a href="/conta/">← Minha conta</a></div>
+  </div>
+
+  <div class="card" id="loading"><div class="spin" aria-hidden="true"></div></div>
+
+  <div class="card on" id="sem" hidden>
+    <h1>Você está sem créditos</h1>
+    <p>Cada vídeo usa 1 crédito. Compre um pacote para enviar.</p>
+    <a class="btn" href="/conta/#comprar">Comprar créditos</a>
+  </div>
+
+  <form class="card on" id="form" hidden novalidate>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span class="eyebrow">Novo vídeo · usa 1 crédito</span>
+      <h1>Envie seu vídeo</h1>
+      <p>Você tem <strong id="saldo" style="color:var(--ink)"></strong>. Quanto mais claro o pedido, melhor a edição.</p>
+    </div>
+
+    <div id="perfil-box" hidden style="display:flex;flex-direction:column;gap:14px">
+      <label>Seu nome<input type="text" id="nome" autocomplete="name" maxlength="80"></label>
+      <label>WhatsApp com DDD<small>Avisamos por aqui quando o vídeo ficar pronto.</small><input type="tel" id="whats" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-0000" maxlength="30"></label>
+    </div>
+
+    <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+      <legend style="font-weight:600;font-size:15px;margin-bottom:8px;padding:0">Formato do vídeo final</legend>
+      <div class="chips">
+        <label><input type="radio" name="formato" value="vertical" checked>Vertical 9:16 (Reels, TikTok)</label>
+        <label><input type="radio" name="formato" value="horizontal">Horizontal 16:9 (YouTube)</label>
+        <label><input type="radio" name="formato" value="quadrado">Quadrado 1:1</label>
+        <label><input type="radio" name="formato" value="manter">Manter o original</label>
+      </div>
+    </fieldset>
+
+    <label>Como você quer a edição?<small>Ex.: "Tire as pausas, deixe a luz mais quente, suavize o fundo e coloque um efeito sonoro nas transições. Ritmo animado."</small>
+      <textarea id="prompt" maxlength="3000"></textarea></label>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-weight:600;font-size:15px">Vídeo</span>
+      <label class="drop" id="drop" style="font-weight:400">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <strong>Escolher vídeo</strong>
+        <span class="mono" id="limites">Até 3 minutos e 1 GB · MP4, MOV ou WEBM</span>
+        <input type="file" id="arquivo" accept="video/*">
+      </label>
+      <div class="file" id="file" hidden><span id="file-name"></span><span class="mono" id="file-meta"></span></div>
+      <p class="err" id="file-err" hidden></p>
+    </div>
+
+    <label class="check"><input type="checkbox" id="aceite"><span>Li e aceito os <a href="/termos/" target="_blank">termos</a> e a <a href="/privacidade/" target="_blank">política de privacidade</a>. Tenho direito de uso sobre este vídeo e autorizo o uso só para a edição. Os arquivos são apagados em <span id="dias">7</span> dias.</span></label>
+
+    <p class="err" id="form-err" role="alert" hidden></p>
+    <div id="up" hidden style="display:flex;flex-direction:column;gap:8px">
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><span></span></div>
+      <p class="mono" id="up-txt">Enviando… não feche esta página.</p>
+    </div>
+    <button class="btn" type="submit" id="enviar">Enviar para edição</button>
+  </form>
+
+  <div class="card on" id="ok" hidden>
+    <h1>Recebemos seu vídeo!</h1>
+    <p id="ok-txt"></p>
+    <a class="btn" href="/conta/">Acompanhar na minha conta</a>
+    <a class="btn alt" href="/conta/novo/" id="outro">Enviar outro vídeo</a>
+  </div>
+</div>
+<script src="/assets/app.js"></script>
+<script src="/assets/envio.js"></script>
+<script>
+(function () {
+  var E = window.PEEnvio, $ = function (s) { return document.getElementById(s); };
+  var data = null, file = null, dur = null, busy = false;
+
+  PE.api('/api/conta').then(function (d) {
+    data = d;
+    $('loading').hidden = true;
+    if (d.saldo < 1) { $('sem').hidden = false; return; }
+    $('form').hidden = false;
+    $('saldo').textContent = d.saldo === 1 ? '1 crédito' : d.saldo + ' créditos';
+    $('perfil-box').hidden = Boolean(d.usuario.nome && d.usuario.whatsapp);
+    $('nome').value = d.usuario.nome || ''; $('whats').value = d.usuario.whatsapp || '';
+    var L = d.limites;
+    $('limites').textContent = 'Até ' + Math.round(L.maxSegundos / 60) + ' minutos e ' + (L.maxBytes >= 1073741824 ? Math.round(L.maxBytes / 1073741824) + ' GB' : Math.round(L.maxBytes / 1048576) + ' MB') + ' · MP4, MOV ou WEBM';
+    $('dias').textContent = d.diasGuardados;
+  }).catch(function (e) { if (e.message !== 'login') $('loading').innerHTML = '<p class="err">' + PE.esc(e.message) + '</p>'; });
+
+  function pick(f) {
+    file = null; dur = null;
+    $('file-err').hidden = true; $('file').hidden = !f;
+    if (!f) return;
+    var L = data.limites;
+    $('file').classList.remove('bad');
+    $('file-name').textContent = f.name;
+    $('file-meta').textContent = E.fmtMB(f.size) + ' · lendo duração…';
+    var bad = function (m) { $('file').classList.add('bad'); $('file-err').textContent = m; $('file-err').hidden = false; };
+    if (f.type && f.type.indexOf('video/') !== 0) return bad('Esse arquivo não é um vídeo.');
+    if (f.size > L.maxBytes) return bad('O vídeo tem ' + E.fmtMB(f.size) + '. O limite é ' + E.fmtMB(L.maxBytes) + '. Exporte em 1080p ou corte um trecho menor.');
+    E.duration(f).then(function (d) {
+      if (d && d > L.maxSegundos + 1) return bad('O vídeo tem ' + E.fmtDur(d) + '. O limite é ' + E.fmtDur(L.maxSegundos) + '. Corte um trecho menor e envie de novo.');
+      dur = d; file = f;
+      $('file-meta').textContent = E.fmtMB(f.size) + (d ? ' · ' + E.fmtDur(d) : '');
+    });
+  }
+  $('arquivo').onchange = function () { pick(this.files[0]); };
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+
+  $('form').onsubmit = function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var err = function (m) { $('form-err').textContent = m; $('form-err').hidden = false; };
+    $('form-err').hidden = true;
+    var needProfile = !$('perfil-box').hidden;
+    var body = {
+      prompt: $('prompt').value.trim(),
+      formato: (document.querySelector('input[name=formato]:checked') || {}).value,
+      aceite: $('aceite').checked
+    };
+    if (needProfile && $('nome').value.trim().length < 2) return err('Informe seu nome.');
+    if (needProfile && $('whats').value.replace(/\D/g, '').length < 10) return err('Informe o WhatsApp com DDD.');
+    if (body.prompt.length < 10) return err('Descreva como quer a edição.');
+    if (!file) return err($('file-err').hidden ? 'Escolha o vídeo.' : 'Escolha um vídeo dentro do limite.');
+    if (!body.aceite) return err('Marque que aceita os termos para enviar.');
+    body.arquivo = { nome: file.name, tipo: file.type || 'video/mp4', tamanho: file.size, duracao: dur };
+
+    busy = true;
+    $('enviar').disabled = true; $('enviar').textContent = 'Enviando…';
+    var leave = function (ev) { ev.preventDefault(); ev.returnValue = ''; };
+    window.addEventListener('beforeunload', leave);
+    var started = Date.now();
+    (needProfile ? PE.api('/api/conta/perfil', { json: { nome: $('nome').value, whatsapp: $('whats').value } }) : Promise.resolve())
+      .then(function () {
+        $('up').hidden = false;
+        return E.upload({
+          file: file,
+          start: { url: '/api/conta/pedidos/iniciar', body: body },
+          partUrl: function (n, st) { return '/api/conta/pedidos/parte?id=' + encodeURIComponent(st.id) + '&n=' + n; },
+          complete: { url: '/api/conta/pedidos/concluir', body: {} },
+          onProgress: function (f) {
+            var pct = Math.round(f * 100);
+            $('bar').firstElementChild.style.width = pct + '%';
+            $('bar').setAttribute('aria-valuenow', pct);
+            var secs = (Date.now() - started) / 1000, left = f > 0.03 ? Math.round(secs / f - secs) : null;
+            $('up-txt').textContent = pct + '% enviado' + (left ? ' · cerca de ' + (left > 90 ? Math.round(left / 60) + ' min' : left + ' s') + ' restantes' : '') + ' · não feche esta página.';
+          }
+        });
+      }).then(function (r) {
+        window.removeEventListener('beforeunload', leave);
+        $('form').hidden = true; $('ok').hidden = false;
+        $('ok-txt').textContent = 'Ele entrou na fila de edição. Prazo: até ' + data.prazoHoras + ' horas. Avisamos no seu WhatsApp quando ficar pronto. ' +
+          (r.saldo === 1 ? 'Você ainda tem 1 crédito.' : r.saldo > 1 ? 'Você ainda tem ' + r.saldo + ' créditos.' : 'Seus créditos acabaram.');
+        $('outro').hidden = !(r.saldo > 0);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }).catch(function (e2) {
+        window.removeEventListener('beforeunload', leave);
+        busy = false; $('enviar').disabled = false; $('enviar').textContent = 'Tentar enviar de novo';
+        if (e2.data && e2.data.semCredito) { location.href = '/conta/#comprar'; return; }
+        err((e2 && e2.message ? e2.message : 'O envio falhou.') + (e2.status >= 500 || !e2.status ? ' Verifique a conexão (de preferência Wi-Fi) e tente de novo.' : ''));
+      });
+  };
+})();
+</script>
+</body>
+</html>

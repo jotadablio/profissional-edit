@@ -41,13 +41,13 @@
       body: JSON.stringify(body)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
-        if (!r.ok) { var e = new Error(d.error || 'Erro ' + r.status); e.status = r.status; throw e; }
+        if (!r.ok) { var e = new Error(d.error || 'Erro ' + r.status); e.status = r.status; e.data = d; throw e; }
         return d;
       });
     });
   }
 
-  // opts: file, start {url, body}, partUrl(n), complete {url, body}, headers, onProgress(fração 0..1)
+  // opts: file, start {url, body}, partUrl(n, respostaDoInicio), complete {url, body}, headers, onProgress(fração 0..1)
   function upload(opts) {
     var file = opts.file, headers = opts.headers || {};
     return postJson(opts.start.url, opts.start.body, headers).then(function (st) {
@@ -58,7 +58,7 @@
       };
       function sendOne(n, attempt) {
         var blob = file.slice((n - 1) * size, Math.min(n * size, file.size));
-        return putPart(opts.partUrl(n), blob, headers, function (b) { loaded[n] = b; report(); })
+        return putPart(opts.partUrl(n, st), blob, headers, function (b) { loaded[n] = b; report(); })
           .then(function (p) { loaded[n] = blob.size; report(); parts.push({ partNumber: p.partNumber, etag: p.etag }); })
           .catch(function (e) {
             if (attempt >= 4 || (e.status && e.status < 500 && e.status !== 408 && e.status !== 429)) throw e;
@@ -74,7 +74,7 @@
       var lanes = [];
       for (var i = 0; i < Math.min(3, total); i++) lanes.push(worker());
       return Promise.all(lanes).then(function () {
-        var body = Object.assign({}, opts.complete.body, { parts: parts });
+        var body = Object.assign({}, opts.complete.body, st.id ? { id: st.id } : {}, { parts: parts });
         return postJson(opts.complete.url, body, headers);
       }).then(function (d) { if (opts.onProgress) opts.onProgress(1); return d; });
     });

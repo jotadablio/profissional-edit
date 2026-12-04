@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recibo · Profissional Edit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9ECF1;font:15px/1.55 Inter,system-ui,sans-serif;color:#0C1017}
+.tools{max-width:720px;margin:20px auto 0;display:flex;justify-content:space-between;gap:10px;padding:0 16px}
+.tools a,.tools button{font:600 14px Inter,system-ui,sans-serif;color:#0C1017;background:#fff;border:1px solid #C9CFD8;border-radius:8px;padding:10px 14px;cursor:pointer;text-decoration:none}
+.paper{max-width:720px;margin:16px auto 40px;background:#fff;border-radius:10px;padding:clamp(22px,6vw,48px);box-shadow:0 10px 40px rgba(6,8,12,.08)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:2px solid #06080C;padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px 'Space Grotesk',sans-serif}
+.brand i{width:12px;height:12px;background:#06080C;display:inline-block;transform:rotate(45deg);box-shadow:3px 3px 0 #C6FF3D}
+h1{font:700 28px 'Space Grotesk',sans-serif;margin:22px 0 4px}
+.mono{font:13px 'JetBrains Mono',monospace;color:#5A6475}
+table{width:100%;border-collapse:collapse;margin:20px 0}
+th,td{text-align:left;padding:12px 0;border-bottom:1px solid #E1E5EB;vertical-align:top}
+th{font:500 12px 'JetBrains Mono',monospace;color:#5A6475;text-transform:uppercase;letter-spacing:.06em;width:38%}
+.total td{font:700 22px 'Space Grotesk',sans-serif;border-bottom:0}
+.note{font-size:13px;color:#5A6475;border-top:1px solid #E1E5EB;padding-top:16px;margin-top:8px}
+.est{display:inline-block;background:#FFE3E3;color:#8A1C1C;font:600 12px 'JetBrains Mono',monospace;padding:4px 8px;border-radius:4px}
+@media print{body{background:#fff}.tools{display:none}.paper{box-shadow:none;margin:0;max-width:none}}
+</style>
+</head>
+<body>
+<div class="tools"><a href="/conta/">← Minha conta</a><button onclick="window.print()">Imprimir ou salvar PDF</button></div>
+<div class="paper" id="paper"><p class="mono">Carregando…</p></div>
+<script src="/assets/app.js"></script>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get('id') || '';
+  var METODO = { pix: 'Pix', bank_transfer: 'Pix', credit_card: 'Cartão de crédito', debit_card: 'Cartão de débito', account_money: 'Saldo Mercado Pago', cortesia: 'Cortesia' };
+  PE.api('/api/conta/recibo?id=' + encodeURIComponent(id)).then(function (r) {
+    var desc = r.creditos === 1 ? '1 crédito de edição de vídeo' : r.creditos + ' créditos de edição de vídeo';
+    document.getElementById('paper').innerHTML =
+      '<div class="head"><div class="brand"><i aria-hidden="true"></i>Profissional Edit</div>' +
+      '<div class="mono" style="text-align:right">' + PE.esc(r.vendedor.nome) + (r.vendedor.doc ? '<br>' + PE.esc(r.vendedor.doc) : '') + (r.suporte ? '<br>' + PE.esc(r.suporte) : '') + '</div></div>' +
+      '<h1>Recibo de compra</h1><p class="mono">Nº ' + PE.esc(r.id.toUpperCase()) + (r.status === 'estornada' ? ' &nbsp;<span class="est">ESTORNADA</span>' : '') + '</p>' +
+      '<table>' +
+      '<tr><th>Cliente</th><td>' + PE.esc(r.cliente.nome || '—') + '<br><span class="mono">' + PE.esc(r.cliente.email) + '</span></td></tr>' +
+      '<tr><th>Data do pagamento</th><td>' + PE.dateTime(r.aprovadoEm) + '</td></tr>' +
+      '<tr><th>Descrição</th><td>' + desc + '<br><span class="mono">Edição com IA e revisão humana · 1 crédito = 1 vídeo de até 3 min · válido até ' + PE.date(r.expiraEm) + '</span></td></tr>' +
+      '<tr><th>Forma de pagamento</th><td>' + (METODO[r.metodo] || 'Mercado Pago') + '</td></tr>' +
+      (r.pagamentoId ? '<tr><th>Nº do pagamento (Mercado Pago)</th><td class="mono">' + PE.esc(r.pagamentoId) + '</td></tr>' : '') +
+      '<tr class="total"><th>Total pago</th><td>' + PE.brl(r.valor) + '</td></tr>' +
+      '</table>' +
+      '<p class="note">Este recibo comprova o pagamento e não substitui a nota fiscal. Dúvidas: ' + PE.esc(r.suporte || '') + '.</p>';
+    document.title = 'Recibo ' + r.id.toUpperCase() + ' · Profissional Edit';
+  }).catch(function (e) {
+    if (e.message !== 'login') document.getElementById('paper').innerHTML = '<p>' + PE.esc(e.message) + '</p>';
+  });
+})();
+</script>
+</body>
+</html>

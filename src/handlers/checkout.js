@@ -1,16 +1,25 @@
-// GET /api/checkout?src=a&v=jump-cut
-// Cria uma preferência no Mercado Pago (Checkout Pro) e redireciona o comprador para pagar.
+// GET /api/checkout?pacote=5&src=a&v=jump-cut&utm_...
+// Precisa estar logado (os créditos vão para a conta). Sem login, manda para /entrar/ e volta aqui depois.
 import { settings, PRODUCT_ID } from '../lib/shared.js';
+import { getDb } from '../lib/db.js';
+import { currentUser } from '../lib/auth.js';
+import { packages, createPurchase } from '../lib/credits.js';
 
 const clean = (s, max = 40) => String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, max);
+const text = (msg, status) => new Response(msg, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
 export default async (req, env) => {
   const cfg = settings(env);
   const url = new URL(req.url);
-  const origin = url.origin;
+  if (!cfg.token) return text('Checkout ainda não configurado: defina MP_ACCESS_TOKEN na Cloudflare.', 500);
+  const db = await getDb(env);
+  if (!db) return text('Loja em manutenção. Tente de novo em alguns minutos.', 503);
 
-  if (!cfg.token) {
-    return new Response('Checkout ainda não configurado: defina MP_ACCESS_TOKEN na Cloudflare.', { status: 500 });
+  const pkg = packages(env).find(p => p.id === url.searchParams.get('pacote')) || packages(env)[0];
+  const user = await currentUser(db, req);
+  if (!user) {
+    const volta = `/api/checkout?${url.searchParams}`;
+    return new Response(null, { status: 303, headers: { Location: `/entrar/?volta=${encodeURIComponent(volta)}`, 'cache-control': 'no-store' } });
   }
 
   const src = clean(url.searchParams.get('src')) || 'a';
@@ -20,57 +29,44 @@ export default async (req, env) => {
     const val = url.searchParams.get(k);
     if (val) utm[k] = String(val).slice(0, 60);
   }
-  const orderId = crypto.randomUUID();
+  const compraId = await createPurchase(db, { userId: user.id, pkg, nota: `${src}/${v}` });
+  const titulo = pkg.creditos === 1 ? '1 edição de vídeo' : `${pkg.creditos} edições de vídeo`;
 
   const preference = {
     items: [{
-      id: PRODUCT_ID,
-      title: cfg.productName,
-      description: 'Skill para o Claude: jump cut, efeitos de cenário, iluminação e efeitos sonoros',
-      category_id: 'learnings',
+      id: `${PRODUCT_ID}-${pkg.id}`,
+      title: `Profissional Edit · ${titulo}`,
+      description: `${pkg.creditos} crédito(s) de edição de vídeo com IA e revisão humana`,
+      category_id: 'services',
       quantity: 1,
       currency_id: 'BRL',
-      unit_price: cfg.price
+      unit_price: pkg.preco
     }],
-    external_reference: `${src}-${v}-${orderId}`,
-    metadata: { product: PRODUCT_ID, page: src, video: v, order_id: orderId, ...utm },
+    payer: { email: user.email, ...(user.nome ? { name: user.nome } : {}) },
+    external_reference: compraId,
+    metadata: { product: PRODUCT_ID, compra_id: compraId, pacote: pkg.id, page: src, video: v, ...utm },
     back_urls: {
-      success: `${origin}/obrigado/`,
-      pending: `${origin}/obrigado/`,
-      failure: `${origin}/obrigado/`
+      success: `${url.origin}/conta/?compra=${compraId}`,
+      pending: `${url.origin}/conta/?compra=${compraId}`,
+      failure: `${url.origin}/conta/?compra=${compraId}`
     },
     auto_return: 'approved',
-    notification_url: `${origin}/api/webhook?source_news=webhooks`,
+    notification_url: `${url.origin}/api/webhook?source_news=webhooks`,
     statement_descriptor: cfg.statementDescriptor,
-    payment_methods: {
-      // Boleto fica de fora: demora até 3 dias e quase ninguém conclui em produto de impulso.
-      excluded_payment_types: [{ id: 'ticket' }],
-      installments: 12
-    },
-    // A preferência vale por 24 horas.
+    payment_methods: { excluded_payment_types: [{ id: 'ticket' }], installments: 12 },
     expires: true,
     expiration_date_to: new Date(Date.now() + 24 * 3600 * 1000).toISOString()
   };
 
   const res = await fetch('https://api.mercadopago.com/checkout/preferences', {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${cfg.token}`,
-      'Content-Type': 'application/json',
-      'X-Idempotency-Key': orderId
-    },
+    headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json', 'X-Idempotency-Key': compraId },
     body: JSON.stringify(preference)
   });
-
   if (!res.ok) {
-    const text = await res.text();
-    console.error('Erro ao criar preferência', res.status, text);
-    return new Response('Não foi possível abrir o pagamento agora. Tente novamente em instantes.', { status: 502 });
+    console.error('Erro ao criar preferência', res.status, await res.text());
+    return text('Não foi possível abrir o pagamento agora. Tente novamente em instantes.', 502);
   }
-
   const data = await res.json();
-  // Credenciais de teste devolvem só sandbox_init_point.
-  const target = data.init_point || data.sandbox_init_point;
-  return new Response(null, { status: 303, headers: { Location: target, 'cache-control': 'no-store' } });
+  return new Response(null, { status: 303, headers: { Location: data.init_point || data.sandbox_init_point, 'cache-control': 'no-store' } });
 };
-
