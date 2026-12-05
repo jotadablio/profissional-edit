@@ -14,20 +14,33 @@
   "workers_dev": true,
   // Prévias de versão não ficam públicas.
   "preview_urls": false,
-  // Armazenamento dos vídeos (Cloudflare R2). O bucket é criado no primeiro deploy.
+  // Armazenamento dos vídeos (Cloudflare R2).
   "r2_buckets": [
     { "binding": "FILES", "bucket_name": "profissional-edit-videos" }
   ],
+  // Banco de dados (Cloudflare D1): contas, créditos, compras e pedidos. As tabelas se criam sozinhas.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "profissional-edit", "database_id": "4bbfb621-a625-4114-9b85-bb5e75b61b48" }
+  ],
   // Limpeza diária às 06:00 UTC (03:00 em Brasília): apaga vídeos com mais de KEEP_DAYS dias.
   "triggers": { "crons": ["0 6 * * *"] },
-  // Valores públicos. Os segredos (MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, ORDER_SECRET, ADMIN_TOKEN,
-  // e opcionais RESEND_API_KEY, NOTIFY_EMAIL) ficam só no painel da Cloudflare,
-  // em Settings > Variables and Secrets, como "Secret".
+  // Valores públicos. Os segredos ficam só no painel da Cloudflare (Settings > Variables and Secrets, tipo "Secret"):
+  //   MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, APP_SECRET, ADMIN_TOKEN e, com domínio, RESEND_API_KEY e NOTIFY_EMAIL.
   "vars": {
-    "PRICE": "49.90",
+    // Pacotes de créditos: id:créditos:preço, separados por vírgula. 1 crédito = 1 vídeo.
+    "PACOTES": "1:1:29.90,5:5:119,10:10:199",
+    // Validade dos créditos, em dias, a partir da compra
+    "CREDITO_DIAS": "180",
     "SUPPORT_EMAIL": "professionalskill@gmail.com",
-    "PRODUCT_NAME": "Profissional Edit - Edicao de video com IA e revisao humana",
+    "PRODUCT_NAME": "Profissional Edit - Creditos de edicao de video",
     "STATEMENT_DESCRIPTOR": "PROFEDIT",
+    // Dados que aparecem no recibo
+    "VENDEDOR_NOME": "Profissional Edit",
+    "VENDEDOR_DOC": "",
+    // "1" = enquanto não houver domínio de e-mail, o código de login aparece no painel /admin/ em vez de ir por e-mail
+    "LOGIN_CODIGO_NO_PAINEL": "1",
+    // E-mail que envia os códigos e avisos (precisa de domínio verificado no Resend)
+    "EMAIL_FROM": "Profissional Edit <ola@SEU-DOMINIO>",
     // Limites do vídeo enviado pelo cliente
     "MAX_SECONDS": "180",
     "MAX_MB": "1024",

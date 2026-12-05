@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Entrar · Profissional Edit</title>
+<meta name="theme-color" content="#06080C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div class="wrap" style="max-width:460px;padding-top:28px">
+  <div class="top"><a class="brand" href="/"><i aria-hidden="true"></i>Profissional Edit</a></div>
+
+  <form class="card on" id="f-email" novalidate>
+    <span class="eyebrow">Sua conta</span>
+    <h1>Entrar</h1>
+    <p>Digite seu e-mail. Enviamos um código de 6 dígitos para você entrar, sem senha.</p>
+    <label>E-mail<input type="email" id="email" autocomplete="email" inputmode="email" required></label>
+    <p class="err" id="e1" role="alert" hidden></p>
+    <button class="btn" id="b1" type="submit">Receber código</button>
+    <p class="mono" id="motivo" hidden>Para comprar, você precisa de uma conta: é nela que ficam seus créditos, recibos e vídeos.</p>
+  </form>
+
+  <form class="card on" id="f-code" hidden novalidate>
+    <span class="eyebrow">Confira seu e-mail</span>
+    <h1>Digite o código</h1>
+    <p id="sent-to"></p>
+    <div class="toast warn" id="teste" hidden>Modo de teste: o código não vai por e-mail. Peça para a equipe, que vê o código no painel.</div>
+    <label>Código<input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
+    <p class="err" id="e2" role="alert" hidden></p>
+    <button class="btn" id="b2" type="submit">Entrar</button>
+    <div class="row" style="justify-content:space-between">
+      <button class="link" type="button" id="trocar">Usar outro e-mail</button>
+      <button class="link" type="button" id="reenviar">Reenviar código</button>
+    </div>
+    <p class="mono">Não chegou? Olhe o spam ou a aba Promoções. O código vale 10 minutos.</p>
+  </form>
+
+  <footer><a href="/termos/">Termos</a> · <a href="/privacidade/">Privacidade</a> · <a href="mailto:professionalskill@gmail.com">Suporte</a></footer>
+</div>
+<script src="/assets/app.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.getElementById(s); };
+  var q = new URLSearchParams(location.search);
+  var volta = q.get('volta') || '/conta/';
+  if (!/^\/(?!\/)/.test(volta)) volta = '/conta/';
+  if (volta.indexOf('/api/checkout') === 0) $('motivo').hidden = false;
+  if (q.get('email')) $('email').value = q.get('email');
+  var email = '';
+
+  function err(id, m) { $(id).textContent = m; $(id).hidden = !m; }
+  function send() {
+    $('b1').disabled = true; $('b1').textContent = 'Enviando…';
+    return PE.api('/api/entrar/codigo', { json: { email: email }, noRedirect: true }).then(function (d) {
+      $('f-email').hidden = true; $('f-code').hidden = false;
+      $('sent-to').textContent = 'Enviamos o código para ' + email + '.';
+      $('teste').hidden = !d.modoTeste;
+      $('code').value = ''; $('code').focus();
+    }).catch(function (e) { err('e1', e.message); err('e2', e.message); })
+      .then(function () { $('b1').disabled = false; $('b1').textContent = 'Receber código'; });
+  }
+  $('f-email').onsubmit = function (e) {
+    e.preventDefault(); err('e1', '');
+    email = $('email').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return err('e1', 'Digite um e-mail válido.');
+    send();
+  };
+  $('code').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 6);
+    if (this.value.length === 6) $('f-code').requestSubmit();
+  });
+  $('f-code').onsubmit = function (e) {
+    e.preventDefault(); err('e2', '');
+    var code = $('code').value;
+    if (code.length !== 6) return err('e2', 'O código tem 6 dígitos.');
+    $('b2').disabled = true; $('b2').textContent = 'Entrando…';
+    PE.api('/api/entrar/verificar', { json: { email: email, codigo: code }, noRedirect: true }).then(function () {
+      location.replace(volta);
+    }).catch(function (e2) {
+      err('e2', e2.message);
+      $('b2').disabled = false; $('b2').textContent = 'Entrar';
+    });
+  };
+  $('trocar').onclick = function () { $('f-code').hidden = true; $('f-email').hidden = false; $('email').focus(); };
+  $('reenviar').onclick = function () { err('e2', ''); send().then(function () { if ($('e2').hidden) { $('sent-to').textContent = 'Enviamos um novo código para ' + email + '.'; } }); };
+})();
+</script>
+</body>
+</html>

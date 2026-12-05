@@ -2,13 +2,12 @@
 window.LP_CONFIG = {
   // ID do seu Pixel do Meta (Gerenciador de Eventos > Fontes de dados). Deixe '' para desligar.
   pixelId: '',
-  // Preço exibido na página e enviado ao Pixel. O preço cobrado de verdade fica na variável PRICE
-  // do servidor (wrangler.jsonc). Mude os dois juntos.
-  price: 49.9,
   currency: 'BRL',
-  // Formas de pagamento oferecidas no botão de compra:
-  //   ['mercadopago']            -> vai direto para o Mercado Pago (Pix e cartão)
-  //   ['mercadopago', 'stripe']  -> abre uma escolha: Pix (Mercado Pago) ou cartão/Apple Pay/Google Pay (Stripe)
-  //   ['stripe']                 -> vai direto para a Stripe
-  providers: ['mercadopago']
+  // Pacotes mostrados enquanto a página carrega. Os valores de verdade vêm do servidor
+  // (variável PACOTES em wrangler.jsonc), então basta mudar lá.
+  pacotes: [
+    { id: '1', creditos: 1, preco: 29.9 },
+    { id: '5', creditos: 5, preco: 119 },
+    { id: '10', creditos: 10, preco: 199 }
+  ]
 };

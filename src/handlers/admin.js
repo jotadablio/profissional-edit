@@ -1,81 +1,99 @@
-// Painel da equipe. Toda rota exige o cabeçalho  Authorization: Bearer <ADMIN_TOKEN>.
-//   GET  /api/admin/pedidos                 lista de pedidos (mais recentes primeiro)
-//   GET  /api/admin/link?id&tipo            link temporário para baixar original/entrega
-//   POST /api/admin/teste      { nota }     cria um pedido de teste (sem pagamento) e devolve o link
-//   POST /api/admin/status     { id, status }
-//   POST /api/admin/apagar     { id }       apaga os vídeos do pedido agora (pedido de exclusão LGPD)
+// Painel da equipe. Toda rota exige  Authorization: Bearer <ADMIN_TOKEN>.
+//   GET  /api/admin/resumo                    pedidos, clientes e códigos de login em modo de teste
+//   GET  /api/admin/link?id&tipo              link temporário para baixar original/entrega
+//   POST /api/admin/status     { id, status } (cancelar devolve o crédito)
+//   POST /api/admin/apagar     { id }         apaga os vídeos do pedido agora
+//   POST /api/admin/creditos   { email, creditos, nota }   dá créditos (testes, cortesias)
 //   POST /api/admin/entrega/iniciar   { id, arquivo }
 //   PUT  /api/admin/entrega/parte?id&n
 //   POST /api/admin/entrega/concluir  { id, parts }
+// E, sem senha, o link assinado:  GET /api/arquivo?id&tipo&exp&sig
 import { json } from '../lib/shared.js';
 import { safeEqual } from '../lib/crypto.js';
-import {
-  orderSettings, missingConfig, getOrder, saveOrder, newOrder, orderLink, signFileLink,
-  beginUpload, putPart, finishUpload, sendMail, addDays
-} from '../lib/orders.js';
-import { readJson, streamFile } from './pedido.js';
+import { getDb, getOrder, saveOrderFiles } from '../lib/db.js';
+import { appSettings, missingConfig, signFileLink, checkFileLink, beginUpload, putPart, finishUpload, sendMail, addDays } from '../lib/files.js';
+import { refundCredit, grantCredits, creditDays } from '../lib/credits.js';
+import { normEmail, validEmail, upsertUser } from '../lib/auth.js';
 
-const STATUS = ['aguardando_envio', 'recebido', 'em_edicao', 'entregue', 'cancelado'];
+const STATUS = ['recebido', 'em_edicao', 'entregue', 'cancelado'];
 
 export default async (req, env) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/$/, '');
-  const o = orderSettings(env);
+  const o = appSettings(env);
   const missing = missingConfig(o, { admin: true });
   if (missing) return json({ error: missing }, 503);
+  const db = await getDb(env);
 
-  const auth = req.headers.get('authorization') || '';
-  if (!safeEqual(auth, `Bearer ${o.adminToken}`)) {
+  if (path === '/api/arquivo') return signedFile(url, o, db);
+
+  if (!safeEqual(req.headers.get('authorization') || '', `Bearer ${o.adminToken}`)) {
     await new Promise(r => setTimeout(r, 400)); // freia tentativas de adivinhar a senha
     return json({ error: 'Senha incorreta.' }, 401);
   }
 
-  if (path === '/api/admin/pedidos' && req.method === 'GET') {
-    const orders = [];
-    let cursor;
-    do {
-      const page = await o.bucket.list({ prefix: 'pedidos/', cursor });
-      const got = await Promise.all(page.objects.map(obj => o.bucket.get(obj.key).then(x => x && x.json())));
-      orders.push(...got.filter(Boolean));
-      cursor = page.truncated ? page.cursor : undefined;
-    } while (cursor);
-    orders.sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''));
-    const out = await Promise.all(orders.map(async x => ({
-      ...x,
-      envio: x.envio ? { iniciadoEm: x.envio.iniciadoEm, kind: x.envio.kind } : null,
-      linkCliente: await orderLink(url.origin, o.orderSecret, x.id),
-      expiraEm: x.entrega?.entregueEm ? addDays(x.entrega.entregueEm, o.keepDays) : null,
-      originalApagaEm: x.original?.enviadoEm ? addDays(x.original.enviadoEm, o.keepDays) : null
-    })));
-    return json({ pedidos: out, prazoHoras: o.deliveryHours, diasGuardados: o.keepDays });
+  if (path === '/api/admin/resumo' && req.method === 'GET') {
+    const { results: pedidos } = await db.prepare(
+      `SELECT p.*, u.email, u.nome, u.whatsapp FROM pedidos p JOIN usuarios u ON u.id = p.usuario_id
+       WHERE p.status != 'enviando' ORDER BY p.criado_em DESC LIMIT 300`).all();
+    const { results: clientes } = await db.prepare(
+      `SELECT u.id, u.email, u.nome, u.whatsapp, u.criado_em, u.ultimo_acesso,
+         COALESCE((SELECT SUM(restantes) FROM compras c WHERE c.usuario_id = u.id AND c.status = 'aprovada' AND c.expira_em > ?), 0) AS saldo,
+         COALESCE((SELECT SUM(valor) FROM compras c WHERE c.usuario_id = u.id AND c.status = 'aprovada'), 0) AS gasto,
+         (SELECT COUNT(*) FROM pedidos p WHERE p.usuario_id = u.id AND p.status != 'enviando') AS pedidos
+       FROM usuarios u ORDER BY u.criado_em DESC LIMIT 500`).bind(new Date().toISOString()).all();
+    const { results: compras } = await db.prepare(
+      `SELECT c.id, c.pacote, c.creditos, c.valor, c.origem, c.status, c.metodo, c.aprovado_em, c.criado_em, c.nota, u.email
+       FROM compras c JOIN usuarios u ON u.id = c.usuario_id WHERE c.status IN ('aprovada', 'estornada') ORDER BY c.criado_em DESC LIMIT 200`).all();
+    const codigos = o.loginCodesInPanel ? (await db.prepare(
+      `SELECT email, codigo_teste AS codigo, expira_em FROM codigos WHERE codigo_teste IS NOT NULL AND expira_em > ? ORDER BY id DESC LIMIT 20`
+    ).bind(Date.now()).all()).results : null;
+    return json({
+      pedidos: pedidos.map(p => {
+        const orig = p.original ? JSON.parse(p.original) : null, ent = p.entrega ? JSON.parse(p.entrega) : null;
+        return {
+          id: p.id, status: p.status, prompt: p.prompt, formato: p.formato, criadoEm: p.criado_em, nota: p.nota, compraId: p.compra_id,
+          cliente: { email: p.email, nome: p.nome, whatsapp: p.whatsapp },
+          original: orig, entrega: ent,
+          originalApagaEm: orig?.enviadoEm ? addDays(orig.enviadoEm, o.keepDays) : null,
+          entregaApagaEm: ent?.entregueEm ? addDays(ent.entregueEm, o.keepDays) : null,
+          prazoEm: orig ? new Date(new Date(orig.enviadoEm).getTime() + o.deliveryHours * 3600000).toISOString() : null
+        };
+      }),
+      clientes, compras, codigos,
+      diasGuardados: o.keepDays, validadeDias: creditDays(env)
+    });
+  }
+
+  if (path === '/api/admin/creditos' && req.method === 'POST') {
+    const body = await req.json().catch(() => ({}));
+    const email = normEmail(body.email);
+    const creditos = Math.floor(Number(body.creditos));
+    if (!validEmail(email)) return json({ error: 'E-mail inválido.' }, 400);
+    if (!(creditos >= 1 && creditos <= 100)) return json({ error: 'Informe de 1 a 100 créditos.' }, 400);
+    const user = await upsertUser(db, email);
+    const compraId = await grantCredits(db, { userId: user.id, creditos, nota: String(body.nota || 'cortesia').slice(0, 120), dias: creditDays(env) });
+    return json({ ok: true, compraId, entrar: `${url.origin}/entrar/?email=${encodeURIComponent(email)}` });
   }
 
   if (path === '/api/admin/link' && req.method === 'GET') {
     const kind = url.searchParams.get('tipo') === 'entrega' ? 'entrega' : 'original';
-    const order = await getOrder(o.bucket, url.searchParams.get('id') || '');
+    const order = await getOrder(db, url.searchParams.get('id') || '');
     if (!order?.[kind] || order[kind].apagado) return json({ error: 'Arquivo não disponível.' }, 404);
     return json({ url: await signFileLink(o.adminToken, order.id, kind) });
   }
 
-  if (path === '/api/admin/teste' && req.method === 'POST') {
-    const body = await readJson(req);
-    const rand = crypto.getRandomValues(new Uint8Array(6));
-    const id = 'teste-' + [...rand].map(b => b.toString(16).padStart(2, '0')).join('');
-    const order = newOrder({ id, origem: 'teste', nota: String(body.nota || '').slice(0, 120) });
-    await saveOrder(o.bucket, order);
-    return json({ id, link: await orderLink(url.origin, o.orderSecret, id) });
-  }
-
-  const body = req.method === 'POST' ? await readJson(req) : {};
-  const id = String(body.id || url.searchParams.get('id') || '');
-  const order = await getOrder(o.bucket, id);
-  if (!order) return json({ error: 'Pedido não encontrado.' }, 404);
+  const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+  const order = await getOrder(db, String(body.id || url.searchParams.get('id') || ''));
+  if (!order || order.status === 'enviando') return json({ error: 'Pedido não encontrado.' }, 404);
 
   if (path === '/api/admin/status' && req.method === 'POST') {
     if (!STATUS.includes(body.status)) return json({ error: 'Situação inválida.' }, 400);
+    let devolvido = false;
+    if (body.status === 'cancelado' && order.status !== 'cancelado') devolvido = await refundCredit(db, order);
     order.status = body.status;
-    await saveOrder(o.bucket, order);
-    return json({ ok: true, status: order.status });
+    await saveOrderFiles(db, order);
+    return json({ ok: true, status: order.status, creditoDevolvido: devolvido });
   }
 
   if (path === '/api/admin/apagar' && req.method === 'POST') {
@@ -83,15 +101,15 @@ export default async (req, env) => {
     if (keys.length) await o.bucket.delete(keys);
     if (order.original) order.original.apagado = true;
     if (order.entrega) order.entrega.apagado = true;
-    await saveOrder(o.bucket, order);
+    await saveOrderFiles(db, order);
     return json({ ok: true, apagados: keys.length });
   }
 
   if (path === '/api/admin/entrega/iniciar' && req.method === 'POST') {
     const a = body.arquivo || {};
-    const r = await beginUpload(o.bucket, order, { kind: 'entrega', nome: a.nome, tipo: a.tipo, tamanho: a.tamanho, duracao: a.duracao }, { ...o, maxBytes: 4 * 1024 * 1024 * 1024 });
+    const r = await beginUpload(o.bucket, order, { kind: 'entrega', nome: a.nome, tipo: a.tipo, tamanho: a.tamanho, duracao: a.duracao }, { ...o, maxBytes: 4 * 1024 ** 3 });
     if (r.error) return json({ error: r.error }, 400);
-    await saveOrder(o.bucket, order);
+    await saveOrderFiles(db, order);
     return json(r);
   }
 
@@ -102,28 +120,41 @@ export default async (req, env) => {
 
   if (path === '/api/admin/entrega/concluir' && req.method === 'POST') {
     const r = await finishUpload(o.bucket, order, 'entrega', body.parts);
-    if (r.error) { await saveOrder(o.bucket, order); return json({ error: r.error }, r.status); }
+    if (r.error) { await saveOrderFiles(db, order); return json({ error: r.error }, r.status); }
     const replaced = order.entrega && !order.entrega.apagado ? order.entrega.key : null;
     order.entrega = { ...r.file, entregueEm: new Date().toISOString(), apagado: false };
     order.status = 'entregue';
-    await saveOrder(o.bucket, order);
+    await saveOrderFiles(db, order);
     if (replaced && replaced !== order.entrega.key) await o.bucket.delete(replaced);
-    const link = await orderLink(url.origin, o.orderSecret, order.id);
-    const emailed = order.cliente?.email ? await sendMail(o, {
-      to: order.cliente.email,
+    const user = await db.prepare('SELECT email, nome FROM usuarios WHERE id = ?').bind(order.usuario_id).first();
+    const emailed = o.loginCodesInPanel ? false : await sendMail(o, {
+      to: user.email,
       subject: 'Seu vídeo editado está pronto',
-      text: `Olá, ${order.cliente.nome || 'tudo bem'}!\n\nSeu vídeo editado está pronto. Baixe por este link (fica disponível por ${o.keepDays} dias):\n${link}\n\n` +
+      text: `Olá, ${user.nome || 'tudo bem'}!\n\nSeu vídeo editado está pronto. Entre na sua conta para baixar (fica disponível por ${o.keepDays} dias):\n${url.origin}/conta/\n\n` +
         (o.supportEmail ? `Dúvidas ou ajustes: ${o.supportEmail}` : ''),
       idempotencyKey: `pe-entrega-${order.entrega.key}`
-    }) : false;
-    return json({ ok: true, link, emailEnviado: emailed });
-  }
-
-  if (path === '/api/admin/baixar' && req.method === 'GET') {
-    const kind = url.searchParams.get('tipo') === 'entrega' ? 'entrega' : 'original';
-    if (!order[kind] || order[kind].apagado) return json({ error: 'Arquivo não disponível.' }, 404);
-    return streamFile(o.bucket, order[kind], `${kind}-${order.id}`);
+    });
+    return json({ ok: true, emailEnviado: emailed });
   }
 
   return json({ error: 'Rota não encontrada.' }, 404);
 };
+
+async function signedFile(url, o, db) {
+  const q = url.searchParams;
+  const id = q.get('id') || '', kind = q.get('tipo') === 'entrega' ? 'entrega' : 'original';
+  if (!(await checkFileLink(o.adminToken, id, kind, q.get('exp'), q.get('sig')))) return json({ error: 'Link expirado. Gere outro no painel.' }, 403);
+  const order = await getOrder(db, id);
+  const file = order?.[kind];
+  if (!file || file.apagado) return json({ error: 'Arquivo não disponível (pode já ter sido apagado).' }, 404);
+  const obj = await o.bucket.get(file.key);
+  if (!obj) return json({ error: 'Arquivo não encontrado.' }, 404);
+  return new Response(obj.body, {
+    headers: {
+      'content-type': file.tipo || 'application/octet-stream',
+      'content-length': String(obj.size),
+      'content-disposition': `attachment; filename="${kind}-${order.id}.${file.key.split('.').pop()}"`,
+      'cache-control': 'no-store'
+    }
+  });
+}

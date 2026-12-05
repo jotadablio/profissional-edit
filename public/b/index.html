@@ -59,15 +59,27 @@ footer a{color:var(--dim)}
 .sticky .btn{padding:14px 18px;font-size:16px;width:auto}
 @media (max-width:720px){.sticky.show{display:flex}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.pkgs{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.pkg{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:"n p" "e b";gap:2px 14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;min-height:76px;transition:border-color .15s}
+.pkg:hover,.pkg:focus-visible,.pkg.best{border-color:var(--buy);outline:none}
+.pkg.best{box-shadow:0 0 40px color-mix(in srgb,var(--buy) 18%,transparent)}
+.pkg-n{grid-area:n;font:700 20px 'Space Grotesk',sans-serif}
+.pkg-p{grid-area:p;font:700 22px 'Space Grotesk',sans-serif;color:var(--buy);text-align:right}
+.pkg-e{grid-area:e;font:13px 'JetBrains Mono',monospace;color:var(--dim)}
+.pkg-b{grid-area:b;font:600 14px Inter,system-ui,sans-serif;color:var(--buy);text-align:right}
+.pkg-tag{position:absolute;top:-10px;left:16px;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.08em;background:var(--buy);color:var(--bg);padding:3px 7px;border-radius:4px}
+.entrar{font:500 13px 'JetBrains Mono',monospace;color:var(--dim);text-decoration:none}
+.entrar:hover{color:var(--ink)}
+@media(max-width:420px){.brand .pill{display:none}}
 </style>
 </head>
 <body data-page="b">
 
-<div class="bar mono">EDIÇÃO COM IA + REVISÃO HUMANA · <span data-preco>R$ 49,90</span> POR VÍDEO</div>
+<div class="bar mono">EDIÇÃO COM IA + REVISÃO HUMANA · A PARTIR DE <span data-a-partir>R$ 19,90</span> POR VÍDEO</div>
 
 <section class="narrow hero">
   <div class="brand">
-    <b aria-hidden="true"></b><strong>PROFISSIONAL EDIT</strong><span class="pill mono">IA + REVISÃO HUMANA</span>
+    <b aria-hidden="true"></b><strong>PROFISSIONAL EDIT</strong><span class="pill mono">IA + REVISÃO HUMANA</span><a class="entrar" href="/conta/" style="margin-left:auto">ENTRAR</a>
   </div>
   <h1 id="h1">Seu vídeo editado enquanto você cuida do resto.</h1>
   <p class="lead" id="sub">Envie o vídeo, diga como quer e receba pronto em até 48 horas. A IA faz jump cut, efeitos de cenário, iluminação e efeitos sonoros, e a nossa equipe revisa antes de entregar.</p>
@@ -81,7 +93,7 @@ footer a{color:var(--dim)}
     </div>
   </div>
 
-  <a class="btn" data-buy href="/api/checkout?src=b">Quero meu vídeo editado
+  <a class="btn" href="#oferta">Quero meu vídeo editado
     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
   <span class="mono" style="color:var(--dim)">Pix ou cartão · entrega em até 48 h · 7 dias de garantia</span>
 </section>
@@ -111,22 +123,27 @@ footer a{color:var(--dim)}
 </div>
 </section>
 
-<section class="narrow sec">
+<section class="narrow sec" id="oferta">
   <div class="offer">
-    <span class="mono" style="letter-spacing:.12em;color:#FFB066">SEU VÍDEO EDITADO</span>
-    <span class="big" data-preco>R$ 49,90</span>
-    <span class="mono" style="color:var(--mute)">POR VÍDEO DE ATÉ 3 MIN · ENTREGA EM ATÉ 48 H</span>
-    <a class="btn" data-buy href="/api/checkout?src=b" style="max-width:440px">Pedir minha edição</a>
-    <ul aria-label="Compra segura" style="list-style:none;margin:4px 0 0;padding:14px 16px;display:grid;gap:10px;font-size:14px;color:#C3CAEE;border:1px solid #2F387A;border-radius:8px"><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Pagamento seguro pelo Mercado Pago</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Pix ou cartão de crédito</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Envio do vídeo logo após a aprovação</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Garantia de 7 dias ou seu dinheiro de volta</span></li></ul>
+    <span class="mono" style="letter-spacing:.12em;color:#FFB066">ESCOLHA SEU PACOTE</span>
+    <span class="mono" style="color:var(--mute)">1 CRÉDITO = 1 VÍDEO DE ATÉ 3 MIN · ENTREGA EM ATÉ 48 H</span>
+    <div class="pkgs" data-pacotes style="max-width:440px">
+        <a class="pkg" data-buy="1" href="/api/checkout?pacote=1"><span class="pkg-n">1 vídeo</span><span class="pkg-p">R$ 29,90</span><span class="pkg-e">para experimentar</span><span class="pkg-b">Comprar</span></a>
+        <a class="pkg" data-buy="5" href="/api/checkout?pacote=5"><span class="pkg-n">5 vídeos</span><span class="pkg-p">R$ 119,00</span><span class="pkg-e">R$ 23,80/vídeo</span><span class="pkg-b">Comprar</span></a>
+        <a class="pkg best" data-buy="10" href="/api/checkout?pacote=10"><span class="pkg-tag">MAIS VANTAJOSO</span><span class="pkg-n">10 vídeos</span><span class="pkg-p">R$ 199,00</span><span class="pkg-e">R$ 19,90/vídeo</span><span class="pkg-b">Comprar</span></a>
+    </div>
+    <ul aria-label="Compra segura" style="list-style:none;margin:4px 0 0;padding:14px 16px;display:grid;gap:10px;font-size:14px;color:#C3CAEE;border:1px solid #2F387A;border-radius:8px"><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Pagamento seguro pelo Mercado Pago</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Pix ou cartão de crédito</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Créditos na sua conta logo após a aprovação</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>7 dias para desistir dos créditos não usados</span></li></ul>
   </div>
 
   <p class="mono req">LIMITES: vídeos de até 3 minutos e 1 GB (MP4, MOV ou WEBM). Os arquivos são apagados automaticamente 7 dias depois.</p>
 
   <div class="stack">
-    <details><summary>Como envio o vídeo?</summary><p>Assim que o pagamento é confirmado, abre uma página para você subir o vídeo e escrever como quer a edição. Funciona no celular. Guarde o link: é por ele que você baixa o vídeo pronto.</p></details>
+    <details><summary>Como funcionam os créditos?</summary><p>Cada crédito vale a edição de 1 vídeo de até 3 minutos. Você compra 1, 5 ou 10 créditos, eles ficam na sua conta por 6 meses e você usa quando quiser, um vídeo de cada vez.</p></details>
+    <details><summary>Como envio o vídeo?</summary><p>Na sua conta, toque em "Enviar novo vídeo", escolha o formato, escreva como quer a edição e suba o arquivo. Funciona no celular e no computador. O vídeo pronto aparece na mesma conta para baixar.</p></details>
+    <details><summary>Preciso criar conta?</summary><p>Sim, é rápido e sem senha: você digita seu e-mail e recebe um código para entrar. É na conta que ficam seus créditos, seus vídeos e os recibos das compras.</p></details>
     <details><summary>Em quanto tempo recebo?</summary><p>Em até 48 horas depois do envio. A IA edita, uma pessoa da equipe revisa e avisamos no seu WhatsApp quando ficar pronto.</p></details>
     <details><summary>Meu vídeo fica guardado com vocês?</summary><p>Não. O vídeo enviado e o editado são apagados automaticamente 7 dias depois e são usados só para a sua edição.</p></details>
-    <details><summary>E se eu não gostar?</summary><p>Fale com a gente pelo WhatsApp ou por professionalskill@gmail.com. E você tem 7 dias a partir da compra para pedir o reembolso integral.</p></details>
+    <details><summary>E se eu não gostar?</summary><p>Fale com a gente pelo WhatsApp ou por professionalskill@gmail.com. E você tem 7 dias a partir da compra para desistir: devolvemos o valor dos créditos que ainda não foram usados.</p></details>
   </div>
 </section>
 
@@ -139,8 +156,8 @@ footer a{color:var(--dim)}
 </footer>
 
 <div class="sticky">
-  <div><strong style="font-family:'Space Grotesk',sans-serif;font-size:22px" data-preco>R$ 49,90</strong> <span class="mono" style="color:var(--dim)">por vídeo</span></div>
-  <a class="btn" data-buy href="/api/checkout?src=b">Pedir edição</a>
+  <div><span class="mono" style="color:var(--dim)">a partir de</span> <strong style="font-family:'Space Grotesk',sans-serif;font-size:22px" data-a-partir>R$ 19,90</strong> <span class="mono" style="color:var(--dim)">/vídeo</span></div>
+  <a class="btn" href="#oferta">Ver pacotes</a>
 </div>
 
 <script>

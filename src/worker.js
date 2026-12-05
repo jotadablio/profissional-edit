@@ -1,27 +1,27 @@
 // Entrada do Worker da Cloudflare.
 // As páginas (pasta public/) são servidas direto pela Cloudflare; só /api/* chega aqui.
 import checkout from './handlers/checkout.js';
-import verify from './handlers/verify.js';
 import webhook from './handlers/webhook.js';
-import stripeCheckout from './handlers/stripe-checkout.js';
-import stripeWebhook from './handlers/stripe-webhook.js';
-import pedido from './handlers/pedido.js';
+import entrar from './handlers/entrar.js';
+import conta from './handlers/conta.js';
 import admin from './handlers/admin.js';
-import { orderSettings, cleanup } from './lib/orders.js';
+import { getDb } from './lib/db.js';
+import { appSettings } from './lib/files.js';
+import { cleanup } from './lib/cleanup.js';
+import { packages, creditDays } from './lib/credits.js';
 
-const routes = {
-  '/api/checkout': checkout,
-  '/api/verify': verify,
-  '/api/webhook': webhook,
-  '/api/stripe-checkout': stripeCheckout,
-  '/api/stripe-webhook': stripeWebhook
-};
+const pacotes = (req, env) => new Response(JSON.stringify({ pacotes: packages(env), validadeDias: creditDays(env) }), {
+  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' }
+});
 
 function route(pathname) {
   const p = pathname.replace(/\/$/, '');
-  if (routes[p]) return routes[p];
-  if (p === '/api/pedido' || p.startsWith('/api/pedido/') || p === '/api/arquivo') return pedido;
-  if (p.startsWith('/api/admin/')) return admin;
+  if (p === '/api/checkout') return checkout;
+  if (p === '/api/pacotes') return pacotes;
+  if (p === '/api/webhook') return webhook;
+  if (p.startsWith('/api/entrar/') || p === '/api/sair') return entrar;
+  if (p === '/api/conta' || p.startsWith('/api/conta/')) return conta;
+  if (p.startsWith('/api/admin/') || p === '/api/arquivo') return admin;
   return null;
 }
 
@@ -39,14 +39,19 @@ export default {
         });
       }
     }
-    // Qualquer outro caminho: arquivos da pasta public/
+    if (pathname.startsWith('/api/')) {
+      return new Response(JSON.stringify({ error: 'Rota não encontrada.' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
     return env.ASSETS.fetch(request);
   },
 
-  // Todo dia (cron em wrangler.jsonc): apaga vídeos com mais de KEEP_DAYS dias.
+  // Todo dia (cron em wrangler.jsonc): apaga vídeos com mais de KEEP_DAYS dias e registros vencidos.
   async scheduled(event, env, ctx) {
-    const o = orderSettings(env);
-    if (!o.bucket) return;
-    ctx.waitUntil(cleanup(o.bucket, o.keepDays).then(n => console.log('limpeza: vídeos apagados', n)));
+    const o = appSettings(env);
+    ctx.waitUntil((async () => {
+      const db = await getDb(env);
+      const n = await cleanup(db, o.bucket, o.keepDays);
+      console.log('limpeza: vídeos apagados', n);
+    })());
   }
 };

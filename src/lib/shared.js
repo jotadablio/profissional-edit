@@ -10,15 +10,10 @@ export function settings(env = {}) {
   };
   return {
     token: get('MP_ACCESS_TOKEN'),
-    price: Number(get('PRICE', '49.90')),
-    productName: get('PRODUCT_NAME', 'Profissional Edit - Edicao de video com IA e revisao humana'),
+    productName: get('PRODUCT_NAME', 'Profissional Edit - Creditos de edicao de video'),
     webhookSecret: get('MP_WEBHOOK_SECRET'),
-    resendKey: get('RESEND_API_KEY'),
-    emailFrom: get('EMAIL_FROM'),
     supportEmail: get('SUPPORT_EMAIL'),
-    statementDescriptor: get('STATEMENT_DESCRIPTOR', 'PROFEDIT'),
-    stripeSecret: get('STRIPE_SECRET_KEY'),
-    stripeWebhookSecret: get('STRIPE_WEBHOOK_SECRET')
+    statementDescriptor: get('STATEMENT_DESCRIPTOR', 'PROFEDIT')
   };
 }
 
@@ -40,18 +35,6 @@ export async function getPayment(id, token) {
     throw err;
   }
   return res.json();
-}
-
-// O pagamento é deste produto, foi aprovado e no valor certo?
-export function checkPayment(p, price) {
-  const isProduct = p?.metadata?.product === PRODUCT_ID;
-  const amountOk = Number(p?.transaction_amount) >= price - 0.01 && p?.currency_id === 'BRL';
-  return {
-    isProduct,
-    amountOk,
-    status: p?.status,
-    approved: isProduct && amountOk && p?.status === 'approved'
-  };
 }
 
 // Valida o cabeçalho x-signature do webhook (documentação do Mercado Pago):
