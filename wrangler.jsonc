@@ -20,7 +20,7 @@
   ],
   // Banco de dados (Cloudflare D1): contas, créditos, compras e pedidos. As tabelas se criam sozinhas.
   "d1_databases": [
-    { "binding": "DB", "database_name": "profissional-edit", "database_id": "PREENCHER_DEPOIS_DE_CRIAR" }
+    { "binding": "DB", "database_name": "profissional-edit", "database_id": "4bbfb621-a625-4114-9b85-bb5e75b61b48" }
   ],
   // Limpeza diária às 06:00 UTC (03:00 em Brasília): apaga vídeos com mais de KEEP_DAYS dias.
   "triggers": { "crons": ["0 6 * * *"] },
