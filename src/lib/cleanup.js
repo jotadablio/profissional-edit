@@ -21,7 +21,10 @@ export async function cleanup(db, bucket, keepDays, now = Date.now()) {
   for (const row of results) {
     const order = rowToOrder(row);
     let changed = false;
-    if (order.original && !order.original.apagado && new Date(order.original.enviadoEm).getTime() < limit) { order.original.apagado = true; changed = true; }
+    if (order.original && !order.original.apagado && new Date(order.original.enviadoEm).getTime() < limit) {
+      order.original.apagado = true; changed = true;
+      for (const a of order.anexos || []) a.apagado = true;
+    }
     if (order.entrega && !order.entrega.apagado && new Date(order.entrega.entregueEm).getTime() < limit) {
       order.entrega.apagado = true; order.status = 'expirado'; changed = true;
     }

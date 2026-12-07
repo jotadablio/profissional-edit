@@ -64,14 +64,33 @@ const SCHEMA = [
      criado_em TEXT NOT NULL,
      atualizado_em TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS pedidos_usuario ON pedidos (usuario_id, criado_em)`,
-  `CREATE INDEX IF NOT EXISTS pedidos_status ON pedidos (status, criado_em)`
+  `CREATE INDEX IF NOT EXISTS pedidos_status ON pedidos (status, criado_em)`,
+  `CREATE TABLE IF NOT EXISTS meta (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
+  `INSERT OR IGNORE INTO meta (chave, valor) VALUES ('versao', '1')`
 ];
+
+// Versão 2: créditos fracionados (tudo em centésimos) e pedidos com tipo, adicionais e anexos.
+const V2_COLUMNS = ['tipo TEXT', 'extras TEXT', 'custo INTEGER', 'personalizacao TEXT', 'anexos TEXT'];
+async function migrate(db) {
+  const v = Number((await db.prepare(`SELECT valor FROM meta WHERE chave = 'versao'`).first())?.valor || 1);
+  if (v >= 2) return;
+  for (const col of V2_COLUMNS) {
+    try { await db.prepare(`ALTER TABLE pedidos ADD COLUMN ${col}`).run(); } catch { /* já existe */ }
+  }
+  const isV1 = `(SELECT valor FROM meta WHERE chave = 'versao') = '1'`;
+  await db.batch([
+    db.prepare(`UPDATE compras SET creditos = creditos * 100, restantes = restantes * 100 WHERE ${isV1}`),
+    db.prepare(`UPDATE movimentos SET delta = delta * 100 WHERE ${isV1}`),
+    db.prepare(`UPDATE pedidos SET custo = 100 WHERE custo IS NULL AND ${isV1}`),
+    db.prepare(`UPDATE meta SET valor = '2' WHERE chave = 'versao' AND valor = '1'`)
+  ]);
+}
 
 const ready = new WeakMap();
 
 export function ensureSchema(db) {
   if (!ready.has(db)) {
-    const p = db.batch(SCHEMA.map(sql => db.prepare(sql))).catch(e => { ready.delete(db); throw e; });
+    const p = db.batch(SCHEMA.map(sql => db.prepare(sql))).then(() => migrate(db)).catch(e => { ready.delete(db); throw e; });
     ready.set(db, p);
   }
   return ready.get(db);
@@ -94,7 +113,10 @@ export function randomId(prefix, bytes = 8) {
 export function rowToOrder(r) {
   if (!r) return null;
   const parse = v => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
-  return { ...r, original: parse(r.original), entrega: parse(r.entrega), envio: parse(r.envio) };
+  return {
+    ...r, original: parse(r.original), entrega: parse(r.entrega), envio: parse(r.envio),
+    extras: parse(r.extras), personalizacao: parse(r.personalizacao), anexos: parse(r.anexos) || []
+  };
 }
 
 export async function getOrder(db, id) {
@@ -102,9 +124,10 @@ export async function getOrder(db, id) {
 }
 
 export async function saveOrderFiles(db, order, extra = {}) {
-  const fields = { status: order.status, original: order.original, entrega: order.entrega, envio: order.envio, ...extra };
+  const fields = { status: order.status, original: order.original, entrega: order.entrega, envio: order.envio, anexos: order.anexos || [], ...extra };
+  const JSON_COLS = ['original', 'entrega', 'envio', 'anexos', 'extras', 'personalizacao'];
   const cols = Object.keys(fields);
-  const vals = cols.map(c => (['original', 'entrega', 'envio'].includes(c) ? (fields[c] ? JSON.stringify(fields[c]) : null) : fields[c]));
+  const vals = cols.map(c => (JSON_COLS.includes(c) ? (fields[c] ? JSON.stringify(fields[c]) : null) : fields[c]));
   await db.prepare(`UPDATE pedidos SET ${cols.map(c => `${c} = ?`).join(', ')}, atualizado_em = ? WHERE id = ?`)
     .bind(...vals, nowIso(), order.id).run();
 }

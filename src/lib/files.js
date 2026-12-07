@@ -55,7 +55,8 @@ export function addDays(iso, days) {
 }
 // ---------- Envio em partes (multipart do R2), usado pelo cliente e pelo painel ----------
 
-const EXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-matroska': 'mkv', 'video/3gpp': '3gp', 'video/x-m4v': 'm4v' };
+const EXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-matroska': 'mkv', 'video/3gpp': '3gp', 'video/x-m4v': 'm4v',
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/svg+xml': 'svg', 'application/pdf': 'pdf' };
 
 export function cleanFileName(name) {
   return String(name || 'video').normalize('NFKD').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '-').slice(0, 80) || 'video';
@@ -65,13 +66,17 @@ export function cleanFileName(name) {
 export async function beginUpload(bucket, order, { kind, nome, tipo, tamanho, duracao }, o) {
   tipo = String(tipo || '').toLowerCase();
   tamanho = Number(tamanho);
-  if (!tipo.startsWith('video/')) return { error: 'Envie um arquivo de vídeo (MP4, MOV ou WEBM).' };
+  const anexo = kind === 'anexo';
+  if (anexo ? !(tipo.startsWith('video/') || tipo.startsWith('image/') || tipo === 'application/pdf') : !tipo.startsWith('video/')) {
+    return { error: anexo ? 'Arquivos extras podem ser vídeo, imagem ou PDF.' : 'Envie um arquivo de vídeo (MP4, MOV ou WEBM).' };
+  }
   if (!Number.isFinite(tamanho) || tamanho <= 0) return { error: 'Arquivo vazio ou tamanho desconhecido.' };
-  if (tamanho > o.maxBytes) return { error: `O vídeo passa de ${Math.round(o.maxBytes / 1048576)} MB.` };
+  if (tamanho > o.maxBytes) return { error: `O arquivo passa do limite de ${o.maxBytes >= 1073741824 ? Math.round(o.maxBytes / 1073741824) + ' GB' : Math.round(o.maxBytes / 1048576) + ' MB'}.` };
   let dur = duracao === null || duracao === undefined || duracao === '' ? null : Number(duracao);
   if (dur !== null && !Number.isFinite(dur)) dur = null;
   if (kind === 'original' && dur !== null && dur > o.maxSeconds + 1) {
-    return { error: `O vídeo tem ${Math.round(dur)} segundos. O limite é ${o.maxSeconds} segundos.` };
+    const fmt = x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+    return { error: `O vídeo tem ${fmt(dur)} min. O limite para esse tipo de vídeo é ${fmt(o.maxSeconds)} min de material bruto.` };
   }
   await abortPending(bucket, order);
   const ext = EXT[tipo] || (cleanFileName(nome).split('.').pop() || 'mp4').slice(0, 5).toLowerCase();

@@ -67,9 +67,9 @@
         var best = p.creditos === maxC && pacotes.length > 1;
         return '<a class="pkg' + (best ? ' best' : '') + '" data-buy="' + p.id + '" href="' + urlFor(p.id) + '">' +
           (best ? '<span class="pkg-tag">MAIS VANTAJOSO</span>' : '') +
-          '<span class="pkg-n">' + p.creditos + (p.creditos === 1 ? ' vídeo' : ' vídeos') + '</span>' +
+          '<span class="pkg-n">' + p.creditos + (p.creditos === 1 ? ' crédito' : ' créditos') + '</span>' +
           '<span class="pkg-p">' + brl(p.preco) + '</span>' +
-          '<span class="pkg-e">' + (p.creditos > 1 ? brl(p.preco / p.creditos) + '/vídeo' : 'para experimentar') + '</span>' +
+          '<span class="pkg-e">' + (p.creditos > 1 ? brl(p.preco / p.creditos) + '/crédito' : 'para experimentar') + '</span>' +
           '<span class="pkg-b">Comprar</span></a>';
       }).join('');
     });
@@ -77,8 +77,22 @@
   }
   wireBuy();
   renderPacotes();
+  // Tabela de consumo de créditos (mesma fonte do pedido e do servidor)
+  function renderCatalogo(c) {
+    var box = document.querySelector('[data-catalogo]');
+    if (!box || !c) return;
+    var num = function (centi) { return String(Math.round(centi) / 100).replace('.', ','); };
+    var row = function (nome, sub, val) { return '<div class="cat-row"><span>' + nome + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + val + '</b></div>'; };
+    var un = { minuto: ' / min', '2min': ' / 2 min', bloco: ' / bloco', fixo: '' };
+    box.innerHTML = '<div class="cat-col"><h3>Tipos de vídeo</h3>' +
+      c.tipos.map(function (t) { return row(t.nome, 'Final até ' + t.finalMin + ' min · bruto até ' + t.brutoMin + ' min', num(t.custo) + (t.custo === 100 ? ' crédito' : ' créditos')); }).join('') +
+      row('Minuto final extra', 'Acima do limite do tipo', '+' + num(c.minutoExtra.custo) + ' crédito') + '</div>' +
+      '<div class="cat-col"><h3>Adicionais</h3>' +
+      c.adicionais.map(function (a) { return row(a.nome, '', a.cobranca === 'fixo' ? num(a.custo) + ' créditos' : num(a.custo) + un[a.cobranca]); }).join('') + '</div>';
+  }
   fetch('/api/pacotes').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (d && d.pacotes && d.pacotes.length) { pacotes = d.pacotes; renderPacotes(); }
+    if (d && d.catalogo) renderCatalogo(d.catalogo);
   }).catch(function () {});
 
   // 4. Barra fixa de compra no celular aparece depois que o primeiro botão sai da tela

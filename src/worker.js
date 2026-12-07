@@ -9,15 +9,16 @@ import { getDb } from './lib/db.js';
 import { appSettings } from './lib/files.js';
 import { cleanup } from './lib/cleanup.js';
 import { packages, creditDays } from './lib/credits.js';
+import { catalogo } from './lib/catalogo.js';
 
-const pacotes = (req, env) => new Response(JSON.stringify({ pacotes: packages(env), validadeDias: creditDays(env) }), {
+const pacotes = (req, env) => new Response(JSON.stringify({ pacotes: packages(env), validadeDias: creditDays(env), catalogo: catalogo() }), {
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' }
 });
 
 function route(pathname) {
   const p = pathname.replace(/\/$/, '');
   if (p === '/api/checkout') return checkout;
-  if (p === '/api/pacotes') return pacotes;
+  if (p === '/api/pacotes' || p === '/api/catalogo') return pacotes;
   if (p === '/api/webhook') return webhook;
   if (p.startsWith('/api/entrar/') || p === '/api/sair') return entrar;
   if (p === '/api/conta' || p.startsWith('/api/conta/')) return conta;

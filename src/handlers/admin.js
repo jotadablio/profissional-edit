@@ -54,13 +54,19 @@ export default async (req, env) => {
         return {
           id: p.id, status: p.status, prompt: p.prompt, formato: p.formato, criadoEm: p.criado_em, nota: p.nota, compraId: p.compra_id,
           cliente: { email: p.email, nome: p.nome, whatsapp: p.whatsapp },
+          tipo: p.tipo || 'curto', custo: (Number(p.custo) || 100) / 100,
+          itens: p.extras ? (JSON.parse(p.extras).itens || []).map(i => ({ nome: i.nome, creditos: i.custo / 100 })) : [],
+          personalizacao: p.personalizacao ? JSON.parse(p.personalizacao) : null,
+          anexos: (p.anexos ? JSON.parse(p.anexos) : []).map((a, i) => ({ n: i, nome: a.nome, tamanho: a.tamanho, apagado: a.apagado })),
           original: orig, entrega: ent,
           originalApagaEm: orig?.enviadoEm ? addDays(orig.enviadoEm, o.keepDays) : null,
           entregaApagaEm: ent?.entregueEm ? addDays(ent.entregueEm, o.keepDays) : null,
           prazoEm: orig ? new Date(new Date(orig.enviadoEm).getTime() + o.deliveryHours * 3600000).toISOString() : null
         };
       }),
-      clientes, compras, codigos,
+      clientes: clientes.map(c => ({ ...c, saldo: c.saldo / 100 })),
+      compras: compras.map(c => ({ ...c, creditos: c.creditos / 100 })),
+      codigos,
       diasGuardados: o.keepDays, validadeDias: creditDays(env)
     });
   }
@@ -77,9 +83,10 @@ export default async (req, env) => {
   }
 
   if (path === '/api/admin/link' && req.method === 'GET') {
-    const kind = url.searchParams.get('tipo') === 'entrega' ? 'entrega' : 'original';
+    const kind = fileKind(url.searchParams.get('tipo'));
     const order = await getOrder(db, url.searchParams.get('id') || '');
-    if (!order?.[kind] || order[kind].apagado) return json({ error: 'Arquivo não disponível.' }, 404);
+    const file = order && fileOf(order, kind);
+    if (!file || file.apagado) return json({ error: 'Arquivo não disponível.' }, 404);
     return json({ url: await signFileLink(o.adminToken, order.id, kind) });
   }
 
@@ -89,18 +96,17 @@ export default async (req, env) => {
 
   if (path === '/api/admin/status' && req.method === 'POST') {
     if (!STATUS.includes(body.status)) return json({ error: 'Situação inválida.' }, 400);
-    let devolvido = false;
+    let devolvido = 0;
     if (body.status === 'cancelado' && order.status !== 'cancelado') devolvido = await refundCredit(db, order);
     order.status = body.status;
     await saveOrderFiles(db, order);
-    return json({ ok: true, status: order.status, creditoDevolvido: devolvido });
+    return json({ ok: true, status: order.status, creditoDevolvido: devolvido > 0, creditosDevolvidos: devolvido / 100 });
   }
 
   if (path === '/api/admin/apagar' && req.method === 'POST') {
-    const keys = [order.original, order.entrega].filter(f => f && !f.apagado).map(f => f.key);
-    if (keys.length) await o.bucket.delete(keys);
-    if (order.original) order.original.apagado = true;
-    if (order.entrega) order.entrega.apagado = true;
+    const files = [order.original, order.entrega, ...(order.anexos || [])].filter(f => f && !f.apagado);
+    if (files.length) await o.bucket.delete(files.map(f => f.key));
+    for (const f of files) f.apagado = true;
     await saveOrderFiles(db, order);
     return json({ ok: true, apagados: keys.length });
   }
@@ -140,20 +146,25 @@ export default async (req, env) => {
   return json({ error: 'Rota não encontrada.' }, 404);
 };
 
+// tipo do arquivo: 'original', 'entrega' ou 'anexo0'..'anexo9'
+const fileKind = t => (t === 'entrega' ? 'entrega' : /^anexo\d$/.test(t || '') ? t : 'original');
+const fileOf = (order, kind) => (kind.startsWith('anexo') ? (order.anexos || [])[Number(kind.slice(5))] : order[kind]);
+
 async function signedFile(url, o, db) {
   const q = url.searchParams;
-  const id = q.get('id') || '', kind = q.get('tipo') === 'entrega' ? 'entrega' : 'original';
+  const id = q.get('id') || '', kind = fileKind(q.get('tipo'));
   if (!(await checkFileLink(o.adminToken, id, kind, q.get('exp'), q.get('sig')))) return json({ error: 'Link expirado. Gere outro no painel.' }, 403);
   const order = await getOrder(db, id);
-  const file = order?.[kind];
+  const file = order && fileOf(order, kind);
   if (!file || file.apagado) return json({ error: 'Arquivo não disponível (pode já ter sido apagado).' }, 404);
   const obj = await o.bucket.get(file.key);
   if (!obj) return json({ error: 'Arquivo não encontrado.' }, 404);
+  const base = kind.startsWith('anexo') ? `extra-${Number(kind.slice(5)) + 1}-${order.id}` : `${kind}-${order.id}`;
   return new Response(obj.body, {
     headers: {
       'content-type': file.tipo || 'application/octet-stream',
       'content-length': String(obj.size),
-      'content-disposition': `attachment; filename="${kind}-${order.id}.${file.key.split('.').pop()}"`,
+      'content-disposition': `attachment; filename="${base}.${file.key.split('.').pop()}"`,
       'cache-control': 'no-store'
     }
   });

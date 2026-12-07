@@ -32,8 +32,9 @@
   // Valores públicos. Os segredos ficam só no painel da Cloudflare (Settings > Variables and Secrets, tipo "Secret"):
   //   MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, APP_SECRET, ADMIN_TOKEN e RESEND_API_KEY.
   "vars": {
-    // Pacotes de créditos: id:créditos:preço, separados por vírgula. 1 crédito = 1 vídeo.
-    "PACOTES": "1:1:29.90,5:5:119,10:10:199",
+    // Pacotes de créditos: id:créditos:preço, separados por vírgula (planilha de precificação).
+    // Quanto cada tipo de vídeo e adicional consome fica em src/lib/catalogo.js.
+    "PACOTES": "1:1:59,10:10:490,20:20:860,30:30:1140,50:50:1700,100:100:3000",
     // Validade dos créditos, em dias, a partir da compra
     "CREDITO_DIAS": "180",
     "SUPPORT_EMAIL": "suporte@profissionaledit.com",
@@ -48,9 +49,6 @@
     "EMAIL_FROM": "Profissional Edit <avisos@profissionaledit.com>",
     // Quem recebe o aviso de vídeo novo (encaminhado pela Cloudflare para o Gmail da equipe)
     "NOTIFY_EMAIL": "suporte@profissionaledit.com",
-    // Limites do vídeo enviado pelo cliente
-    "MAX_SECONDS": "180",
-    "MAX_MB": "1024",
     // Dias que os vídeos ficam guardados (original: desde o envio; editado: desde a entrega)
     "KEEP_DAYS": "7",
     // Prazo de entrega exibido ao cliente

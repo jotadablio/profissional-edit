@@ -26,5 +26,8 @@
   function logout() {
     api('/api/sair', { json: {}, noRedirect: true }).catch(function () {}).then(function () { location.href = '/'; });
   }
-  window.PE = { api: api, brl: brl, date: date, dateTime: dateTime, esc: esc, logout: logout };
+  // 8.1 -> "8,1"; 1 -> "1"
+  var cred = function (n) { var v = Math.round(Number(n) * 100) / 100; return String(v).replace('.', ','); };
+  var credTxt = function (n) { return cred(n) + (Math.abs(n) < 2 ? ' crédito' : ' créditos'); };
+  window.PE = { api: api, brl: brl, date: date, dateTime: dateTime, esc: esc, logout: logout, cred: cred, credTxt: credTxt };
 })();

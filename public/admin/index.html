@@ -2,6 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Painel · Profissional Edit</title>
@@ -63,7 +66,7 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><i aria-hidden="true"></i>Profissional Edit · Painel</div>
+    <div class="brand"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit · Painel</div>
     <div class="row" id="head-actions" hidden><button id="atualizar">Atualizar</button><button id="sair">Sair</button></div>
   </header>
 
@@ -116,6 +119,8 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var when = function (iso) { if (!iso) return '—'; var d = new Date(iso); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
   var brl = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); };
+  var cred = function (n) { return String(Math.round(Number(n) * 100) / 100).replace('.', ','); };
+  var TIPO = { curto: 'Vídeo curto', medio: 'Vídeo médio', youtube: 'YouTube / Aula', podcast: 'Longo / Podcast' };
   function waLink(phone, text) {
     var n = String(phone || '').replace(/\D/g, '');
     if (n.length === 10 || n.length === 11) n = '55' + n;
@@ -177,7 +182,7 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
       list.map(function (c) {
         return '<tr><td>' + esc(c.nome || '—') + '<br><span class="mono">' + esc(c.email) + '</span></td><td>' +
           (c.whatsapp ? '<a class="wa" style="color:#25D366" target="_blank" rel="noopener" href="' + esc(waLink(c.whatsapp, 'Olá, ' + (c.nome || '') + '! Aqui é da Profissional Edit.')) + '">' + esc(c.whatsapp) + '</a>' : '—') +
-          '</td><td>' + c.saldo + '</td><td>' + brl(c.gasto) + '</td><td>' + c.pedidos + '</td><td class="mono">' + when(c.criado_em) + '</td></tr>';
+          '</td><td>' + cred(c.saldo) + '</td><td>' + brl(c.gasto) + '</td><td>' + c.pedidos + '</td><td class="mono">' + when(c.criado_em) + '</td></tr>';
       }).join('') + '</table></div>' : '<p class="empty">Nenhum cliente ainda.</p>';
   }
 
@@ -186,7 +191,7 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
     $('list').innerHTML = '<p class="mono" style="font-size:14px">Total aprovado (sem estornos): <strong style="color:var(--acc)">' + brl(total) + '</strong> em ' + list.length + ' venda(s)</p>' +
       (list.length ? '<div class="tablewrap"><table><tr><th>Data</th><th>Cliente</th><th>Pacote</th><th>Valor</th><th>Forma</th><th>Situação</th></tr>' +
       list.map(function (c) {
-        return '<tr><td class="mono">' + when(c.aprovado_em || c.criado_em) + '</td><td>' + esc(c.email) + '</td><td>' + c.creditos + ' crédito(s)</td><td>' + brl(c.valor) +
+        return '<tr><td class="mono">' + when(c.aprovado_em || c.criado_em) + '</td><td>' + esc(c.email) + '</td><td>' + cred(c.creditos) + ' crédito(s)</td><td>' + brl(c.valor) +
           '</td><td class="mono">' + esc(c.metodo || '—') + '</td><td><span class="badge s-' + c.status + '">' + (c.status === 'aprovada' ? 'paga' : c.status) + '</span></td></tr>';
       }).join('') + '</table></div>' : '<p class="empty">Nenhuma venda ainda.</p>');
   }
@@ -199,13 +204,19 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
       '<span class="mono">' + esc(o.id) + ' · ' + when(o.criadoEm) + '</span></div>';
     h += '<div class="grid">';
     h += '<div><span>Contato</span><span>' + esc(c.email) + '<br>' + esc(c.whatsapp || '—') + '</span></div>';
-    h += '<div><span>Formato</span><span>' + esc(FORMATO[o.formato] || o.formato) + '</span></div>';
+    h += '<div><span>Tipo e formato</span><span>' + esc(TIPO[o.tipo] || o.tipo) + ' · ' + esc(FORMATO[o.formato] || o.formato) + '</span></div>';
+    h += '<div><span>Créditos usados</span><span>' + cred(o.custo) + '</span></div>';
+    var pz = o.personalizacao || {};
+    if (pz.fonte || pz.cor || pz.chamada) h += '<div><span>Personalização</span><span>' + esc(pz.fonte || '—') + (pz.cor ? ' · <span style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;background:' + esc(pz.cor) + '"></span> ' + esc(pz.cor) : '') + (pz.chamada ? '<br>“' + esc(pz.chamada) + '”' : '') + '</span></div>';
     if (orig) h += '<div><span>Vídeo enviado</span><span>' + esc(orig.nome) + ' · ' + E.fmtMB(orig.tamanho) + (orig.duracao ? ' · ' + E.fmtDur(orig.duracao) : '') + '<br><span class="mono">' + (orig.apagado ? 'apagado' : 'apaga ' + when(o.originalApagaEm)) + '</span></span></div>';
     if (o.prazoEm && o.status !== 'entregue') h += '<div><span>Prazo</span><span class="' + (late ? 'late' : '') + '">' + when(o.prazoEm) + (late ? ' · atrasado' : '') + '</span></div>';
     if (ent) h += '<div><span>Entrega</span><span>' + when(ent.entregueEm) + (ent.apagado ? ' · apagada' : ' · disponível até ' + when(o.entregaApagaEm)) + '</span></div>';
-    h += '</div><div class="prompt">' + esc(o.prompt) + '</div><div class="row">';
+    h += '</div>';
+    if (o.itens && o.itens.length) h += '<div class="row" style="gap:6px">' + o.itens.map(function (i) { return '<span class="badge" style="background:#1B2331;color:var(--mute);text-transform:none">' + esc(i.nome) + ' · ' + cred(i.creditos) + '</span>'; }).join('') + '</div>';
+    h += '<div class="prompt">' + esc(o.prompt) + '</div><div class="row">';
     if (orig && !orig.apagado) h += '<button data-act="baixar-original">Baixar original</button>';
     if (o.status === 'recebido') h += '<button data-act="editar">Marcar em edição</button>';
+    (o.anexos || []).forEach(function (a) { if (!a.apagado) h += '<button data-act="baixar-anexo" data-n="' + a.n + '" title="' + esc(a.nome) + '">Extra ' + (a.n + 1) + ' · ' + esc(a.nome.slice(0, 18)) + '</button>'; });
     if (ent && !ent.apagado) h += '<button data-act="baixar-entrega">Ver entrega</button>';
     if (c.whatsapp) h += '<a class="b wa" target="_blank" rel="noopener" href="' + esc(waLink(c.whatsapp, o.status === 'entregue'
       ? 'Olá, ' + (c.nome || '') + '! Seu vídeo editado está pronto. Entre na sua conta para baixar: ' + location.origin + '/conta/'
@@ -218,7 +229,7 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
         '<div class="bar" hidden><span></span></div><span class="mono up-txt"></span></div>';
     }
     h += '<div class="row">' +
-      (['recebido', 'em_edicao'].indexOf(o.status) >= 0 ? '<button class="danger" data-act="cancelar">Cancelar e devolver crédito</button>' : '') +
+      (['recebido', 'em_edicao'].indexOf(o.status) >= 0 ? '<button class="danger" data-act="cancelar">Cancelar e devolver créditos</button>' : '') +
       ((orig && !orig.apagado) || (ent && !ent.apagado) ? '<button class="danger" data-act="apagar">Apagar vídeos agora</button>' : '') +
       '<span class="mono msg"></span></div>';
     return h + '</div>';
@@ -231,8 +242,9 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
       var act = el.getAttribute('data-act');
       if (act === 'entrega') { el.onchange = function () { if (el.files[0]) deliver(o, el.files[0], root); }; return; }
       el.onclick = function () {
-        if (act === 'baixar-original' || act === 'baixar-entrega') {
-          api('/api/admin/link?id=' + encodeURIComponent(o.id) + '&tipo=' + (act === 'baixar-original' ? 'original' : 'entrega'))
+        if (act === 'baixar-original' || act === 'baixar-entrega' || act === 'baixar-anexo') {
+          var t = act === 'baixar-original' ? 'original' : act === 'baixar-entrega' ? 'entrega' : 'anexo' + el.getAttribute('data-n');
+          api('/api/admin/link?id=' + encodeURIComponent(o.id) + '&tipo=' + t)
             .then(function (d) { location.href = d.url; }).catch(function (e) { msg(e.message, 'err'); });
         } else if (act === 'editar') {
           api('/api/admin/status', { json: { id: o.id, status: 'em_edicao' } }).then(load).catch(function (e) { msg(e.message, 'err'); });

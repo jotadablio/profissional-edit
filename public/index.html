@@ -2,11 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Profissional Edit · Edição de vídeo com IA e revisão humana</title>
-<meta name="description" content="Envie seu vídeo e receba editado em até 48 horas: jump cut, efeitos de cenário, iluminação e efeitos sonoros com IA, revisado pela nossa equipe.">
+<meta name="description" content="Você envia o material, escolhe o estilo e recebe o vídeo pronto: cortes, legendas, B-roll, tela dividida e motion, com IA e revisão humana. Pacotes de créditos.">
 <meta property="og:title" content="Profissional Edit · Você grava, a gente edita">
-<meta property="og:description" content="Edição de vídeo com IA e revisão humana. Jump cut, cenário, iluminação e efeitos sonoros, pronto em até 48 horas.">
+<meta property="og:description" content="Seus vídeos editados, do jeito da sua marca. Cortes, legendas, B-roll, tela dividida e motion. Comece com 10 créditos por R$ 490.">
 <meta name="theme-color" content="#06080C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,28 +100,35 @@ footer a{color:var(--dim)}
 .pkg-tag{position:absolute;top:-10px;left:16px;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.08em;background:var(--buy);color:var(--bg);padding:3px 7px;border-radius:4px}
 .entrar{font:500 13px 'JetBrains Mono',monospace;color:var(--dim);text-decoration:none}
 .entrar:hover{color:var(--ink)}
+.cat{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.cat-col{background:var(--card,#0C1017);border:1px solid var(--line2);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column}
+.cat-col h3{margin:0 0 6px;font:700 18px 'Space Grotesk',sans-serif}
+.cat-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:15px}
+.cat-row:last-child{border-bottom:0}
+.cat-row small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.cat-row b{font:600 14px 'JetBrains Mono',monospace;color:var(--buy);white-space:nowrap}
 </style>
 </head>
 <body data-page="a">
 <div class="grid-bg">
 <div class="wrap">
 <header class="top">
-  <div class="brand"><i aria-hidden="true"></i>Profissional Edit</div>
+  <div class="brand"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit</div>
   <div style="display:flex;align-items:center;gap:16px"><a class="entrar" href="/conta/">ENTRAR</a><a class="ghost mono" href="#oferta">VER PACOTES</a></div>
 </header>
 
 <section class="hero">
   <div class="hero-copy">
     <span class="eyebrow">Edição de vídeo · IA + revisão humana</span>
-    <h1><span id="h1a" style="color:inherit">Você grava.</span> <span id="h1b">A gente edita.</span></h1>
-    <p class="lead" id="sub">Envie seu vídeo e diga como quer. A nossa IA faz jump cut, efeitos de cenário, iluminação e efeitos sonoros, e uma pessoa da equipe revisa antes de entregar. Pronto em até 48 horas.</p>
+    <h1><span id="h1a" style="color:inherit">Seus vídeos editados,</span> <span id="h1b">do jeito da sua marca.</span></h1>
+    <p class="lead" id="sub">Você envia o material. Escolhe o estilo. A Profissional Edit entrega o vídeo pronto. Cortes, legendas, B-rolls, tela dividida, motion e muito mais, com IA e revisão humana.</p>
     <div class="price-row">
-      <span class="now"><span style="font-size:.5em;font-weight:600;color:var(--mute)">a partir de </span><span data-a-partir>R$ 19,90</span></span>
-      <span class="tag">POR VÍDEO · ATÉ 3 MIN</span>
+      <span class="now"><span style="font-size:.5em;font-weight:600;color:var(--mute)">10 créditos por </span>R$ 490</span>
+      <span class="tag">1 VÍDEO CURTO = 1 CRÉDITO</span>
     </div>
-    <a class="btn" href="#oferta" style="max-width:420px">Quero meu vídeo editado
+    <a class="btn" href="#oferta" style="max-width:420px">Escolha seu pacote
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
-    <span class="mono note">Pacotes de 1, 5 ou 10 vídeos · Pix ou cartão · entrega em até 48 h</span>
+    <span class="mono note">Um vídeo curto básico consome apenas 1 crédito · Pix ou cartão</span>
   </div>
 
   <div class="term" aria-hidden="true">
@@ -198,12 +208,39 @@ footer a{color:var(--dim)}
     <h2>Do pagamento ao vídeo pronto em três passos.</h2>
   </div>
   <div class="cards">
-    <div class="step"><span class="n">1</span><h3>Escolha um pacote</h3><p>Entre com seu e-mail e compre 1, 5 ou 10 créditos por Pix ou cartão. Cada crédito vale a edição de um vídeo.</p></div>
-    <div class="step"><span class="n">2</span><h3>Envie o vídeo e diga como quer</h3><p>Na sua conta, suba o vídeo pelo celular ou computador, escolha o formato (vertical, horizontal ou quadrado) e descreva o resultado.</p></div>
+    <div class="step"><span class="n">1</span><h3>Escolha um pacote</h3><p>Entre com seu e-mail e compre seus créditos por Pix ou cartão. Um vídeo curto básico usa 1 crédito.</p></div>
+    <div class="step"><span class="n">2</span><h3>Envie o vídeo e diga como quer</h3><p>Na sua conta, escolha o tipo de vídeo, os adicionais e o estilo (formato, fonte, cor), suba o material e descreva o resultado.</p></div>
     <div class="step"><span class="n">3</span><h3>Baixe pronto</h3><p>A IA edita, a equipe revisa e o vídeo aparece na sua conta em até 48 horas, com aviso no WhatsApp.</p></div>
   </div>
-  <p class="mono req">LIMITES: vídeos de até 3 minutos e 1 GB (MP4, MOV ou WEBM). Os arquivos são apagados automaticamente 7 dias depois.</p>
+  <p class="mono req">LIMITES: vídeo curto com até 6 minutos gravados (vídeos maiores usam mais créditos). MP4, MOV ou WEBM. Os arquivos são apagados automaticamente 7 dias depois.</p>
 </div>
+</section>
+
+<section class="wrap sec" id="catalogo" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
+    <span class="eyebrow">Quanto custa cada vídeo</span>
+    <h2>Você escolhe como quer editar. A gente faz o trabalho.</h2>
+    <p style="color:var(--mute)">Toda edição inclui a edição-base: cortes, remoção de pausas, legenda simples, ajuste básico de áudio e enquadramento. Quer mais acabamento? Some adicionais e veja o total em créditos antes de enviar.</p>
+  </div>
+  <div class="cat" data-catalogo>
+    <div class="cat-col"><h3>Tipos de vídeo</h3>
+      <div class="cat-row"><span>Vídeo curto<small>Final até 1 min · bruto até 6 min</small></span><b>1 crédito</b></div>
+      <div class="cat-row"><span>Vídeo médio<small>Final até 3 min · bruto até 15 min</small></span><b>3 créditos</b></div>
+      <div class="cat-row"><span>YouTube / Aula<small>Final até 10 min · bruto até 30 min</small></span><b>10 créditos</b></div>
+      <div class="cat-row"><span>Longo / Podcast<small>Final até 20 min · bruto até 60 min</small></span><b>20 créditos</b></div>
+      <div class="cat-row"><span>Minuto final extra<small>Acima do limite do tipo</small></span><b>+1 crédito</b></div>
+    </div>
+    <div class="cat-col"><h3>Adicionais</h3>
+      <div class="cat-row"><span>Janela / PiP</span><b>0,25 / min</b></div>
+      <div class="cat-row"><span>B-roll (até 7 inserções)</span><b>0,3 / bloco</b></div>
+      <div class="cat-row"><span>Legendas dinâmicas</span><b>0,3 / 2 min</b></div>
+      <div class="cat-row"><span>Tela dividida, verde ou gravação de tela</span><b>0,4 / min</b></div>
+      <div class="cat-row"><span>Motion leve (3 momentos)</span><b>0,5 / bloco</b></div>
+      <div class="cat-row"><span>Cards animados (3 cards)</span><b>0,7 / bloco</b></div>
+      <div class="cat-row"><span>Motion intermediário</span><b>1,1 / bloco</b></div>
+      <div class="cat-row"><span>Consultoria com briefing (30–45 min)</span><b>4 créditos</b></div>
+    </div>
+  </div>
 </section>
 
 <section id="oferta" class="wrap" style="padding:80px 20px">
@@ -218,11 +255,14 @@ footer a{color:var(--dim)}
       </div>
     </div>
     <div class="offer-r">
-      <span class="mono" style="color:var(--mute)">1 CRÉDITO = 1 VÍDEO DE ATÉ 3 MIN</span>
+      <span class="mono" style="color:var(--mute)">1 CRÉDITO = 1 VÍDEO CURTO (ATÉ 1 MIN FINAL)</span>
       <div class="pkgs" data-pacotes>
-        <a class="pkg" data-buy="1" href="/api/checkout?pacote=1"><span class="pkg-n">1 vídeo</span><span class="pkg-p">R$ 29,90</span><span class="pkg-e">para experimentar</span><span class="pkg-b">Comprar</span></a>
-        <a class="pkg" data-buy="5" href="/api/checkout?pacote=5"><span class="pkg-n">5 vídeos</span><span class="pkg-p">R$ 119,00</span><span class="pkg-e">R$ 23,80/vídeo</span><span class="pkg-b">Comprar</span></a>
-        <a class="pkg best" data-buy="10" href="/api/checkout?pacote=10"><span class="pkg-tag">MAIS VANTAJOSO</span><span class="pkg-n">10 vídeos</span><span class="pkg-p">R$ 199,00</span><span class="pkg-e">R$ 19,90/vídeo</span><span class="pkg-b">Comprar</span></a>
+        <a class="pkg" data-buy="1" href="/api/checkout?pacote=1"><span class="pkg-n">1 crédito</span><span class="pkg-p">R$ 59,00</span><span class="pkg-e">para experimentar</span><span class="pkg-b">Comprar</span></a>
+        <a class="pkg" data-buy="10" href="/api/checkout?pacote=10"><span class="pkg-n">10 créditos</span><span class="pkg-p">R$ 490,00</span><span class="pkg-e">R$ 49,00/crédito</span><span class="pkg-b">Comprar</span></a>
+        <a class="pkg" data-buy="20" href="/api/checkout?pacote=20"><span class="pkg-n">20 créditos</span><span class="pkg-p">R$ 860,00</span><span class="pkg-e">R$ 43,00/crédito</span><span class="pkg-b">Comprar</span></a>
+        <a class="pkg" data-buy="30" href="/api/checkout?pacote=30"><span class="pkg-n">30 créditos</span><span class="pkg-p">R$ 1.140,00</span><span class="pkg-e">R$ 38,00/crédito</span><span class="pkg-b">Comprar</span></a>
+        <a class="pkg" data-buy="50" href="/api/checkout?pacote=50"><span class="pkg-n">50 créditos</span><span class="pkg-p">R$ 1.700,00</span><span class="pkg-e">R$ 34,00/crédito</span><span class="pkg-b">Comprar</span></a>
+        <a class="pkg best" data-buy="100" href="/api/checkout?pacote=100"><span class="pkg-tag">MAIS VANTAJOSO</span><span class="pkg-n">100 créditos</span><span class="pkg-p">R$ 3.000,00</span><span class="pkg-e">R$ 30,00/crédito</span><span class="pkg-b">Comprar</span></a>
       </div>
       <ul aria-label="Compra segura" style="list-style:none;margin:4px 0 0;padding:14px 16px;display:grid;gap:10px;font-size:14px;color:#B4BDCB;border:1px solid #263042;border-radius:8px"><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Pagamento seguro pelo Mercado Pago</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Pix ou cartão de crédito</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Créditos na sua conta logo após a aprovação</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>7 dias para desistir dos créditos não usados</span></li></ul>
     </div>
@@ -236,10 +276,10 @@ footer a{color:var(--dim)}
     <h2>Perguntas frequentes</h2>
   </div>
   <div class="stack">
-    <details><summary>Como funcionam os créditos?</summary><p>Cada crédito vale a edição de 1 vídeo de até 3 minutos. Você compra 1, 5 ou 10 créditos, eles ficam na sua conta por 6 meses e você usa quando quiser, um vídeo de cada vez.</p></details>
+    <details><summary>Como funcionam os créditos?</summary><p>Um vídeo curto (até 1 minuto final, gravado em até 6 minutos) usa 1 crédito. Vídeos maiores e adicionais como B-roll, legendas dinâmicas ou motion usam créditos extras, e o pedido mostra o total antes de você enviar. Os créditos ficam na sua conta por 6 meses.</p></details>
     <details><summary>Como envio o vídeo?</summary><p>Na sua conta, toque em "Enviar novo vídeo", escolha o formato, escreva como quer a edição e suba o arquivo. Funciona no celular e no computador. O vídeo pronto aparece na mesma conta para baixar.</p></details>
     <details><summary>Preciso criar conta?</summary><p>Sim, é rápido e sem senha: você digita seu e-mail e recebe um código para entrar. É na conta que ficam seus créditos, seus vídeos e os recibos das compras.</p></details>
-    <details><summary>Qual o tamanho máximo do vídeo?</summary><p>Até 3 minutos e 1 GB por pedido, em MP4, MOV ou WEBM. Vídeo gravado no celular em 1080p costuma caber com folga.</p></details>
+    <details><summary>Qual o tamanho máximo do vídeo?</summary><p>Depende do tipo: o vídeo curto aceita até 6 minutos de gravação e 3 GB; o médio, até 15 minutos e 6 GB; YouTube, até 30 minutos e 10 GB; podcast, até 60 minutos e 20 GB. MP4, MOV ou WEBM. Se puder, grave em 1080p.</p></details>
     <details><summary>Em quanto tempo recebo?</summary><p>Em até 48 horas depois do envio. A IA faz a edição e uma pessoa da equipe revisa antes de liberar. Avisamos no seu WhatsApp quando ficar pronto.</p></details>
     <details><summary>Preciso instalar algum programa?</summary><p>Não. Você só grava, envia pelo site e baixa o vídeo editado.</p></details>
     <details><summary>Meu vídeo fica guardado com vocês?</summary><p>Não. O vídeo enviado e o vídeo editado são apagados automaticamente 7 dias depois e são usados só para fazer a sua edição.</p></details>
@@ -259,13 +299,13 @@ footer a{color:var(--dim)}
 </div>
 
 <div class="sticky">
-  <div><span class="mono note">a partir de</span> <strong class="disp" style="font-size:22px" data-a-partir>R$ 19,90</strong> <span class="mono note">/vídeo</span></div>
+  <div><span class="mono note">a partir de</span> <strong class="disp" style="font-size:22px" data-a-partir>R$ 30,00</strong> <span class="mono note">/crédito</span></div>
   <a class="btn" href="#oferta">Ver pacotes</a>
 </div>
 
 <script>
 window.LP_COPY = {
-  'geral':      { h1a: 'Você grava.', h1b: 'A gente edita.', sub: 'Envie seu vídeo e diga como quer. A nossa IA faz jump cut, efeitos de cenário, iluminação e efeitos sonoros, e uma pessoa da equipe revisa antes de entregar. Pronto em até 48 horas.' },
+  'geral':      { h1a: 'Seus vídeos editados,', h1b: 'do jeito da sua marca.', sub: 'Você envia o material. Escolhe o estilo. A Profissional Edit entrega o vídeo pronto. Cortes, legendas, B-rolls, tela dividida, motion e muito mais, com IA e revisão humana.' },
   'jump-cut':   { h1a: 'Jump cut pronto.', h1b: 'Sem cortar na mão.', sub: 'O corte que você viu no vídeo, feito no seu: a IA tira as pausas, a equipe revisa e você recebe pronto em até 48 horas. Cenário, iluminação e efeitos sonoros inclusos.' },
   'cenario':    { h1a: 'Cenário suavizado ou marcado.', h1b: 'Do jeito que o vídeo pede.', sub: 'O efeito de cenário que você viu no vídeo, aplicado no seu, junto com jump cut, iluminação e efeitos sonoros. Revisado pela equipe e pronto em até 48 horas.' },
   'iluminacao': { h1a: 'Iluminação ajustada.', h1b: 'Sem abrir painel de cor.', sub: 'O ajuste de luz que você viu no vídeo, feito no seu, junto com jump cut, efeitos de cenário e efeitos sonoros. Revisado pela equipe e pronto em até 48 horas.' },

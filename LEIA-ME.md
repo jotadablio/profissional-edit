@@ -4,7 +4,8 @@ O site virou um sistema de compra de serviço:
 
 - **Landing A** em `/` e **B** em `/b/`, com título adaptável ao anúncio (`?v=`) e os pacotes de créditos.
 - **Contas sem senha:** o cliente entra com o e-mail e um código de 6 dígitos (`/entrar/`).
-- **Créditos:** pacotes de 1, 5 e 10 vídeos pelo Mercado Pago (Pix e cartão em até 12x). 1 crédito = 1 vídeo de até 3 min. Validade de 6 meses.
+- **Créditos (planilha de precificação):** avulso R$ 59 e pacotes de 10 (R$ 490), 20 (R$ 860), 30 (R$ 1.140), 50 (R$ 1.700) e 100 (R$ 3.000), pelo Mercado Pago. Validade de 6 meses.
+- **Pedido guiado:** tipo de vídeo (curto 1 crédito, médio 3, YouTube 10, podcast 20), minutos extras, adicionais em créditos fracionados (PiP, B-roll, legendas dinâmicas, tela dividida, motion, cards, consultoria), personalização (formato, fonte, cor, chamada) e arquivos extras. O total aparece antes de enviar e o servidor recalcula.
 - **Área do cliente** (`/conta/`): saldo, enviar novo vídeo, acompanhar, baixar o vídeo pronto, recibos das compras.
 - **Painel da equipe** (`/admin/`): fila de edição, baixar original, subir a entrega, avisar no WhatsApp, clientes, vendas, dar créditos de cortesia/teste.
 - **Exclusão automática** dos vídeos em 7 dias (cron diário às 3h de Brasília).
@@ -30,7 +31,8 @@ src/
   worker.js                  rotas /api/* e o cron de limpeza
   handlers/                  checkout, webhook, entrar, conta, admin
   lib/db.js                  tabelas (criadas sozinhas) e pedidos
-  lib/credits.js             pacotes, saldo, débito, devolução, cortesia
+  lib/credits.js             pacotes, saldo, débito (em centésimos de crédito), devolução, cortesia
+  lib/catalogo.js            tipos de vídeo, adicionais e cálculo do custo de cada pedido
   lib/auth.js                códigos de login e sessões
   lib/payments.js            pagamento do Mercado Pago -> créditos
   lib/files.js               R2, envio em partes, links assinados, e-mail
@@ -64,12 +66,13 @@ wrangler.jsonc               configuração e valores públicos
 | `NOTIFY_EMAIL` | e-mail da equipe que recebe aviso de vídeo novo |
 
 **Valores públicos** em `wrangler.jsonc` > `vars`:
-- `PACOTES`: `id:créditos:preço` separados por vírgula. Hoje `1:1:29.90,5:5:119,10:10:199`. A landing lê daqui.
+- `PACOTES`: `id:créditos:preço` separados por vírgula. Hoje `1:1:59,10:10:490,20:20:860,30:30:1140,50:50:1700,100:100:3000`. A landing lê daqui.
+- Consumo de créditos por tipo e adicional: `src/lib/catalogo.js` (em centésimos: 25 = 0,25 crédito).
 - `CREDITO_DIAS`: validade dos créditos (180).
 - `LOGIN_CODIGO_NO_PAINEL`: `"1"` enquanto não houver domínio. O código de login aparece no painel em vez de ir por e-mail. Mude para `"0"` depois de configurar o Resend.
 - `EMAIL_FROM`: remetente com o domínio verificado no Resend.
 - `VENDEDOR_NOME` e `VENDEDOR_DOC`: nome e CPF/CNPJ no recibo.
-- `MAX_SECONDS`, `MAX_MB`, `KEEP_DAYS`, `DELIVERY_HOURS`: limites, guarda e prazo.
+- `KEEP_DAYS`, `DELIVERY_HOURS`: guarda dos arquivos e prazo exibido. Limites de duração e tamanho ficam por tipo em `src/lib/catalogo.js`.
 
 ## Domínio e e-mail (quando registrarem)
 

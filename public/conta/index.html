@@ -2,6 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Minha conta · Profissional Edit</title>
@@ -14,7 +17,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="brand" href="/"><i aria-hidden="true"></i>Profissional Edit</a>
+    <a class="brand" href="/"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit</a>
     <div class="who"><span id="who"></span><button class="link" id="sair">Sair</button></div>
   </div>
 
@@ -39,7 +42,7 @@
       <a class="btn" id="novo" href="/conta/novo/" style="flex:1;min-width:200px">Enviar novo vídeo</a>
       <a class="btn alt" href="#comprar" style="flex:1;min-width:200px">Comprar créditos</a>
     </div>
-    <p class="mono">1 crédito = 1 vídeo de até <span id="lim-min">3</span> minutos, editado com IA e revisado pela equipe.</p>
+    <p class="mono">Um vídeo curto (até 1 min final) usa 1 crédito. Vídeos maiores e adicionais usam créditos extras, e você vê o total antes de enviar.</p>
   </div>
 
   <div class="card" id="pedidos-card" hidden>
@@ -84,25 +87,26 @@
     if (!$('whats').value) $('whats').value = u.whatsapp || '';
 
     $('saldo-card').hidden = false;
-    $('saldo').textContent = d.saldo;
-    $('saldo-txt').textContent = d.saldo === 1 ? 'crédito disponível' : 'créditos disponíveis';
-    $('lim-min').textContent = Math.round(d.limites.maxSegundos / 60);
+    $('saldo').textContent = PE.cred(d.saldo);
+    $('saldo-txt').textContent = Math.abs(d.saldo - 1) < 0.001 ? 'crédito disponível' : 'créditos disponíveis';
     $('novo').hidden = d.saldo < 1;
     var next = d.lotes[0];
-    $('validade').textContent = next ? (next.restantes === 1 ? '1 crédito vence' : next.restantes + ' créditos vencem') + ' em ' + PE.date(next.expiraEm) + '.' : 'Compre um pacote para enviar seu primeiro vídeo.';
+    $('validade').textContent = next ? PE.credTxt(next.restantes) + (Math.abs(next.restantes - 1) < 0.001 ? ' vence' : ' vencem') + ' em ' + PE.date(next.expiraEm) + '.' : 'Compre um pacote para enviar seu primeiro vídeo.';
 
     $('pedidos-card').hidden = !d.pedidos.length;
     $('pedidos').innerHTML = d.pedidos.map(function (p) {
-      var h = '<div class="item"><div class="head"><strong>' + PE.esc(FORMATO[p.formato] || p.formato) + ' · ' + PE.date(p.criadoEm) + '</strong>' +
+      var tipo = (d.catalogo.tipos.filter(function (t) { return t.id === p.tipo; })[0] || {}).nome || 'Vídeo';
+      var h = '<div class="item"><div class="head"><strong>' + PE.esc(tipo) + ' · ' + PE.esc(FORMATO[p.formato] || p.formato) + ' · ' + PE.date(p.criadoEm) + '</strong>' +
         '<span class="badge s-' + p.status + '">' + (STATUS[p.status] || p.status) + '</span></div>';
       h += '<div class="clamp">' + PE.esc(p.prompt) + '</div>';
+      h += '<span class="mono">' + PE.credTxt(p.custo) + (p.itens && p.itens.length > 1 ? ' · ' + PE.esc(p.itens.slice(1).join(', ')) : '') + '</span>';
       if (p.status === 'entregue' && p.entrega) {
         h += '<a class="btn sm" href="/api/conta/pedidos/baixar?id=' + encodeURIComponent(p.id) + '">Baixar vídeo editado</a>' +
           '<span class="mono">Disponível até ' + PE.dateTime(p.entrega.expiraEm) + '</span>';
       } else if (p.status === 'recebido' || p.status === 'em_edicao') {
         h += '<span class="mono">Previsão: até ' + PE.dateTime(p.prazoEm) + ' · avisamos no WhatsApp</span>';
       } else if (p.status === 'cancelado') {
-        h += '<span class="mono">Pedido cancelado. O crédito voltou para a sua conta.</span>';
+        h += '<span class="mono">Pedido cancelado. Os créditos voltaram para a sua conta.</span>';
       } else if (p.status === 'expirado') {
         h += '<span class="mono">Os arquivos foram apagados depois de ' + d.diasGuardados + ' dias.</span>';
       }
@@ -116,14 +120,14 @@
       var each = p.preco / p.creditos;
       return '<a class="pkg' + (p.creditos === maxC && d.pacotes.length > 1 ? ' best' : '') + '" href="/api/checkout?pacote=' + encodeURIComponent(p.id) + '&src=conta">' +
         (p.creditos === maxC && d.pacotes.length > 1 ? '<span class="tag">MAIS VANTAJOSO</span>' : '') +
-        '<span class="n">' + p.creditos + (p.creditos === 1 ? ' vídeo' : ' vídeos') + '</span>' +
+        '<span class="n">' + PE.credTxt(p.creditos) + '</span>' +
         '<span class="pr">' + PE.brl(p.preco) + '</span>' +
-        '<span class="each">' + (p.creditos > 1 ? PE.brl(each) + ' por vídeo' : 'pagamento único') + '</span></a>';
+        '<span class="each">' + (p.creditos > 1 ? PE.brl(each) + ' por crédito' : 'para experimentar') + '</span></a>';
     }).join('');
 
     $('compras-card').hidden = !d.compras.length;
     $('compras').innerHTML = d.compras.map(function (c) {
-      var nome = c.origem === 'cortesia' ? c.creditos + ' crédito(s) de cortesia' : c.creditos + (c.creditos === 1 ? ' vídeo' : ' vídeos') + ' · ' + PE.brl(c.valor);
+      var nome = c.origem === 'cortesia' ? PE.credTxt(c.creditos) + ' de cortesia' : PE.credTxt(c.creditos) + ' · ' + PE.brl(c.valor);
       return '<div class="item"><div class="head"><strong>' + nome + '</strong><span class="badge s-' + c.status + '">' + (c.origem === 'cortesia' ? 'cortesia' : c.status === 'aprovada' ? 'paga' : c.status) + '</span></div>' +
         '<div class="row" style="justify-content:space-between"><span class="mono">' + PE.date(c.aprovado_em || c.criado_em) + (c.status === 'aprovada' ? ' · vale até ' + PE.date(c.expira_em) : '') + '</span>' +
         (c.origem !== 'cortesia' ? '<a href="/conta/recibo/?id=' + encodeURIComponent(c.id) + '">Ver recibo</a>' : '') + '</div></div>';
@@ -148,7 +152,7 @@
     PE.api('/api/conta/compra?id=' + encodeURIComponent(compra) + '&payment_id=' + encodeURIComponent(pid)).then(function (c) {
       var box = $('pay'); box.hidden = false; box.className = 'toast';
       if (c.status === 'aprovada') {
-        box.innerHTML = '<strong>Pagamento aprovado!</strong> ' + c.creditos + (c.creditos === 1 ? ' crédito foi adicionado' : ' créditos foram adicionados') + ' à sua conta. Já pode enviar seu vídeo.';
+        box.innerHTML = '<strong>Pagamento aprovado!</strong> ' + PE.credTxt(c.creditos) + (c.creditos === 1 ? ' foi adicionado' : ' foram adicionados') + ' à sua conta. Já pode enviar seu vídeo.';
         var key = 'pe_purchase_' + c.id, sent = false;
         try { sent = localStorage.getItem(key); } catch (e) {}
         if (!sent && window.LP_TRACK) {

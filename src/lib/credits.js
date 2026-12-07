@@ -1,9 +1,10 @@
 // Pacotes, saldo e movimentação de créditos.
 import { nowIso, randomId } from './db.js';
 
-// Formato da variável PACOTES: "1:1:29.90,5:5:119,10:10:199"  (id:créditos:preço)
+// Formato da variável PACOTES: "1:1:59,10:10:490"  (id:créditos:preço). Créditos inteiros aqui;
+// no banco tudo é guardado em centésimos de crédito (1 crédito = 100).
 export function packages(env = {}) {
-  const raw = env.PACOTES || '1:1:29.90,5:5:119,10:10:199';
+  const raw = env.PACOTES || '1:1:59,10:10:490,20:20:860,30:30:1140,50:50:1700,100:100:3000';
   return raw.split(',').map(s => s.trim()).filter(Boolean).map(s => {
     const [id, creditos, preco] = s.split(':');
     return { id: String(id), creditos: Number(creditos), preco: Number(preco) };
@@ -24,38 +25,57 @@ export async function balance(db, userId) {
   return { saldo: results.reduce((s, r) => s + r.restantes, 0), lotes: results };
 }
 
-// Tira 1 crédito do lote que vence primeiro. Devolve o id do lote ou null se não houver saldo.
-export async function spendCredit(db, userId, pedidoId) {
+// Tira `amount` centésimos de crédito, começando pelos lotes que vencem primeiro.
+// Devolve a lista de lotes usados ou null se não houver saldo suficiente (nada é descontado).
+export async function spendCredits(db, userId, pedidoId, amount) {
+  const { saldo, lotes } = await balance(db, userId);
+  if (saldo < amount) return null;
   const now = nowIso();
-  const row = await db.prepare(
-    `UPDATE compras SET restantes = restantes - 1
-     WHERE id = (SELECT id FROM compras WHERE usuario_id = ? AND status = 'aprovada' AND restantes > 0 AND expira_em > ? ORDER BY expira_em LIMIT 1)
-       AND restantes > 0
-     RETURNING id`).bind(userId, now).first();
-  if (!row) return null;
-  await db.prepare(`INSERT INTO movimentos (usuario_id, compra_id, pedido_id, delta, motivo, criado_em) VALUES (?, ?, ?, -1, 'pedido', ?)`)
-    .bind(userId, row.id, pedidoId, now).run();
-  return row.id;
+  const taken = [];
+  let left = amount;
+  for (const lote of lotes) {
+    if (left <= 0) break;
+    const take = Math.min(left, lote.restantes);
+    const r = await db.prepare('UPDATE compras SET restantes = restantes - ? WHERE id = ? AND restantes >= ?').bind(take, lote.id, take).run();
+    if (!r.meta.changes) {
+      // Outro débito mexeu no lote ao mesmo tempo: desfaz o que já foi tirado e desiste.
+      for (const t of taken) await db.prepare('UPDATE compras SET restantes = restantes + ? WHERE id = ?').bind(t.qtd, t.compraId).run();
+      return null;
+    }
+    taken.push({ compraId: lote.id, qtd: take });
+    left -= take;
+  }
+  await db.batch(taken.map(t => db.prepare(
+    `INSERT INTO movimentos (usuario_id, compra_id, pedido_id, delta, motivo, criado_em) VALUES (?, ?, ?, ?, 'pedido', ?)`
+  ).bind(userId, t.compraId, pedidoId, -t.qtd, now)));
+  return taken;
 }
 
-// Devolve o crédito de um pedido cancelado ao mesmo lote (se ainda estiver na validade).
+// Devolve os créditos de um pedido cancelado aos mesmos lotes (os que ainda estiverem na validade).
 export async function refundCredit(db, order) {
-  if (!order.compra_id) return false;
   const already = await db.prepare(`SELECT 1 FROM movimentos WHERE pedido_id = ? AND motivo = 'estorno'`).bind(order.id).first();
-  if (already) return false;
+  if (already) return 0;
+  const { results } = await db.prepare(
+    `SELECT compra_id, -SUM(delta) AS qtd FROM movimentos WHERE pedido_id = ? AND motivo = 'pedido' GROUP BY compra_id`
+  ).bind(order.id).all();
   const now = nowIso();
-  const r = await db.prepare(`UPDATE compras SET restantes = restantes + 1 WHERE id = ? AND status = 'aprovada' AND expira_em > ?`)
-    .bind(order.compra_id, now).run();
-  if (!r.meta.changes) return false;
-  await db.prepare(`INSERT INTO movimentos (usuario_id, compra_id, pedido_id, delta, motivo, criado_em) VALUES (?, ?, ?, 1, 'estorno', ?)`)
-    .bind(order.usuario_id, order.compra_id, order.id, now).run();
-  return true;
+  let devolvido = 0;
+  for (const m of results) {
+    if (!(m.qtd > 0)) continue;
+    const r = await db.prepare(`UPDATE compras SET restantes = restantes + ? WHERE id = ? AND status = 'aprovada' AND expira_em > ?`)
+      .bind(m.qtd, m.compra_id, now).run();
+    if (!r.meta.changes) continue;
+    await db.prepare(`INSERT INTO movimentos (usuario_id, compra_id, pedido_id, delta, motivo, criado_em) VALUES (?, ?, ?, ?, 'estorno', ?)`)
+      .bind(order.usuario_id, m.compra_id, order.id, m.qtd, now).run();
+    devolvido += m.qtd;
+  }
+  return devolvido;
 }
 
 export async function createPurchase(db, { userId, pkg, origem = 'mercadopago', nota = null }) {
   const id = randomId('c', 6);
   await db.prepare(`INSERT INTO compras (id, usuario_id, pacote, creditos, valor, origem, status, criado_em, nota) VALUES (?, ?, ?, ?, ?, ?, 'pendente', ?, ?)`)
-    .bind(id, userId, pkg.id, pkg.creditos, pkg.preco, origem, nowIso(), nota).run();
+    .bind(id, userId, pkg.id, Math.round(pkg.creditos * 100), pkg.preco, origem, nowIso(), nota).run();
   return id;
 }
 
