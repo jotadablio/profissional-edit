@@ -10,6 +10,8 @@
     '.mc{position:relative;display:flex;flex-direction:column;gap:18px}' +
     '.mc-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:12px calc(50% - 170px) 18px;scrollbar-width:none;outline:none;-webkit-overflow-scrolling:touch}' +
     '.mc-track::-webkit-scrollbar{display:none}' +
+    '.mc-track.arrasto{cursor:grab}.mc-track.arrastando{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;user-select:none}' +
+    '.mc-track.arrastando *{pointer-events:none}' +
     '.mc-track:focus-visible{box-shadow:inset 0 0 0 2px #5B7BFF;border-radius:14px}' +
     '.mc-item{flex:0 0 340px;scroll-snap-align:center;display:flex;flex-direction:column;gap:14px;background:var(--card,#0C1017);border:1px solid var(--line2,#263042);border-radius:16px;padding:20px;' +
       'opacity:.42;transform:scale(.9) translateY(10px);filter:saturate(.4);transition:opacity .55s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1),filter .55s,border-color .3s,box-shadow .3s}' +
@@ -35,8 +37,9 @@
     '.mc-nav button.ar[disabled]{opacity:.3;cursor:default}' +
     '.mc-dots{display:flex;gap:8px}' +
     '.mc-dots button{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:#33405A;cursor:pointer;transition:width .35s,background .35s}' +
+    '.mc-dots button{position:relative}.mc-dots button:after{content:"";position:absolute;inset:-12px -4px}' +
     '.mc-dots button[aria-current=true]{width:28px;background:var(--acc,#C6FF3D)}' +
-    '@media(max-width:600px){.mc-track{padding:12px 9vw 18px;gap:12px}.mc-item{flex-basis:82vw;padding:16px}.mc-media{height:min(118vw,440px)}.mc-media .pv{--pv-max:min(118vw,440px)}.mc-head{min-height:0}}' +
+    '@media(max-width:600px){.mc-track{padding:8px 8vw 14px;gap:12px}.mc-item{flex-basis:84vw;padding:16px;gap:12px}.mc-media{height:min(104vw,400px)}.mc-media .pv{--pv-max:min(104vw,400px)}.mc-head{min-height:0;gap:4px}.mc-head h3{font-size:20px}.mc-head p{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mc-nav{gap:12px}.mc-nav button.ar{width:44px;height:44px}}' +
     '@media (prefers-reduced-motion:reduce){.mc-item,.mc-item.on .mc-head>*{transition:none;animation:none}.mc-track{scroll-behavior:auto}}';
   var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 
@@ -119,6 +122,41 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); parar(); ir(atual - 1); }
     });
     ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) { track.addEventListener(ev, parar, { passive: true }); });
+
+    // Arrastar com o mouse (no celular o dedo já arrasta pela rolagem nativa, com encaixe)
+    var drag = null, arrastou = false;
+    if (window.matchMedia && matchMedia('(pointer: fine)').matches) track.classList.add('arrasto');
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { x: e.clientX, s: track.scrollLeft, t: Date.now(), i: atual, id: e.pointerId };
+      arrastou = false;
+    });
+    track.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      if (!arrastou && Math.abs(dx) > 6) {
+        arrastou = true;
+        track.classList.add('arrastando');
+        try { track.setPointerCapture(drag.id); } catch (x) { /* ok */ }
+      }
+      if (arrastou) { e.preventDefault(); track.scrollLeft = drag.s - dx; }
+    });
+    function soltar(e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, rapido = Math.abs(dx) / Math.max(1, Date.now() - drag.t) > 0.5;
+      var ini = drag.i;
+      drag = null;
+      if (!arrastou) return;
+      track.classList.remove('arrastando');
+      // Um puxão rápido ou longo passa para o vizinho; senão, encaixa no mais perto do centro.
+      var alvo = atual;
+      if (alvo === ini && (rapido || Math.abs(dx) > 60)) alvo = ini + (dx < 0 ? 1 : -1);
+      ir(alvo);
+    }
+    track.addEventListener('pointerup', soltar);
+    track.addEventListener('pointercancel', soltar);
+    track.addEventListener('click', function (e) { if (arrastou) { e.preventDefault(); e.stopPropagation(); arrastou = false; } }, true);
+    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
     box.addEventListener('mouseenter', function () { clearInterval(auto); auto = null; });
     box.addEventListener('mouseleave', function () { if (!mexeu) comecar(); });
     function comecar() {

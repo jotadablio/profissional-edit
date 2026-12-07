@@ -43,10 +43,11 @@
     if (params.get(k)) q.set(k, params.get(k).slice(0, 60));
   });
   var pacotes = cfg.pacotes || [];
-  var brl = function (n) { return 'R$ ' + Number(n).toFixed(2).replace('.', ','); };
+  var brl = function (n) { return 'R$ ' + Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   // Os botões de pacote levam para a montagem do vídeo (/montar/), que calcula os créditos e segue para conta e pagamento.
   var urlFor = function (id) { return '/montar/?pacote=' + encodeURIComponent(id) + '&' + q.toString(); };
   function wireBuy() {
+    document.querySelectorAll('a[data-montar]').forEach(function (a) { a.setAttribute('href', '/montar/?' + q.toString()); });
     document.querySelectorAll('a[data-buy]').forEach(function (a) {
       var id = a.getAttribute('data-buy') || (pacotes[0] && pacotes[0].id) || '1';
       a.setAttribute('href', urlFor(id));

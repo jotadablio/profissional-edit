@@ -50,14 +50,15 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
 .bar-total b{font:700 20px 'Space Grotesk',sans-serif;color:var(--acc)}
 .wrap{max-width:1120px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.layout>*{min-width:0}
 .lado{position:sticky;top:16px}
-@media(max-width:920px){.layout{display:flex;flex-direction:column}.lado{position:static;order:-1}}
+@media(max-width:920px){.layout{display:flex;flex-direction:column;align-items:stretch}.lado{position:static;order:-1}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="brand" href="/conta/"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit</a>
+    <a class="brand" href="/conta/"><img src="/assets/simbolo.svg" alt="" width="19" height="23" style="display:block">Profissional Edit</a>
     <div class="who"><a href="/conta/">← Minha conta</a></div>
   </div>
 
@@ -228,12 +229,12 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     var total = o.custo / 100, saldo = data.saldo;
     $('resumo').innerHTML = o.itens.map(function (i) { return '<div class="l"><span>' + PE.esc(i.nome) + '</span><span>' + PE.cred(i.custo / 100) + '</span></div>'; }).join('') +
       '<div class="l t"><span>Total</span><span>' + PE.credTxt(total) + '</span></div>' +
-      '<div class="l"><span>Saldo depois do envio</span><span>' + PE.cred(Math.max(0, saldo - total)) + '</span></div>';
+      (data.testador ? '<div class="l"><span>Conta de teste</span><span>não desconta</span></div>' : '<div class="l"><span>Saldo depois do envio</span><span>' + PE.cred(Math.max(0, saldo - total)) + '</span></div>');
     $('total-bar').textContent = PE.credTxt(total);
-    var falta = total - saldo > 0.0001;
+    var falta = !data.testador && total - saldo > 0.0001;
     $('falta').hidden = !falta;
     if (falta) $('falta').innerHTML = 'Faltam <strong>' + PE.credTxt(total - saldo) + '</strong> para este pedido. <a href="/conta/#comprar">Comprar créditos</a> ou tire algum adicional.';
-    if (!busy) { $('enviar').disabled = falta; $('enviar').textContent = falta ? 'Créditos insuficientes' : 'Enviar e usar ' + PE.credTxt(total); }
+    if (!busy) { $('enviar').disabled = falta; $('enviar').textContent = falta ? 'Créditos insuficientes' : data.testador ? 'Enviar vídeo de teste' : 'Enviar e usar ' + PE.credTxt(total); }
     if (file) checkFile(file);
     mostrarPrevia();
   }
@@ -251,8 +252,8 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     var salvo = mod ? Object.assign({}, mod.config, { modelo: mod.id }) : M.ler();
     if (salvo) st = M.normalizar(cat, salvo);
     $('loading').hidden = true;
-    if (d.saldo < 1) { $('sem').hidden = false; return; }
-    $('saldo').textContent = PE.credTxt(d.saldo);
+    if (d.saldo < 1 && !d.testador) { $('sem').hidden = false; return; }
+    $('saldo').textContent = d.testador ? PE.credTxt(d.saldo) + ' (conta de teste: os envios não gastam créditos)' : PE.credTxt(d.saldo);
     $('perfil-box').hidden = Boolean(d.usuario.nome && d.usuario.whatsapp);
     $('nome').value = d.usuario.nome || ''; $('whats').value = d.usuario.whatsapp || '';
     $('fonte').innerHTML = cat.fontes.map(function (f) { return '<option>' + PE.esc(f) + '</option>'; }).join('');
@@ -339,7 +340,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     if (!file) return err('Escolha o vídeo gravado.');
     if (!checkFile(file)) return err('Escolha um vídeo dentro do limite do tipo escolhido.');
     if (!$('aceite').checked) return err('Marque que aceita os termos para enviar.');
-    if (o.custo / 100 - data.saldo > 0.0001) return err('Seus créditos não cobrem este pedido.');
+    if (!data.testador && o.custo / 100 - data.saldo > 0.0001) return err('Seus créditos não cobrem este pedido.');
     var body = {
       tipo: st.tipo, minutosExtras: st.minutosExtras, adicionais: st.adicionais,
       formato: (document.querySelector('input[name=formato]:checked') || {}).value,
@@ -386,9 +387,11 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
       window.removeEventListener('beforeunload', leave);
       M.limpar();
       $('layout').hidden = true; $('ok').hidden = false;
-      $('ok-txt').textContent = 'Ele entrou na fila de edição e usou ' + PE.credTxt(r.custo / 100) + '. Prazo: até ' + data.prazoHoras + ' horas. Avisamos no seu WhatsApp quando ficar pronto. ' +
-        (r.saldo > 0 ? 'Você ainda tem ' + PE.credTxt(r.saldo) + '.' : 'Seus créditos acabaram.');
-      $('outro').hidden = !(r.saldo >= 1);
+      $('ok-txt').textContent = r.teste
+        ? 'Pedido de teste: entrou na fila de edição sem gastar créditos (valeria ' + PE.credTxt(r.custo / 100) + '). Prazo: até ' + data.prazoHoras + ' horas. Avisamos no seu WhatsApp quando ficar pronto.'
+        : 'Ele entrou na fila de edição e usou ' + PE.credTxt(r.custo / 100) + '. Prazo: até ' + data.prazoHoras + ' horas. Avisamos no seu WhatsApp quando ficar pronto. ' +
+          (r.saldo > 0 ? 'Você ainda tem ' + PE.credTxt(r.saldo) + '.' : 'Seus créditos acabaram.');
+      $('outro').hidden = !(r.saldo >= 1 || r.teste);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }).catch(function (e2) {
       window.removeEventListener('beforeunload', leave);

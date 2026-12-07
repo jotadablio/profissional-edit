@@ -24,10 +24,10 @@ p{margin:0}
 .bar{background:var(--or);color:var(--orink);text-align:center;padding:10px 16px;font-weight:500;letter-spacing:.06em}
 .narrow{max-width:760px;margin:0 auto;padding:0 20px}
 .wide{max-width:960px;margin:0 auto;padding:0 20px}
-.hero{padding:36px 0 56px;display:flex;flex-direction:column;gap:22px;align-items:center;text-align:center}
+.hero{padding:36px 20px 56px;display:flex;flex-direction:column;gap:22px;align-items:center;text-align:center}
 .brand{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
 .brand b{width:10px;height:10px;border-radius:50%;background:var(--cy);box-shadow:0 0 14px var(--cy);display:inline-block}
-.brand strong{font-family:'Space Grotesk',sans-serif;font-size:18px;letter-spacing:.04em}
+.brand strong{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700}
 .pill{color:var(--dim);border:1px solid #3A4380;border-radius:3px;padding:3px 7px;font-size:12px}
 .hero h1{font-size:clamp(34px,7vw,64px);line-height:1.04;letter-spacing:-.02em;font-weight:700}
 .lead{font-size:clamp(17px,2.2vw,20px);color:var(--mute);max-width:600px}
@@ -55,6 +55,16 @@ summary{cursor:pointer;list-style:none;padding:18px 0;font-family:'Space Grotesk
 summary::-webkit-details-marker{display:none}
 summary::after{content:'+';float:right;color:var(--cy)}
 details[open] summary::after{content:'–'}
+/* Celular: alvos de toque maiores, FAQ alinhado, espaço para a barra fixa */
+summary{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+summary::after{float:none;flex:none;font-size:22px;line-height:1;margin-top:1px}
+.entrar{padding:12px 6px;margin:-12px -6px;display:inline-block}
+@media (max-width:720px){
+  body{padding-bottom:88px}
+  summary{font-size:17px;padding:16px 0}
+  .sticky .btn{min-height:48px}
+}
+
 details p{padding:0 0 20px;color:var(--mute)}
 footer{border-top:1px solid var(--line);padding:32px 0 96px;font-size:13px;color:var(--dim);text-align:center}
 footer a{color:var(--dim)}
@@ -84,12 +94,13 @@ footer a{color:var(--dim)}
 </style>
 </head>
 <body data-page="b">
+<script src="/assets/splash.js" data-cor="#FF8A1F" data-fundo="#080B24"></script>
 
 <div class="bar mono">EDIÇÃO COM IA + REVISÃO HUMANA · 10 CRÉDITOS POR R$ 490</div>
 
 <section class="narrow hero">
   <div class="brand">
-    <img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block"><strong>PROFISSIONAL EDIT</strong><span class="pill mono">IA + REVISÃO HUMANA</span><a class="entrar" href="/conta/" style="margin-left:auto">ENTRAR</a>
+    <img src="/assets/simbolo-noite.svg" alt="" width="19" height="23" style="display:block"><strong>Profissional Edit</strong><span class="pill mono">IA + REVISÃO HUMANA</span><a class="entrar" href="/conta/" style="margin-left:auto">ENTRAR</a>
   </div>
   <h1 id="h1">Seu vídeo editado enquanto você cuida do resto.</h1>
   <p class="lead" id="sub">Envie o vídeo, diga como quer e receba pronto em até 48 horas. A IA faz jump cut, efeitos de cenário, iluminação e efeitos sonoros, e a nossa equipe revisa antes de entregar.</p>
@@ -108,7 +119,7 @@ footer a{color:var(--dim)}
   <span class="mono" style="color:var(--dim)">Pix ou cartão · entrega em até 48 h · 7 dias de garantia</span>
 </section>
 
-<section id="modelos" data-modelos-sec style="padding:56px 0 64px;--acc:var(--cy)">
+<section id="modelos" data-modelos-sec style="padding:56px 0 64px;--acc:var(--or)">
   <div class="narrow stack" style="gap:12px;text-align:center;align-items:center">
     <span class="eyebrow">Modelos de edição</span>
     <h2>Veja o estilo. Escolha o seu.</h2>
@@ -208,7 +219,7 @@ footer a{color:var(--dim)}
 
 <div class="sticky">
   <div><span class="mono" style="color:var(--dim)">a partir de</span> <strong style="font-family:'Space Grotesk',sans-serif;font-size:22px" data-a-partir>R$ 30,00</strong> <span class="mono" style="color:var(--dim)">/crédito</span></div>
-  <a class="btn" href="#oferta">Ver pacotes</a>
+  <a class="btn" href="/montar/" data-montar>Montar meu vídeo</a>
 </div>
 
 <script>

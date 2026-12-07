@@ -16,7 +16,7 @@
 </head>
 <body>
 <div class="wrap" style="max-width:460px;padding-top:28px">
-  <div class="top"><a class="brand" href="/"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit</a></div>
+  <div class="top"><a class="brand" href="/"><img src="/assets/simbolo.svg" alt="" width="19" height="23" style="display:block">Profissional Edit</a></div>
 
   <div class="card on">
     <div class="tabs" role="tablist">
@@ -141,7 +141,7 @@
     if (!$('ls').value) return err('e-entrar', 'Digite sua senha.');
     busy($('b-entrar'), true, 'Entrando…');
     PE.api('/api/entrar/login', { json: { email: email, senha: $('ls').value }, noRedirect: true }).then(function () {
-      location.replace(volta);
+      try { if (volta.indexOf('/conta/') === 0) sessionStorage.setItem('pe_splash_login', '1'); } catch (x) {} location.replace(volta);
     }).catch(function (e2) {
       busy($('b-entrar'), false, 'Entrar');
       if (e2.data && e2.data.semSenha) {
@@ -187,7 +187,7 @@
     var label = $('b-code').textContent;
     busy($('b-code'), true, 'Confirmando…');
     PE.api('/api/entrar/confirmar', { json: body, noRedirect: true }).then(function () {
-      location.replace(volta);
+      try { if (volta.indexOf('/conta/') === 0) sessionStorage.setItem('pe_splash_login', '1'); } catch (x) {} location.replace(volta);
     }).catch(function (e2) { err('e-code', e2.message); busy($('b-code'), false, label); });
   };
   $('reenviar').onclick = function () { err('e-code'); requestCode($('reenviar'), 'e-code', 'Reenviar código'); };

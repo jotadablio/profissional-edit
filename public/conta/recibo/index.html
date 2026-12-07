@@ -41,7 +41,7 @@ th{font:500 12px 'JetBrains Mono',monospace;color:#5A6475;text-transform:upperca
   PE.api('/api/conta/recibo?id=' + encodeURIComponent(id)).then(function (r) {
     var desc = r.creditos === 1 ? '1 crédito de edição de vídeo' : r.creditos + ' créditos de edição de vídeo';
     document.getElementById('paper').innerHTML =
-      '<div class="head"><div class="brand"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit</div>' +
+      '<div class="head"><div class="brand"><img src="/assets/simbolo.svg" alt="" width="19" height="23" style="display:block">Profissional Edit</div>' +
       '<div class="mono" style="text-align:right">' + PE.esc(r.vendedor.nome) + (r.vendedor.doc ? '<br>' + PE.esc(r.vendedor.doc) : '') + (r.suporte ? '<br>' + PE.esc(r.suporte) : '') + '</div></div>' +
       '<h1>Recibo de compra</h1><p class="mono">Nº ' + PE.esc(r.id.toUpperCase()) + (r.status === 'estornada' ? ' &nbsp;<span class="est">ESTORNADA</span>' : '') + '</p>' +
       '<table>' +

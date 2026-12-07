@@ -11,7 +11,7 @@
 //   GET  /api/conta/pedidos/baixar?id       vídeo editado
 import { json, settings, getPayment } from '../lib/shared.js';
 import { getDb, nowIso, randomId, getOrder, saveOrderFiles } from '../lib/db.js';
-import { currentUser, sameSiteJson } from '../lib/auth.js';
+import { currentUser, sameSiteJson, isTester } from '../lib/auth.js';
 import { appSettings, missingConfig, beginUpload, putPart, finishUpload, sendMail, addDays, PART_SIZE } from '../lib/files.js';
 import { balance, packages, spendCredits, creditDays } from '../lib/credits.js';
 import { orcamento, fmtCreditos, catalogo, FORMATOS, FONTES } from '../lib/catalogo.js';
@@ -79,7 +79,7 @@ export default async (req, env, ctx) => {
     const orc = orcamento(body);
     if (orc.error) return json({ error: orc.error }, 400);
     const { saldo } = await balance(db, user.id);
-    if (saldo < orc.custo) {
+    if (saldo < orc.custo && !isTester(env, user)) {
       return json({ error: `Este pedido usa ${fmtCreditos(orc.custo)} crédito(s) e você tem ${fmtCreditos(saldo)}. Compre um pacote para enviar.`, semCredito: true }, 402);
     }
     const prompt = clip(body.prompt, 3000);
@@ -157,19 +157,21 @@ export default async (req, env, ctx) => {
     if (order.status !== 'enviando') return json({ error: 'Este pedido já foi enviado.' }, 409);
     if (!order.original) return json({ error: 'O vídeo principal ainda não chegou. Envie de novo.' }, 409);
     const custo = Number(order.custo) || 100;
-    const lotes = await spendCredits(db, user.id, order.id, custo);
+    const teste = isTester(env, user);
+    // Conta de teste: não desconta créditos; o pedido fica marcado como teste.
+    const lotes = teste ? [{ compraId: null }] : await spendCredits(db, user.id, order.id, custo);
     if (!lotes) {
       return json({ error: `Seus créditos não cobrem este pedido (${fmtCreditos(custo)} crédito(s)). Compre um pacote e envie de novo.`, semCredito: true }, 402);
     }
     order.status = 'recebido';
     order.envio = null;
     order.original.enviadoEm = nowIso(); // o prazo conta a partir do pedido completo
-    await saveOrderFiles(db, order, { compra_id: lotes[0].compraId });
+    await saveOrderFiles(db, order, teste ? { teste: 1 } : { compra_id: lotes[0].compraId });
     const itens = (order.extras?.itens || []).map(i => `- ${i.nome}: ${fmtCreditos(i.custo)}`).join('\n');
     const pz = order.personalizacao || {};
     const notify = sendMail(o, {
       to: o.notifyEmail,
-      subject: `Novo vídeo para editar · ${user.nome} · ${fmtCreditos(custo)} crédito(s)`,
+      subject: `${teste ? '[TESTE] ' : ''}Novo vídeo para editar · ${user.nome} · ${fmtCreditos(custo)} crédito(s)`,
       text: `Pedido ${order.id}\nCliente: ${user.nome} · ${user.email} · WhatsApp ${user.whatsapp}\nFormato: ${order.formato}\n\n` +
         `Itens:\n${itens}\nTotal: ${fmtCreditos(custo)} crédito(s)\n\n` +
         `Fonte: ${pz.fonte || '-'} · Cor: ${pz.cor || '-'}\nChamada: ${pz.chamada || '-'}\n${pz.modelo ? `Modelo do site: ${pz.modelo}\n` : ''}` +
@@ -178,7 +180,7 @@ export default async (req, env, ctx) => {
       idempotencyKey: `pe-recebido-${order.id}`
     });
     if (ctx?.waitUntil) ctx.waitUntil(notify); else await notify;
-    return json({ ok: true, id: order.id, custo, saldo: (await balance(db, user.id)).saldo / 100 });
+    return json({ ok: true, id: order.id, custo, teste, saldo: (await balance(db, user.id)).saldo / 100 });
   }
 
   if (path === '/api/conta/pedidos/baixar' && req.method === 'GET') {
@@ -201,7 +203,7 @@ export default async (req, env, ctx) => {
 async function overview(db, env, o, user) {
   const { saldo, lotes } = await balance(db, user.id);
   const { results: pedidos } = await db.prepare(
-    `SELECT id, status, prompt, formato, tipo, extras, custo, original, entrega, anexos, criado_em FROM pedidos WHERE usuario_id = ? AND status != 'enviando' ORDER BY criado_em DESC LIMIT 100`
+    `SELECT id, status, prompt, formato, tipo, extras, custo, teste, original, entrega, anexos, criado_em FROM pedidos WHERE usuario_id = ? AND status != 'enviando' ORDER BY criado_em DESC LIMIT 100`
   ).bind(user.id).all();
   const { results: compras } = await db.prepare(
     `SELECT id, pacote, creditos, valor, origem, status, restantes, aprovado_em, expira_em, criado_em FROM compras
@@ -210,12 +212,13 @@ async function overview(db, env, o, user) {
   return {
     usuario: { email: user.email, nome: user.nome, whatsapp: user.whatsapp },
     saldo: saldo / 100,
+    testador: isTester(env, user),
     lotes: lotes.map(l => ({ restantes: l.restantes / 100, expiraEm: l.expira_em })),
     pedidos: pedidos.map(p => {
       const orig = p.original ? JSON.parse(p.original) : null, ent = p.entrega ? JSON.parse(p.entrega) : null;
       return {
         id: p.id, status: p.status, prompt: p.prompt, formato: p.formato, criadoEm: p.criado_em,
-        tipo: p.tipo || 'curto', custo: (Number(p.custo) || 100) / 100,
+        tipo: p.tipo || 'curto', custo: (Number(p.custo) || 100) / 100, teste: !!p.teste,
         itens: (p.extras ? JSON.parse(p.extras).itens || [] : []).map(i => i.nome),
         // "Pasta" do pedido: o que o cliente enviou e o que a equipe entregou, com a data em que somem.
         original: orig ? { nome: orig.nome, tamanho: orig.tamanho, duracao: orig.duracao, enviadoEm: orig.enviadoEm, apagado: !!orig.apagado, apagaEm: orig.enviadoEm ? addDays(orig.enviadoEm, o.keepDays) : null } : null,

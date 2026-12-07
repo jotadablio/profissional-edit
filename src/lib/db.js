@@ -74,7 +74,16 @@ const V2_COLUMNS = ['tipo TEXT', 'extras TEXT', 'custo INTEGER', 'personalizacao
 async function migrate(db) {
   let v = Number((await db.prepare(`SELECT valor FROM meta WHERE chave = 'versao'`).first())?.valor || 1);
   if (v < 2) { await migrateV2(db); v = 2; }
-  if (v < 3) await migrateV3(db);
+  if (v < 3) { await migrateV3(db); v = 3; }
+  if (v < 4) await migrateV4(db);
+}
+
+// Versão 4: contas de teste (enviam pedidos sem gastar créditos) e marca de pedido de teste.
+async function migrateV4(db) {
+  for (const sql of ['ALTER TABLE usuarios ADD COLUMN testador INTEGER NOT NULL DEFAULT 0', 'ALTER TABLE pedidos ADD COLUMN teste INTEGER NOT NULL DEFAULT 0']) {
+    try { await db.prepare(sql).run(); } catch { /* já existe */ }
+  }
+  await db.prepare(`UPDATE meta SET valor = '4' WHERE chave = 'versao' AND valor = '3'`).run();
 }
 
 // Versão 3: login com senha. Quem já entrou por código está com o e-mail verificado.

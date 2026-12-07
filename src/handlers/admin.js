@@ -13,7 +13,7 @@ import { safeEqual } from '../lib/crypto.js';
 import { getDb, getOrder, saveOrderFiles } from '../lib/db.js';
 import { appSettings, missingConfig, signFileLink, checkFileLink, beginUpload, putPart, finishUpload, sendMail, addDays } from '../lib/files.js';
 import { refundCredit, grantCredits, creditDays } from '../lib/credits.js';
-import { normEmail, validEmail, upsertUser } from '../lib/auth.js';
+import { normEmail, validEmail, upsertUser, isTester } from '../lib/auth.js';
 
 const STATUS = ['recebido', 'em_edicao', 'entregue', 'cancelado'];
 
@@ -37,7 +37,7 @@ export default async (req, env) => {
       `SELECT p.*, u.email, u.nome, u.whatsapp FROM pedidos p JOIN usuarios u ON u.id = p.usuario_id
        WHERE p.status != 'enviando' ORDER BY p.criado_em DESC LIMIT 300`).all();
     const { results: clientes } = await db.prepare(
-      `SELECT u.id, u.email, u.nome, u.whatsapp, u.criado_em, u.ultimo_acesso,
+      `SELECT u.id, u.email, u.nome, u.whatsapp, u.criado_em, u.ultimo_acesso, u.testador,
          COALESCE((SELECT SUM(restantes) FROM compras c WHERE c.usuario_id = u.id AND c.status = 'aprovada' AND c.expira_em > ?), 0) AS saldo,
          COALESCE((SELECT SUM(valor) FROM compras c WHERE c.usuario_id = u.id AND c.status = 'aprovada'), 0) AS gasto,
          (SELECT COUNT(*) FROM pedidos p WHERE p.usuario_id = u.id AND p.status != 'enviando') AS pedidos
@@ -54,7 +54,7 @@ export default async (req, env) => {
         return {
           id: p.id, status: p.status, prompt: p.prompt, formato: p.formato, criadoEm: p.criado_em, nota: p.nota, compraId: p.compra_id,
           cliente: { email: p.email, nome: p.nome, whatsapp: p.whatsapp },
-          tipo: p.tipo || 'curto', custo: (Number(p.custo) || 100) / 100,
+          tipo: p.tipo || 'curto', custo: (Number(p.custo) || 100) / 100, teste: !!p.teste,
           itens: p.extras ? (JSON.parse(p.extras).itens || []).map(i => ({ nome: i.nome, creditos: i.custo / 100 })) : [],
           personalizacao: p.personalizacao ? JSON.parse(p.personalizacao) : null,
           anexos: (p.anexos ? JSON.parse(p.anexos) : []).map((a, i) => ({ n: i, nome: a.nome, tamanho: a.tamanho, apagado: a.apagado })),
@@ -64,7 +64,7 @@ export default async (req, env) => {
           prazoEm: orig ? new Date(new Date(orig.enviadoEm).getTime() + o.deliveryHours * 3600000).toISOString() : null
         };
       }),
-      clientes: clientes.map(c => ({ ...c, saldo: c.saldo / 100 })),
+      clientes: clientes.map(c => ({ ...c, saldo: c.saldo / 100, testador: isTester(env, c), testadorFixo: !c.testador && isTester(env, c) })),
       compras: compras.map(c => ({ ...c, creditos: c.creditos / 100 })),
       codigos,
       diasGuardados: o.keepDays, validadeDias: creditDays(env)
@@ -80,6 +80,16 @@ export default async (req, env) => {
     const user = await upsertUser(db, email);
     const compraId = await grantCredits(db, { userId: user.id, creditos, nota: String(body.nota || 'cortesia').slice(0, 120), dias: creditDays(env) });
     return json({ ok: true, compraId, entrar: `${url.origin}/entrar/?email=${encodeURIComponent(email)}` });
+  }
+
+  // Conta de teste: envia pedidos sem gastar créditos. Cria a conta se o e-mail ainda não existir.
+  if (path === '/api/admin/testador' && req.method === 'POST') {
+    const body = await req.json().catch(() => ({}));
+    const email = normEmail(body.email);
+    if (!validEmail(email)) return json({ error: 'E-mail inválido.' }, 400);
+    const user = await upsertUser(db, email);
+    await db.prepare('UPDATE usuarios SET testador = ? WHERE id = ?').bind(body.ativo === false ? 0 : 1, user.id).run();
+    return json({ ok: true, email, ativo: body.ativo !== false, entrar: `${url.origin}/entrar/?email=${encodeURIComponent(email)}` });
   }
 
   if (path === '/api/admin/link' && req.method === 'GET') {

@@ -15,9 +15,10 @@
 <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
+<script src="/assets/splash.js"></script>
 <div class="wrap">
   <div class="top">
-    <a class="brand" href="/"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit</a>
+    <a class="brand" href="/"><img src="/assets/simbolo.svg" alt="" width="19" height="23" style="display:block">Profissional Edit</a>
     <div class="who"><span id="who"></span><button class="link" id="sair">Sair</button></div>
   </div>
 
@@ -108,11 +109,12 @@
     $('saldo-card').hidden = false;
     $('saldo').textContent = PE.cred(d.saldo);
     $('saldo-txt').textContent = Math.abs(d.saldo - 1) < 0.001 ? 'crédito disponível' : 'créditos disponíveis';
-    $('novo').hidden = d.saldo < 1;
+    $('novo').hidden = d.saldo < 1 && !d.testador;
+    if (d.testador) $('saldo-txt').textContent += ' · conta de teste: envios não gastam créditos';
     var m = window.PEMontagem && PEMontagem.ler();
     if (m) {
       var custo = PEMontagem.orcamento(d.catalogo, PEMontagem.normalizar(d.catalogo, m)).custo / 100;
-      var cobre = d.saldo >= custo - 1e-9;
+      var cobre = d.testador || d.saldo >= custo - 1e-9;
       $('montado').hidden = false;
       $('montado').innerHTML = '<strong>Seu vídeo montado está salvo</strong> (' + PE.credTxt(custo) + '). ' +
         (cobre ? '<a href="/conta/novo/">Enviar o material agora →</a>' : '<a href="/montar/">Ver o pacote que cobre →</a>') +
@@ -120,7 +122,7 @@
       $('descartar').onclick = function () { PEMontagem.limpar(); $('montado').hidden = true; };
     } else $('montado').hidden = true;
     var next = d.lotes[0];
-    $('validade').textContent = next ? PE.credTxt(next.restantes) + (Math.abs(next.restantes - 1) < 0.001 ? ' vence' : ' vencem') + ' em ' + PE.date(next.expiraEm) + '.' : 'Compre um pacote para enviar seu primeiro vídeo.';
+    $('validade').textContent = d.testador && !next ? 'Conta de teste: envie vídeos à vontade, nenhum crédito é usado.' : next ? PE.credTxt(next.restantes) + (Math.abs(next.restantes - 1) < 0.001 ? ' vence' : ' vencem') + ' em ' + PE.date(next.expiraEm) + '.' : 'Compre um pacote para enviar seu primeiro vídeo.';
 
     $('pedidos-card').hidden = !d.pedidos.length;
     $('pedidos').innerHTML = d.pedidos.map(function (p) {
@@ -129,7 +131,7 @@
         '<span class="badge s-' + p.status + '">' + (STATUS[p.status] || p.status) + '</span></div>';
       h += '<div class="clamp">' + PE.esc(p.prompt) + '</div>';
       h += pasta(p);
-      h += '<span class="mono">' + PE.credTxt(p.custo) + (p.itens && p.itens.length > 1 ? ' · ' + PE.esc(p.itens.slice(1).join(', ')) : '') + '</span>';
+      h += '<span class="mono">' + (p.teste ? 'teste · sem custo (' + PE.credTxt(p.custo) + ')' : PE.credTxt(p.custo)) + (p.itens && p.itens.length > 1 ? ' · ' + PE.esc(p.itens.slice(1).join(', ')) : '') + '</span>';
       if (p.status === 'entregue' && p.entrega) {
         h += '';
       } else if (p.status === 'recebido' || p.status === 'em_edicao') {

@@ -63,6 +63,11 @@ wrangler.jsonc               configuração e valores públicos
 - 8 senhas erradas em 15 minutos bloqueiam aquele e-mail por 15 minutos.
 - As senhas usam PBKDF2-SHA256 com 50 mil iterações (limite de CPU do plano grátis dos Workers). No plano pago (US$ 5/mês), suba `PBKDF2_ITERS` em `src/lib/auth.js` para 300 mil: as senhas antigas são atualizadas sozinhas no próximo login.
 
+## Identidade visual e abertura
+
+- Marca da Opção 1 do manual ("O corte"): `public/assets/simbolo.svg` (verde, tema Neon) e `simbolo-noite.svg` (laranja, tema Noite, página B). Os ícones (favicon, apple-touch, icon-512) saem do mesmo desenho. Se a votação escolher a Opção 2, troque esses arquivos e a animação.
+- `public/assets/splash.js`: abertura com a animação da marca (o losango entra, a lâmina corta, as metades saltam, surge o nome e a logo vai para o cabeçalho). Aparece uma vez por sessão nas páginas A e B e na conta logo depois do login. Toque ou tecla pula; quem pede menos movimento no celular não vê. Para ver de novo: `?splash=1`; para não ver: `?nosplash`.
+
 ## Vídeos de exemplo do carrossel
 
 1. Exporte cada exemplo em MP4 (H.264, sem áudio ou com áudio, 720p, 10 a 20 segundos, até ~8 MB; o limite da Cloudflare é 25 MB por arquivo) e uma capa .jpg do primeiro quadro.
@@ -110,7 +115,7 @@ wrangler.jsonc               configuração e valores públicos
 1. Vídeo novo aparece em **/admin/ > Para editar** (e por e-mail, com `NOTIFY_EMAIL`).
 2. **Baixar original** → **Marcar em edição** → edite e revise → **Enviar vídeo editado**.
 3. O cliente vê o botão de download na conta. Use o botão **WhatsApp** do pedido para avisar.
-4. Testes dos sócios: **Dar créditos** para o e-mail de cada um. No modo de teste, o código de login aparece no próprio painel.
+4. Testes dos sócios: em **/admin/ > Contas de teste**, ative o e-mail de cada um. Conta de teste envia vídeos sem gastar créditos e o pedido chega marcado como TESTE (no painel e no e-mail). Dá para remover a qualquer momento. Também dá para fixar e-mails na variável `TESTADORES` (separados por vírgula). Para cortesias de verdade, use **Dar créditos**.
 
 ## Pendências
 - Domínio, Resend e `LOGIN_CODIGO_NO_PAINEL="0"`.

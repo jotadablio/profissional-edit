@@ -32,7 +32,7 @@ p{margin:0}
 .sec{padding-top:72px;padding-bottom:72px}
 .stack{display:flex;flex-direction:column;gap:12px}
 header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px 0}
-.brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
+.brand{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
 .brand i{width:12px;height:12px;background:var(--acc);display:inline-block;transform:rotate(45deg)}
 .ghost{color:var(--acc);text-decoration:none;border:1px solid var(--acc);padding:12px 16px;border-radius:4px}
 .hero{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding:40px 0 72px}
@@ -81,6 +81,16 @@ summary{cursor:pointer;list-style:none;padding:18px 0;font-family:'Space Grotesk
 summary::-webkit-details-marker{display:none}
 summary::after{content:'+';float:right;color:var(--acc)}
 details[open] summary::after{content:'–'}
+/* Celular: alvos de toque maiores, FAQ alinhado, espaço para a barra fixa */
+summary{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+summary::after{float:none;flex:none;font-size:22px;line-height:1;margin-top:1px}
+.entrar{padding:12px 6px;margin:-12px -6px;display:inline-block}
+@media (max-width:720px){
+  body{padding-bottom:88px}
+  summary{font-size:17px;padding:16px 0}
+  .sticky .btn{min-height:48px}
+}
+
 details p{padding:0 0 20px;color:var(--mute)}
 footer{border-top:1px solid var(--line);padding:36px 0 96px;font-size:13px;color:var(--dim)}
 footer a{color:var(--dim)}
@@ -110,10 +120,11 @@ footer a{color:var(--dim)}
 </style>
 </head>
 <body data-page="a">
+<script src="/assets/splash.js"></script>
 <div class="grid-bg">
 <div class="wrap">
 <header class="top">
-  <div class="brand"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit</div>
+  <div class="brand"><img src="/assets/simbolo.svg" alt="" width="19" height="23" style="display:block">Profissional Edit</div>
   <div style="display:flex;align-items:center;gap:16px"><a class="entrar" href="/conta/">ENTRAR</a><a class="ghost mono" href="#oferta">VER PACOTES</a></div>
 </header>
 
@@ -218,8 +229,8 @@ footer a{color:var(--dim)}
     <h2>Do pagamento ao vídeo pronto em três passos.</h2>
   </div>
   <div class="cards">
-    <div class="step"><span class="n">1</span><h3>Escolha um pacote</h3><p>Entre com seu e-mail e compre seus créditos por Pix ou cartão. Um vídeo curto básico usa 1 crédito.</p></div>
-    <div class="step"><span class="n">2</span><h3>Envie o vídeo e diga como quer</h3><p>Na sua conta, escolha o tipo de vídeo, os adicionais e o estilo (formato, fonte, cor), suba o material e descreva o resultado.</p></div>
+    <div class="step"><span class="n">1</span><h3>Monte o vídeo e pague</h3><p>Escolha um modelo ou monte do zero: formato, edição, fonte e cor. O site mostra a prévia e os créditos. Crie a conta e pague por Pix ou cartão.</p></div>
+    <div class="step"><span class="n">2</span><h3>Envie o material</h3><p>Suas escolhas já vêm prontas na conta. Suba o vídeo gravado, logo e referências, e diga em uma frase como quer o resultado.</p></div>
     <div class="step"><span class="n">3</span><h3>Baixe pronto</h3><p>A IA edita, a equipe revisa e o vídeo aparece na sua conta em até 48 horas, com aviso no WhatsApp.</p></div>
   </div>
   <p class="mono req">LIMITES: vídeo curto com até 6 minutos gravados (vídeos maiores usam mais créditos). MP4, MOV ou WEBM. Os arquivos são apagados automaticamente 7 dias depois.</p>
@@ -310,7 +321,7 @@ footer a{color:var(--dim)}
 
 <div class="sticky">
   <div><span class="mono note">a partir de</span> <strong class="disp" style="font-size:22px" data-a-partir>R$ 30,00</strong> <span class="mono note">/crédito</span></div>
-  <a class="btn" href="#oferta">Ver pacotes</a>
+  <a class="btn" href="/montar/" data-montar>Montar meu vídeo</a>
 </div>
 
 <script>

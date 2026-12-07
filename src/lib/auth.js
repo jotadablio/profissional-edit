@@ -139,3 +139,12 @@ export function sameSiteJson(req) {
 export function safeReturn(path) {
   return typeof path === 'string' && /^\/(?!\/)[\w\-./?=&%]*$/.test(path) ? path : '/conta/';
 }
+
+// Conta de teste: marcada no painel (usuarios.testador) ou listada em TESTADORES (e-mails separados por vírgula).
+// Envia pedidos sem gastar créditos; o pedido fica marcado como teste.
+export function isTester(env, user) {
+  if (!user) return false;
+  if (Number(user.testador) === 1) return true;
+  const lista = String(env.TESTADORES || '').split(/[\s,;]+/).map(normEmail).filter(Boolean);
+  return lista.includes(normEmail(user.email));
+}

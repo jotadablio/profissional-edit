@@ -18,7 +18,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1040px;margin:0 auto;padding:16px 16px 64px;display:flex;flex-direction:column;gap:16px}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:6px 0}
-.brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
+.brand{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
 .brand i{width:11px;height:11px;background:var(--acc);display:inline-block;transform:rotate(45deg)}
 h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
 p{margin:0}
@@ -66,7 +66,7 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit · Painel</div>
+    <div class="brand"><img src="/assets/simbolo.svg" alt="" width="19" height="23" style="display:block">Profissional Edit · Painel</div>
     <div class="row" id="head-actions" hidden><button id="atualizar">Atualizar</button><button id="sair">Sair</button></div>
   </header>
 
@@ -87,6 +87,13 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
         <div class="row"><input type="number" id="dar-n" value="1" min="1" max="100" style="width:90px"><input type="text" id="dar-nota" placeholder="motivo (ex.: teste do Pedro)" maxlength="120" style="flex:1;min-width:160px"></div>
         <button class="pri" type="submit">Dar créditos</button>
         <p class="mono" id="dar-out" style="font-size:13px" hidden></p>
+      </form>
+      <form class="box" id="teste">
+        <h3>Contas de teste</h3>
+        <p class="mono" style="font-size:13px">Enviam vídeos sem gastar créditos (para os sócios testarem o fluxo inteiro). O pedido chega marcado como TESTE. Cria a conta se o e-mail ainda não existir.</p>
+        <div class="row"><input type="email" id="teste-email" placeholder="e-mail" required style="flex:1;min-width:180px"><button class="pri" type="submit">Ativar teste</button></div>
+        <p class="mono" id="teste-out" style="font-size:13px" hidden></p>
+        <div id="testadores" style="display:flex;flex-direction:column;gap:6px"></div>
       </form>
       <div class="box" id="codigos-box" hidden>
         <h3>Códigos de login (modo de teste)</h3>
@@ -158,7 +165,19 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
     }).catch(function (e) { if (e.message !== '401') { $('login-err').textContent = e.message; $('login-err').hidden = false; } });
   }
 
+  function renderTestadores() {
+    var t = data.clientes.filter(function (c) { return c.testador; });
+    $('testadores').innerHTML = t.length ? t.map(function (c) {
+      return '<div class="row" style="justify-content:space-between;font-size:14px"><span>' + esc(c.email) + (c.nome ? ' <span class="mono">· ' + esc(c.nome) + '</span>' : '') + '</span>' +
+        (c.testadorFixo ? '<span class="mono">fixo (TESTADORES)</span>' : '<button type="button" class="ghost" data-tirar="' + esc(c.email) + '">remover</button>') + '</div>';
+    }).join('') : '<p class="mono" style="font-size:13px">Nenhuma conta de teste ainda.</p>';
+    $('testadores').querySelectorAll('[data-tirar]').forEach(function (b) {
+      b.onclick = function () { api('/api/admin/testador', { json: { email: b.dataset.tirar, ativo: false } }).then(function () { load(); }).catch(function (e) { $('teste-out').textContent = e.message; $('teste-out').hidden = false; }); };
+    });
+  }
+
   function render() {
+    renderTestadores();
     $('codigos-box').hidden = data.codigos === null;
     if (data.codigos) {
       $('codigos').innerHTML = data.codigos.length ? data.codigos.map(function (c) {
@@ -180,7 +199,7 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
   function renderClientes(list) {
     $('list').innerHTML = list.length ? '<div class="tablewrap"><table><tr><th>Cliente</th><th>WhatsApp</th><th>Créditos</th><th>Gasto</th><th>Pedidos</th><th>Desde</th></tr>' +
       list.map(function (c) {
-        return '<tr><td>' + esc(c.nome || '—') + '<br><span class="mono">' + esc(c.email) + '</span></td><td>' +
+        return '<tr><td>' + esc(c.nome || '—') + (c.testador ? ' <span class="badge" style="background:#5B7BFF;color:#06080C">TESTE</span>' : '') + '<br><span class="mono">' + esc(c.email) + '</span></td><td>' +
           (c.whatsapp ? '<a class="wa" style="color:#25D366" target="_blank" rel="noopener" href="' + esc(waLink(c.whatsapp, 'Olá, ' + (c.nome || '') + '! Aqui é da Profissional Edit.')) + '">' + esc(c.whatsapp) + '</a>' : '—') +
           '</td><td>' + cred(c.saldo) + '</td><td>' + brl(c.gasto) + '</td><td>' + c.pedidos + '</td><td class="mono">' + when(c.criado_em) + '</td></tr>';
       }).join('') + '</table></div>' : '<p class="empty">Nenhum cliente ainda.</p>';
@@ -200,12 +219,12 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
     var c = o.cliente || {}, orig = o.original, ent = o.entrega;
     var late = o.prazoEm && (o.status === 'recebido' || o.status === 'em_edicao') && new Date(o.prazoEm) < new Date();
     var h = '<div class="order' + (o.status === 'recebido' ? ' novo' : '') + '" id="o-' + esc(o.id) + '">';
-    h += '<div class="top"><div class="row"><span class="badge s-' + esc(o.status) + '">' + (LABEL[o.status] || esc(o.status)) + '</span><strong>' + esc(c.nome || c.email) + '</strong></div>' +
+    h += '<div class="top"><div class="row"><span class="badge s-' + esc(o.status) + '">' + (LABEL[o.status] || esc(o.status)) + '</span>' + (o.teste ? '<span class="badge" style="background:#5B7BFF;color:#06080C">TESTE</span>' : '') + '<strong>' + esc(c.nome || c.email) + '</strong></div>' +
       '<span class="mono">' + esc(o.id) + ' · ' + when(o.criadoEm) + '</span></div>';
     h += '<div class="grid">';
     h += '<div><span>Contato</span><span>' + esc(c.email) + '<br>' + esc(c.whatsapp || '—') + '</span></div>';
     h += '<div><span>Tipo e formato</span><span>' + esc(TIPO[o.tipo] || o.tipo) + ' · ' + esc(FORMATO[o.formato] || o.formato) + '</span></div>';
-    h += '<div><span>Créditos usados</span><span>' + cred(o.custo) + '</span></div>';
+    h += '<div><span>Créditos usados</span><span>' + (o.teste ? cred(o.custo) + ' <span class="mono">(teste, não descontou)</span>' : cred(o.custo)) + '</span></div>';
     var pz = o.personalizacao || {};
     if (pz.fonte || pz.cor || pz.chamada || pz.modelo) h += '<div><span>Personalização</span><span>' + esc(pz.fonte || '—') + (pz.cor ? ' · <span style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;background:' + esc(pz.cor) + '"></span> ' + esc(pz.cor) : '') + (pz.chamada ? '<br>“' + esc(pz.chamada) + '”' : '') + (pz.modelo ? '<br><span class="mono">modelo: ' + esc(pz.modelo) + '</span>' : '') + '</span></div>';
     if (orig) h += '<div><span>Vídeo enviado</span><span>' + esc(orig.nome) + ' · ' + E.fmtMB(orig.tamanho) + (orig.duracao ? ' · ' + E.fmtDur(orig.duracao) : '') + '<br><span class="mono">' + (orig.apagado ? 'apagado' : 'apaga ' + when(o.originalApagaEm)) + '</span></span></div>';
@@ -282,6 +301,15 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
       setTimeout(load, 1500);
     }).catch(function (e) { uploading[o.id] = false; txt.textContent = e.message; txt.className = 'mono up-txt err'; });
   }
+
+  $('teste').onsubmit = function (e) {
+    e.preventDefault();
+    var out = $('teste-out');
+    api('/api/admin/testador', { json: { email: $('teste-email').value, ativo: true } }).then(function (d) {
+      out.textContent = 'Pronto: ' + d.email + ' envia vídeos sem gastar créditos. Entra por: ' + d.entrar + ' (se ainda não tiver senha, o site manda um código para criar).';
+      out.hidden = false; $('teste-email').value = ''; load();
+    }).catch(function (e2) { out.textContent = e2.message; out.hidden = false; });
+  };
 
   $('dar').onsubmit = function (e) {
     e.preventDefault();

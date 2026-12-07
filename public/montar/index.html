@@ -16,6 +16,9 @@
 <style>
 .wrap{max-width:1160px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;align-items:start}
+.layout>*,.side>*{min-width:0}
+#comprar,#usar{text-align:center}
+@media(max-width:420px){#comprar,#usar{font-size:16px;padding-left:12px;padding-right:12px}}
 .side{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px}
 .sec{display:flex;flex-direction:column;gap:12px}
 .sec+.sec{border-top:1px solid var(--line2);padding-top:22px}
@@ -81,10 +84,12 @@
 .ref{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
 .barra{display:none}
 @media(max-width:920px){
-  .layout{display:flex;flex-direction:column}
+  .layout{display:flex;flex-direction:column;align-items:stretch}
   .side{display:contents}
   #previa-card{order:-1}
   #compra{order:2;scroll-margin-top:12px}
+  .barra{order:3;transition:transform .25s,opacity .25s}
+  .barra.fora{transform:translateY(110%);opacity:0;pointer-events:none}
   .barra{display:flex;position:sticky;bottom:0;z-index:20;margin:0 -16px;background:rgba(6,8,12,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line2);padding:10px 16px calc(10px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center;gap:12px}
   .barra b{font:700 20px 'Space Grotesk',sans-serif;color:var(--acc)}
 }
@@ -93,7 +98,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="brand" href="/"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit</a>
+    <a class="brand" href="/"><img src="/assets/simbolo.svg" alt="" width="19" height="23" style="display:block">Profissional Edit</a>
     <div class="who"><a href="/conta/" id="conta-link">Entrar</a></div>
   </div>
 
@@ -167,12 +172,12 @@
           <p class="mono" id="pk-nota" hidden></p>
         </div>
         <a class="btn" id="comprar" href="#">Continuar</a>
-        <a class="btn alt" id="usar" href="/conta/novo/" hidden>Usar meus créditos e enviar o vídeo</a>
+        <a class="btn" id="usar" href="/conta/novo/" hidden>Usar meus créditos e enviar o vídeo</a>
         <p class="mono" id="como">Na próxima tela você cria sua conta com e-mail e senha e paga com Pix ou cartão pelo Mercado Pago. Suas escolhas ficam salvas para o envio do vídeo.</p>
       </div>
     </aside>
 
-    <div class="barra"><span><span class="mono" style="color:var(--dim)">total</span> <b id="barra-total">1 crédito</b></span><a class="btn sm" href="#compra">Ver créditos</a></div>
+    <div class="barra"><span><span class="mono" style="color:var(--dim)">total</span> <b id="barra-total">1 crédito</b></span><a class="btn sm" href="#compra" id="barra-btn">Ver créditos</a></div>
   </div>
 
   <footer><a href="/termos/">Termos</a> · <a href="/privacidade/">Privacidade</a> · <a href="mailto:suporte@profissionaledit.com">Suporte</a></footer>
@@ -285,6 +290,7 @@
     $('total').textContent = PE.cred(total);
     $('total-txt').textContent = (total < 2 ? 'crédito' : 'créditos') + ' por vídeo';
     $('barra-total').textContent = PE.credTxt(total);
+    $('barra-btn').textContent = conta && conta.testador ? 'Enviar' : 'Ver créditos';
     $('resumo').innerHTML = o.itens.map(function (i) { return '<div class="l"><span>' + PE.esc(i.nome) + '</span><span>' + PE.cred(i.custo / 100) + '</span></div>'; }).join('');
 
     // Pacotes e recomendação
@@ -298,10 +304,14 @@
     if (pedido && !cobre(pedido)) $('pk-nota').textContent = 'O pacote de ' + PE.credTxt(pedido.creditos) + ' não cobre este vídeo. Sugerimos o menor que cobre.';
     pacoteSel = escolhido ? escolhido.id : '';
 
-    var temSaldo = conta && saldo >= total - 1e-9;
+    var temSaldo = conta && (conta.testador || saldo >= total - 1e-9);
     $('saldo-box').hidden = !conta;
-    if (conta) $('saldo-box').innerHTML = saldo > 0 ? 'Você tem <strong>' + PE.credTxt(saldo) + '</strong>' + (temSaldo ? ': dá para enviar este vídeo agora.' : '. Faltam ' + PE.credTxt(rec.falta) + ' para este vídeo.') : 'Conta pronta. Agora é só escolher o pacote.';
+    if (conta && conta.testador) $('saldo-box').innerHTML = '<strong>Conta de teste:</strong> este vídeo não gasta créditos.';
+    else if (conta) $('saldo-box').innerHTML = saldo > 0 ? 'Você tem <strong>' + PE.credTxt(saldo) + '</strong>' + (temSaldo ? ': dá para enviar este vídeo agora.' : '. Faltam ' + PE.credTxt(rec.falta) + ' para este vídeo.') : 'Conta pronta. Agora é só escolher o pacote.';
     $('usar').hidden = !temSaldo;
+    var tst = !!(conta && conta.testador);
+    $('pacotes-box').hidden = tst; $('comprar').hidden = tst; $('como').hidden = tst;
+    $('usar').textContent = conta && conta.testador ? 'Enviar vídeo de teste' : 'Usar meus créditos e enviar o vídeo';
     $('pk-titulo').textContent = temSaldo ? 'Ou compre mais créditos' : rec.falta > 1 ? 'Pacote recomendado para ' + PE.credTxt(total) : 'Escolha o pacote';
     var maxC = Math.max.apply(null, pacotes.map(function (p) { return p.creditos; }));
     $('pacotes').innerHTML = pacotes.map(function (p) {
@@ -335,6 +345,8 @@
     if (p && window.LP_TRACK) window.LP_TRACK('InitiateCheckout', { value: p.preco, currency: 'BRL', content_name: 'Profissional Edit', num_items: p.creditos });
   };
   $('usar').onclick = function () { M.salvar(st); };
+  // No celular, a barra com o total some quando o quadro de créditos está na tela.
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { document.querySelector('.barra').classList.toggle('fora', es[0].isIntersecting); }, { threshold: 0.15 }).observe($('compra'));
 
   Promise.all([
     fetch('/api/catalogo').then(function (r) { if (!r.ok) throw new Error('Não conseguimos carregar os preços. Recarregue a página.'); return r.json(); }),

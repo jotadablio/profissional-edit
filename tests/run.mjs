@@ -248,6 +248,41 @@ res = await post('/api/conta/pedidos/iniciar', brief, other);
 assert.equal(res.status, 402);
 console.log('ok  sem créditos, não deixa enviar');
 
+// Conta de teste: envia sem gastar créditos
+const outroEmail = 'ze@gmail.com';
+assert.equal((await call('/api/admin/testador', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://x.test' }, body: JSON.stringify({ email: outroEmail }) })).status, 401);
+res = await post('/api/admin/testador', { email: outroEmail }, ADMIN);
+assert.equal(res.status, 200);
+let cz = await (await call('/api/conta', { headers: other })).json();
+assert.equal(cz.testador, true);
+assert.equal(cz.saldo, 0);
+const fz = { nome: 'teste.mp4', tipo: 'video/mp4', tamanho: 10, duracao: 30 };
+res = await post('/api/conta/pedidos/iniciar', { ...brief, arquivo: fz }, other);
+assert.equal(res.status, 200, 'testador inicia sem saldo');
+const tz = await res.json();
+const pz = await (await put(tz.id, 1, new Uint8Array(10), '/api/conta/pedidos/parte', other)).json();
+assert.equal((await post('/api/conta/pedidos/arquivo', { id: tz.id, parts: [pz] }, other)).status, 200);
+res = await post('/api/conta/pedidos/concluir', { id: tz.id }, other);
+assert.equal(res.status, 200);
+const rz = await res.json();
+assert.equal(rz.teste, true);
+assert.equal(rz.saldo, 0, 'não desconta nada');
+assert.match(lastMail().subject, /^\[TESTE\]/);
+cz = await (await call('/api/conta', { headers: other })).json();
+assert.equal(cz.pedidos[0].teste, true);
+let rs = await (await call('/api/admin/resumo', { headers: ADMIN })).json();
+assert.equal(rs.pedidos.find(p => p.id === tz.id).teste, true);
+assert.equal(rs.clientes.find(c => c.email === outroEmail).testador, true);
+assert.equal((await post('/api/admin/status', { id: tz.id, status: 'cancelado' }, ADMIN)).status, 200);
+assert.equal((await (await call('/api/conta', { headers: other })).json()).saldo, 0, 'cancelar pedido de teste não cria crédito');
+assert.equal((await post('/api/admin/testador', { email: outroEmail, ativo: false }, ADMIN)).status, 200);
+assert.equal((await post('/api/conta/pedidos/iniciar', { ...brief, arquivo: fz }, other)).status, 402, 'sem o modo teste volta a exigir créditos');
+// Lista fixa pelo ambiente
+const { isTester } = await import('../src/lib/auth.js');
+assert.equal(isTester({ TESTADORES: 'a@x.com, B@Y.com' }, { email: 'b@y.com', testador: 0 }), true);
+assert.equal(isTester({ TESTADORES: '' }, { email: 'b@y.com', testador: 0 }), false);
+console.log('ok  conta de teste: envia sem gastar créditos, pedido marcado como teste, liga e desliga no painel');
+
 // ---------- Painel ----------
 assert.equal((await call('/api/admin/resumo')).status, 401);
 let resumo = await (await call('/api/admin/resumo', { headers: ADMIN })).json();
@@ -317,7 +352,7 @@ const old = new Date(Date.now() - 8 * 86400000).toISOString();
 const o1 = JSON.parse(row.original); o1.enviadoEm = old;
 const o2 = JSON.parse(row.entrega); o2.entregueEm = old;
 ENV.DB._sql.prepare('UPDATE pedidos SET original = ?, entrega = ? WHERE id = ?').run(JSON.stringify(o1), JSON.stringify(o2), st.id);
-assert.equal(await cleanup(ENV.DB, ENV.FILES, 7), 4);
+assert.equal(await cleanup(ENV.DB, ENV.FILES, 7), 5, 'inclui o vídeo do pedido de teste');
 conta = await (await call('/api/conta', { headers: bia })).json();
 assert.equal(conta.pedidos[0].status, 'expirado');
 assert.equal(conta.pedidos[0].entrega, null);
