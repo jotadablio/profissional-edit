@@ -19,7 +19,9 @@ Hospedagem: Cloudflare Workers (grátis), com D1 (banco de dados) e R2 (vídeos)
 
 ```
 public/
-  index.html, b/index.html   landing A e B (pacotes renderizados por assets/lp.js a partir de /api/pacotes)
+  index.html                 opção A da página de vendas (também em /a/, pelo _redirects)
+  b/index.html               opção B: mesma identidade (preto, verde e branco), outra estrutura e outro texto
+  _redirects                 /a/ mostra a página inicial (opção A)
   montar/                    monta o vídeo (formato, tipo, adicionais, fonte, cor), prévia, total de créditos e pacote recomendado
   entrar/                    criar conta (e-mail + senha, código só no 1º acesso), entrar com senha, esqueci a senha
   conta/                     área do cliente;  conta/novo/ envio do vídeo;  conta/recibo/ recibo imprimível
@@ -31,6 +33,7 @@ public/
   assets/montagem.js         conta de créditos no navegador (igual a lib/catalogo.js) e escolha salva entre as páginas
   assets/previa.js           prévia animada do estilo (proporção, fonte, cor, chamada, camadas dos adicionais)
   assets/carrossel.js        carrossel de modelos da página inicial
+  assets/telas.js            rolagem por telas no computador (uma rolada = uma seção) e encaixe suave no celular
   assets/modelos.json        os modelos do carrossel (título, descrição do estilo, vídeo, configuração)
   modelos/                   coloque aqui os vídeos de exemplo dos modelos
 src/
@@ -65,8 +68,8 @@ wrangler.jsonc               configuração e valores públicos
 
 ## Identidade visual e abertura
 
-- Marca da Opção 1 do manual ("O corte"): `public/assets/simbolo.svg` (verde, tema Neon) e `simbolo-noite.svg` (laranja, tema Noite, página B). Os ícones (favicon, apple-touch, icon-512) saem do mesmo desenho. Se a votação escolher a Opção 2, troque esses arquivos e a animação.
-- `public/assets/splash.js`: abertura com a animação da marca (o losango entra, a lâmina corta, as metades saltam, surge o nome e a logo vai para o cabeçalho). Aparece uma vez por sessão nas páginas A e B e na conta logo depois do login. Toque ou tecla pula; quem pede menos movimento no celular não vê. Para ver de novo: `?splash=1`; para não ver: `?nosplash`.
+- Marca da Opção 1 do manual ("O corte"): `public/assets/simbolo.svg`, no tema Neon (preto, verde e branco) em todas as páginas, inclusive na opção B. Os ícones (favicon, apple-touch, icon-512) saem do mesmo desenho. Se a votação escolher a Opção 2, troque esses arquivos e a animação.
+- `public/assets/splash.js`: abertura com a animação da marca (o losango entra, a lâmina corta, as metades saltam, surge o nome e a logo vai para o cabeçalho). Aparece uma vez por sessão nas opções A e B e na conta logo depois do login. Toque ou tecla pula; quem pede menos movimento no celular não vê. Para ver de novo: `?splash=1`; para não ver: `?nosplash`.
 
 ## Vídeos de exemplo do carrossel
 
@@ -122,3 +125,9 @@ wrangler.jsonc               configuração e valores públicos
 - `VENDEDOR_DOC` (CPF/CNPJ) no recibo e nos rodapés.
 - Pixel do Meta em `public/assets/config.js`.
 - Automação da edição com a API do Claude (fase 2).
+
+## Opções A e B da página de vendas
+
+- Links para anúncios: `https://profissionaledit.com/a/` e `https://profissionaledit.com/b/` (a página inicial mostra a A). O `src` (a ou b), o `v` (vídeo do anúncio) e as UTMs seguem até a compra.
+- As duas usam a mesma identidade. A A tem hero em duas colunas e seções 01 a 05; a B é centralizada, com faixa no topo, vídeo de demonstração e texto mais curto.
+- Rolagem: no computador cada seção ocupa a tela e uma rolada (ou seta, Page Down, espaço) leva à próxima, com bolinhas de navegação à direita. Seções marcadas com `data-tela="Nome"`. No celular a rolagem é livre, com encaixe suave no começo de cada seção.

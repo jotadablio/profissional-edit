@@ -10,14 +10,14 @@
 <meta name="description" content="Envie seu vídeo e receba editado em até 48 horas: jump cut, efeitos de cenário, iluminação e efeitos sonoros com IA, revisado pela nossa equipe.">
 <meta property="og:title" content="Profissional Edit · Seu vídeo editado enquanto você cuida do resto">
 <meta property="og:description" content="Edição de vídeo com IA e revisão humana. Jump cut, cenário, iluminação e efeitos sonoros, pronto em até 48 horas.">
-<meta name="theme-color" content="#080B24">
+<meta name="theme-color" content="#06080C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--buy:#FF8A1F;--bg:#080B24;--bg2:#0B0F30;--card:#0E1338;--line:#232A5C;--line2:#2F387A;--ink:#F4F6FF;--mute:#C3CAEE;--dim:#A9B2DE;--cy:#4FE3FF;--or:#FF8A1F;--orink:#1A0E00}
+:root{--buy:#C6FF3D;--bg:#06080C;--bg2:#090C12;--card:#0C1017;--line:#1B2331;--line2:#263042;--ink:#F2F5F9;--mute:#B4BDCB;--dim:#8E98A8;--cy:#C6FF3D;--or:#C6FF3D;--orink:#06080C;--acc:#C6FF3D;--det:#5B7BFF}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:linear-gradient(rgba(198,255,61,.045) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(198,255,61,.045) 1px,transparent 1px) 0 0/48px 48px,var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 .mono{font-family:'JetBrains Mono',monospace;font-size:13px}
 h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
 p{margin:0}
@@ -28,15 +28,15 @@ p{margin:0}
 .brand{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
 .brand b{width:10px;height:10px;border-radius:50%;background:var(--cy);box-shadow:0 0 14px var(--cy);display:inline-block}
 .brand strong{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700}
-.pill{color:var(--dim);border:1px solid #3A4380;border-radius:3px;padding:3px 7px;font-size:12px}
+.pill{color:var(--dim);border:1px solid #33405A;border-radius:3px;padding:3px 7px;font-size:12px}
 .hero h1{font-size:clamp(34px,7vw,64px);line-height:1.04;letter-spacing:-.02em;font-weight:700}
 .lead{font-size:clamp(17px,2.2vw,20px);color:var(--mute);max-width:600px}
-.video{width:100%;aspect-ratio:16/9;background:var(--card);border:1px solid var(--cy);border-radius:12px;box-shadow:0 0 60px rgba(79,227,255,.18);overflow:hidden;position:relative}
+.video{width:100%;aspect-ratio:16/9;background:var(--card);border:1px solid var(--cy);border-radius:12px;box-shadow:0 0 60px rgba(198,255,61,.12);overflow:hidden;position:relative}
 .video video{width:100%;height:100%;display:block;object-fit:cover;background:#000}
 .video .ph{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;color:var(--dim)}
 .video.empty .ph{display:flex}.video.empty video{display:none}
-.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:480px;background:var(--or);color:var(--orink);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;text-decoration:none;padding:22px 24px;border-radius:8px;box-shadow:0 0 40px rgba(255,138,31,.35);transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 0 56px rgba(255,138,31,.5)}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:480px;background:var(--or);color:var(--orink);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;text-decoration:none;padding:22px 24px;border-radius:8px;box-shadow:0 0 40px rgba(198,255,61,.35);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 56px rgba(198,255,61,.5)}
 .btn svg{flex:none}
 .band{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .sec{padding-top:64px;padding-bottom:64px;display:flex;flex-direction:column;gap:32px}
@@ -45,11 +45,12 @@ p{margin:0}
 .feat{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:10px}
 .feat h3{font-size:19px;font-weight:600}
 .feat p{color:var(--mute);font-size:15px}
-.offer{background:var(--card);border:1px solid var(--or);border-radius:14px;padding:clamp(26px,5vw,44px);display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;box-shadow:0 0 70px rgba(255,138,31,.14)}
+.offer{background:var(--card);border:1px solid var(--or);border-radius:14px;padding:clamp(26px,5vw,44px);display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;box-shadow:0 0 70px rgba(198,255,61,.12)}
 .old{font-size:18px;color:var(--dim);text-decoration:line-through}
 .big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(68px,14vw,104px);line-height:.95}
-.req{color:var(--dim);border:1px dashed #3A4380;border-radius:6px;padding:14px 16px}
+.req{color:var(--dim);border:1px dashed #33405A;border-radius:6px;padding:14px 16px}
 .stack{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.14em;color:var(--acc);text-transform:uppercase}
 details{background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:0 20px}
 summary{cursor:pointer;list-style:none;padding:18px 0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px}
 summary::-webkit-details-marker{display:none}
@@ -68,7 +69,7 @@ summary::after{float:none;flex:none;font-size:22px;line-height:1;margin-top:1px}
 details p{padding:0 0 20px;color:var(--mute)}
 footer{border-top:1px solid var(--line);padding:32px 0 96px;font-size:13px;color:var(--dim);text-align:center}
 footer a{color:var(--dim)}
-.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(8,11,36,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line2);display:none;gap:12px;align-items:center;justify-content:space-between;z-index:10}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(6,8,12,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line2);display:none;gap:12px;align-items:center;justify-content:space-between;z-index:10}
 .sticky .btn{padding:14px 18px;font-size:16px;width:auto}
 @media (max-width:720px){.sticky.show{display:flex}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -91,16 +92,38 @@ footer a{color:var(--dim)}
 .cat-row:last-child{border-bottom:0}
 .cat-row small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
 .cat-row b{font:600 14px 'JetBrains Mono',monospace;color:var(--buy);white-space:nowrap}
+
+.pkg-p,.pkg-n,.pkg-e{white-space:nowrap}
+/* Computador: cada seção ocupa uma tela (assets/telas.js liga a classe "telas") */
+html.telas .bar{position:fixed;top:0;left:0;right:0;z-index:40}
+html.telas .hero{padding:60px 20px 64px;gap:14px}
+html.telas .hero .lead{max-width:640px}
+html.telas .hero h1{font-size:clamp(34px,5.6vh,56px)}
+html.telas .hero .lead{font-size:18px}
+html.telas .video{width:min(100%,calc((100vh - 500px) * 16 / 9));min-width:300px}
+html.telas .hero .btn{padding:18px 24px}
+html.telas #modelos{padding:44px 0 16px!important}
+html.telas #modelos h2{font-size:clamp(26px,4.4vh,40px)}
+html.telas #modelos .lead{font-size:17px}
+html.telas .sec{padding-top:44px;padding-bottom:40px;gap:24px}
+html.telas .cat-row{padding:7px 0}
+html.telas #oferta{max-width:880px}
+html.telas #oferta .offer{padding:30px 36px;gap:14px}
+html.telas #oferta .pkgs{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:none!important}
+html.telas #oferta .pkg{min-height:68px;padding:12px 14px}
+html.telas #oferta ul{grid-template-columns:1fr 1fr;width:100%}
+html.telas #duvidas{max-width:1000px}
+html.telas #duvidas>.stack{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 </style>
 </head>
 <body data-page="b">
-<script src="/assets/splash.js" data-cor="#FF8A1F" data-fundo="#080B24"></script>
+<script src="/assets/splash.js"></script>
 
 <div class="bar mono">EDIÇÃO COM IA + REVISÃO HUMANA · 10 CRÉDITOS POR R$ 490</div>
 
-<section class="narrow hero">
+<section class="narrow hero" data-tela="Início">
   <div class="brand">
-    <img src="/assets/simbolo-noite.svg" alt="" width="19" height="23" style="display:block"><strong>Profissional Edit</strong><span class="pill mono">IA + REVISÃO HUMANA</span><a class="entrar" href="/conta/" style="margin-left:auto">ENTRAR</a>
+    <img src="/assets/simbolo.svg" alt="" width="19" height="23" style="display:block"><strong>Profissional Edit</strong><span class="pill mono">IA + REVISÃO HUMANA</span><a class="entrar" href="/conta/" style="margin-left:auto">ENTRAR</a>
   </div>
   <h1 id="h1">Seu vídeo editado enquanto você cuida do resto.</h1>
   <p class="lead" id="sub">Envie o vídeo, diga como quer e receba pronto em até 48 horas. A IA faz jump cut, efeitos de cenário, iluminação e efeitos sonoros, e a nossa equipe revisa antes de entregar.</p>
@@ -109,7 +132,7 @@ footer a{color:var(--dim)}
     <!-- Coloque o vídeo de demonstração em public/assets/demo.mp4 (e a capa em demo.jpg). -->
     <video src="/assets/demo.mp4" poster="/assets/demo.jpg" controls playsinline muted preload="metadata"></video>
     <div class="ph">
-      <svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>
+      <svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>
       <span class="mono">Vídeo de demonstração em breve</span>
     </div>
   </div>
@@ -119,7 +142,7 @@ footer a{color:var(--dim)}
   <span class="mono" style="color:var(--dim)">Pix ou cartão · entrega em até 48 h · 7 dias de garantia</span>
 </section>
 
-<section id="modelos" data-modelos-sec style="padding:56px 0 64px;--acc:var(--or)">
+<section id="modelos" data-modelos-sec data-tela="Modelos" style="padding:56px 0 64px">
   <div class="narrow stack" style="gap:12px;text-align:center;align-items:center">
     <span class="eyebrow">Modelos de edição</span>
     <h2>Veja o estilo. Escolha o seu.</h2>
@@ -129,24 +152,24 @@ footer a{color:var(--dim)}
 </section>
 
 
-<section class="band">
+<section class="band" data-tela="O que fazemos">
 <div class="wide sec">
   <h2>Pare de fazer mais do mesmo. A gente edita por você.</h2>
   <div class="feats">
     <div class="feat">
-      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9"/><path d="M14.5 14.5L20 20"/></svg>
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9"/><path d="M14.5 14.5L20 20"/></svg>
       <h3>Jump cut</h3><p>Pausas fora, ritmo dentro.</p>
     </div>
     <div class="feat">
-      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg>
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg>
       <h3>Efeitos de cenário</h3><p>Fundo suavizado ou marcado.</p>
     </div>
     <div class="feat">
-      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M5 5l2 2"/><path d="M17 17l2 2"/><path d="M19 5l-2 2"/><path d="M7 17l-2 2"/></svg>
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M5 5l2 2"/><path d="M17 17l2 2"/><path d="M19 5l-2 2"/><path d="M7 17l-2 2"/></svg>
       <h3>Iluminação</h3><p>Luz ajustada no processo.</p>
     </div>
     <div class="feat">
-      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4"/><path d="M8 6v12"/><path d="M12 9v6"/><path d="M16 4v16"/><path d="M20 10v4"/></svg>
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4"/><path d="M8 6v12"/><path d="M12 9v6"/><path d="M16 4v16"/><path d="M20 10v4"/></svg>
       <h3>Efeitos sonoros</h3><p>Som no ponto certo. E muito mais.</p>
     </div>
   </div>
@@ -154,7 +177,7 @@ footer a{color:var(--dim)}
 </div>
 </section>
 
-<section class="narrow sec" id="catalogo" style="display:flex;flex-direction:column;gap:24px">
+<section class="narrow sec" id="catalogo" data-tela="Preços" style="display:flex;flex-direction:column;gap:24px">
   <div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
     <span class="eyebrow">Quanto custa cada vídeo</span>
     <h2>Você escolhe como quer editar. A gente faz o trabalho.</h2>
@@ -181,9 +204,9 @@ footer a{color:var(--dim)}
   </div>
 </section>
 
-<section class="narrow sec" id="oferta">
+<section class="narrow sec" id="oferta" data-tela="Pacotes">
   <div class="offer">
-    <span class="mono" style="letter-spacing:.12em;color:#FFB066">ESCOLHA SEU PACOTE</span>
+    <span class="mono" style="letter-spacing:.12em;color:#C6FF3D">ESCOLHA SEU PACOTE</span>
     <span class="mono" style="color:var(--mute)">1 CRÉDITO = 1 VÍDEO CURTO · ENTREGA EM ATÉ 48 H</span>
     <div class="pkgs" data-pacotes style="max-width:440px">
         <a class="pkg" data-buy="1" href="/montar/?pacote=1"><span class="pkg-n">1 crédito</span><span class="pkg-p">R$ 59,00</span><span class="pkg-e">para experimentar</span><span class="pkg-b">Escolher</span></a>
@@ -193,16 +216,20 @@ footer a{color:var(--dim)}
         <a class="pkg" data-buy="50" href="/montar/?pacote=50"><span class="pkg-n">50 créditos</span><span class="pkg-p">R$ 1.700,00</span><span class="pkg-e">R$ 34,00/crédito</span><span class="pkg-b">Escolher</span></a>
         <a class="pkg best" data-buy="100" href="/montar/?pacote=100"><span class="pkg-tag">MAIS VANTAJOSO</span><span class="pkg-n">100 créditos</span><span class="pkg-p">R$ 3.000,00</span><span class="pkg-e">R$ 30,00/crédito</span><span class="pkg-b">Escolher</span></a>
       </div>
-    <ul aria-label="Compra segura" style="list-style:none;margin:4px 0 0;padding:14px 16px;display:grid;gap:10px;font-size:14px;color:#C3CAEE;border:1px solid #2F387A;border-radius:8px"><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Pagamento seguro pelo Mercado Pago</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Pix ou cartão de crédito</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Créditos na sua conta logo após a aprovação</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4FE3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>7 dias para desistir dos créditos não usados</span></li></ul>
+    <ul aria-label="Compra segura" style="list-style:none;margin:4px 0 0;padding:14px 16px;display:grid;gap:10px;font-size:14px;color:#B4BDCB;border:1px solid #263042;border-radius:8px"><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Pagamento seguro pelo Mercado Pago</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Pix ou cartão de crédito</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Créditos na sua conta logo após a aprovação</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>7 dias para desistir dos créditos não usados</span></li></ul>
   </div>
 
   <p class="mono req">LIMITES: vídeo curto com até 6 minutos gravados (vídeos maiores usam mais créditos). MP4, MOV ou WEBM. Os arquivos são apagados automaticamente 7 dias depois.</p>
 
+</section>
+
+<section class="narrow sec" id="duvidas" data-tela="Dúvidas">
+  <h2>Perguntas frequentes</h2>
   <div class="stack">
     <details><summary>Como funcionam os créditos?</summary><p>Um vídeo curto (até 1 minuto final, gravado em até 6 minutos) usa 1 crédito. Vídeos maiores e adicionais como B-roll, legendas dinâmicas ou motion usam créditos extras, e o pedido mostra o total antes de você enviar. Os créditos ficam na sua conta por 6 meses.</p></details>
     <details><summary>Qual o tamanho máximo do vídeo?</summary><p>Depende do tipo: o vídeo curto aceita até 6 minutos de gravação e 3 GB; o médio, até 15 minutos e 6 GB; YouTube, até 30 minutos e 10 GB; podcast, até 60 minutos e 20 GB. MP4, MOV ou WEBM. Se puder, grave em 1080p.</p></details>
     <details><summary>Como envio o vídeo?</summary><p>Na sua conta, toque em "Enviar novo vídeo", escolha o formato, escreva como quer a edição e suba o arquivo. Funciona no celular e no computador. O vídeo pronto aparece na mesma conta para baixar.</p></details>
-    <details><summary>Preciso criar conta?</summary><p>Sim, é rápido e sem senha: você digita seu e-mail e recebe um código para entrar. É na conta que ficam seus créditos, seus vídeos e os recibos das compras.</p></details>
+    <details><summary>Preciso criar conta?</summary><p>Sim, leva um minuto: e-mail e senha, com um código no e-mail só para confirmar no primeiro acesso. É na conta que ficam seus créditos, seus vídeos e os recibos das compras.</p></details>
     <details><summary>Em quanto tempo recebo?</summary><p>Em até 48 horas depois do envio. A IA edita, uma pessoa da equipe revisa e avisamos no seu WhatsApp quando ficar pronto.</p></details>
     <details><summary>Meu vídeo fica guardado com vocês?</summary><p>Não. O vídeo enviado e o editado são apagados automaticamente 7 dias depois e são usados só para a sua edição.</p></details>
     <details><summary>E se eu não gostar?</summary><p>Fale com a gente pelo WhatsApp ou por suporte@profissionaledit.com. E você tem 7 dias a partir da compra para desistir: devolvemos o valor dos créditos que ainda não foram usados.</p></details>
@@ -242,5 +269,6 @@ window.LP_COPY = {
 <script src="/assets/montagem.js"></script>
 <script src="/assets/previa.js"></script>
 <script src="/assets/carrossel.js"></script>
+<script src="/assets/telas.js"></script>
 </body>
 </html>

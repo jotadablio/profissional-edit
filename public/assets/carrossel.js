@@ -40,6 +40,17 @@
     '.mc-dots button{position:relative}.mc-dots button:after{content:"";position:absolute;inset:-12px -4px}' +
     '.mc-dots button[aria-current=true]{width:28px;background:var(--acc,#C6FF3D)}' +
     '@media(max-width:600px){.mc-track{padding:8px 8vw 14px;gap:12px}.mc-item{flex-basis:84vw;padding:16px;gap:12px}.mc-media{height:min(104vw,400px)}.mc-media .pv{--pv-max:min(104vw,400px)}.mc-head{min-height:0;gap:4px}.mc-head h3{font-size:20px}.mc-head p{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mc-nav{gap:12px}.mc-nav button.ar{width:44px;height:44px}}' +
+    // Computador em telas: o cartão cabe na altura da tela e as setas ficam ao lado do cartão ativo
+    'html.telas .mc{gap:0}' +
+    'html.telas .mc-track{padding-top:8px;padding-bottom:12px}' +
+    'html.telas .mc-head{min-height:0;gap:4px}' +
+    'html.telas .mc-head p{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+    'html.telas .mc-item{gap:12px;padding:18px}' +
+    'html.telas .mc-media{height:clamp(220px,calc(100vh - 500px),430px)}' +
+    'html.telas .mc-media .pv{--pv-max:clamp(220px,calc(100vh - 500px),430px)}' +
+    'html.telas .mc-nav{position:absolute;left:50%;top:50%;width:min(100%,480px);transform:translate(-50%,-50%);justify-content:space-between;pointer-events:none;z-index:3}' +
+    'html.telas .mc-nav .ar{pointer-events:auto}' +
+    'html.telas .mc-dots{position:absolute;left:50%;top:calc(50% + clamp(220px,calc(100vh - 500px),430px)/2 + 150px);transform:translateX(-50%);pointer-events:auto;display:none}' +
     '@media (prefers-reduced-motion:reduce){.mc-item,.mc-item.on .mc-head>*{transition:none;animation:none}.mc-track{scroll-behavior:auto}}';
   var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 
