@@ -34,6 +34,8 @@
     <button class="btn" type="submit">Salvar</button>
   </form>
 
+  <div class="toast" id="montado" hidden></div>
+
   <div class="card on" id="saldo-card" hidden>
     <span class="eyebrow">Seus créditos</span>
     <div class="saldo"><b id="saldo">0</b><span id="saldo-txt">créditos</span></div>
@@ -66,6 +68,7 @@
 <script src="/assets/config.js"></script>
 <script src="/assets/lp.js"></script>
 <script src="/assets/app.js"></script>
+<script src="/assets/montagem.js"></script>
 <script>
 (function () {
   var $ = function (s) { return document.getElementById(s); };
@@ -76,6 +79,22 @@
 
   function load() {
     return PE.api('/api/conta').then(function (d) { data = d; render(); });
+  }
+
+  var mb = function (b) { return b >= 1073741824 ? (b / 1073741824).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(b / 1048576)) + ' MB'; };
+  // "Pasta" do pedido: o que você enviou e o vídeo pronto, com a data em que os arquivos são apagados.
+  function pasta(p) {
+    var linhas = [];
+    var ico = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>';
+    var linha = function (nome, info, fim) { return '<div class="file" style="padding:9px 12px;font-size:14px"><span style="display:flex;gap:8px;align-items:center;min-width:0">' + ico + '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + PE.esc(nome) + '</span></span><span class="mono" style="white-space:nowrap">' + info + '</span></div>' + (fim || ''); };
+    if (p.original) linhas.push(linha(p.original.nome, mb(p.original.tamanho) + ' · ' + (p.original.apagado ? 'apagado' : 'apaga ' + PE.date(p.original.apagaEm))));
+    (p.anexos || []).forEach(function (a) { linhas.push(linha(a.nome, mb(a.tamanho) + (a.apagado ? ' · apagado' : ''))); });
+    var pronto = p.status === 'entregue' && p.entrega
+      ? '<a class="btn sm" style="align-self:flex-start" href="/api/conta/pedidos/baixar?id=' + encodeURIComponent(p.id) + '">Baixar vídeo editado</a><span class="mono">Disponível até ' + PE.dateTime(p.entrega.expiraEm) + '</span>'
+      : '<span class="mono">' + (p.status === 'recebido' || p.status === 'em_edicao' ? 'O vídeo editado aparece aqui quando ficar pronto.' : p.status === 'entregue' ? 'O vídeo editado já foi apagado.' : '—') + '</span>';
+    return '<details' + (p.status === 'entregue' && p.entrega ? ' open' : '') + ' style="border-top:1px solid var(--line2);padding-top:8px"><summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)">Pasta do pedido · ' + (linhas.length + (p.entrega ? 1 : 0)) + ' arquivo(s)</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><span class="mono" style="color:var(--acc)">ENVIADOS POR VOCÊ</span>' + (linhas.join('') || '<span class="mono">—</span>') +
+      '<span class="mono" style="color:var(--acc);margin-top:6px">EDITADO PELA EQUIPE</span>' + pronto + '</div></details>';
   }
 
   function render() {
@@ -90,6 +109,16 @@
     $('saldo').textContent = PE.cred(d.saldo);
     $('saldo-txt').textContent = Math.abs(d.saldo - 1) < 0.001 ? 'crédito disponível' : 'créditos disponíveis';
     $('novo').hidden = d.saldo < 1;
+    var m = window.PEMontagem && PEMontagem.ler();
+    if (m) {
+      var custo = PEMontagem.orcamento(d.catalogo, PEMontagem.normalizar(d.catalogo, m)).custo / 100;
+      var cobre = d.saldo >= custo - 1e-9;
+      $('montado').hidden = false;
+      $('montado').innerHTML = '<strong>Seu vídeo montado está salvo</strong> (' + PE.credTxt(custo) + '). ' +
+        (cobre ? '<a href="/conta/novo/">Enviar o material agora →</a>' : '<a href="/montar/">Ver o pacote que cobre →</a>') +
+        ' <button class="link" type="button" id="descartar" style="padding:0 0 0 8px">descartar</button>';
+      $('descartar').onclick = function () { PEMontagem.limpar(); $('montado').hidden = true; };
+    } else $('montado').hidden = true;
     var next = d.lotes[0];
     $('validade').textContent = next ? PE.credTxt(next.restantes) + (Math.abs(next.restantes - 1) < 0.001 ? ' vence' : ' vencem') + ' em ' + PE.date(next.expiraEm) + '.' : 'Compre um pacote para enviar seu primeiro vídeo.';
 
@@ -99,10 +128,10 @@
       var h = '<div class="item"><div class="head"><strong>' + PE.esc(tipo) + ' · ' + PE.esc(FORMATO[p.formato] || p.formato) + ' · ' + PE.date(p.criadoEm) + '</strong>' +
         '<span class="badge s-' + p.status + '">' + (STATUS[p.status] || p.status) + '</span></div>';
       h += '<div class="clamp">' + PE.esc(p.prompt) + '</div>';
+      h += pasta(p);
       h += '<span class="mono">' + PE.credTxt(p.custo) + (p.itens && p.itens.length > 1 ? ' · ' + PE.esc(p.itens.slice(1).join(', ')) : '') + '</span>';
       if (p.status === 'entregue' && p.entrega) {
-        h += '<a class="btn sm" href="/api/conta/pedidos/baixar?id=' + encodeURIComponent(p.id) + '">Baixar vídeo editado</a>' +
-          '<span class="mono">Disponível até ' + PE.dateTime(p.entrega.expiraEm) + '</span>';
+        h += '';
       } else if (p.status === 'recebido' || p.status === 'em_edicao') {
         h += '<span class="mono">Previsão: até ' + PE.dateTime(p.prazoEm) + ' · avisamos no WhatsApp</span>';
       } else if (p.status === 'cancelado') {

@@ -90,7 +90,8 @@ export default async (req, env, ctx) => {
     const personalizacao = {
       fonte: FONTES.includes(p.fonte) ? p.fonte : FONTES[0],
       cor: /^#[0-9a-f]{6}$/i.test(p.cor || '') ? p.cor.toUpperCase() : '',
-      chamada: clip(p.chamada, 300)
+      chamada: clip(p.chamada, 300),
+      modelo: String(p.modelo || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40)
     };
     const extras = { minutosExtras: orc.minutosExtras, adicionais: orc.adicionais, itens: orc.itens, finalMin: orc.finalMin };
     // Reaproveita um envio interrompido do mesmo cliente, para não acumular rascunhos.
@@ -171,7 +172,7 @@ export default async (req, env, ctx) => {
       subject: `Novo vídeo para editar · ${user.nome} · ${fmtCreditos(custo)} crédito(s)`,
       text: `Pedido ${order.id}\nCliente: ${user.nome} · ${user.email} · WhatsApp ${user.whatsapp}\nFormato: ${order.formato}\n\n` +
         `Itens:\n${itens}\nTotal: ${fmtCreditos(custo)} crédito(s)\n\n` +
-        `Fonte: ${pz.fonte || '-'} · Cor: ${pz.cor || '-'}\nChamada: ${pz.chamada || '-'}\n` +
+        `Fonte: ${pz.fonte || '-'} · Cor: ${pz.cor || '-'}\nChamada: ${pz.chamada || '-'}\n${pz.modelo ? `Modelo do site: ${pz.modelo}\n` : ''}` +
         `Vídeo: ${order.original.nome} (${Math.round(order.original.tamanho / 1048576)} MB${order.original.duracao ? `, ${Math.round(order.original.duracao)} s` : ''})\n` +
         `Arquivos extras: ${(order.anexos || []).length}\n\nPedido do cliente:\n${order.prompt}\n\nAbra o painel: ${url.origin}/admin/`,
       idempotencyKey: `pe-recebido-${order.id}`
@@ -200,7 +201,7 @@ export default async (req, env, ctx) => {
 async function overview(db, env, o, user) {
   const { saldo, lotes } = await balance(db, user.id);
   const { results: pedidos } = await db.prepare(
-    `SELECT id, status, prompt, formato, tipo, extras, custo, original, entrega, criado_em FROM pedidos WHERE usuario_id = ? AND status != 'enviando' ORDER BY criado_em DESC LIMIT 100`
+    `SELECT id, status, prompt, formato, tipo, extras, custo, original, entrega, anexos, criado_em FROM pedidos WHERE usuario_id = ? AND status != 'enviando' ORDER BY criado_em DESC LIMIT 100`
   ).bind(user.id).all();
   const { results: compras } = await db.prepare(
     `SELECT id, pacote, creditos, valor, origem, status, restantes, aprovado_em, expira_em, criado_em FROM compras
@@ -216,7 +217,9 @@ async function overview(db, env, o, user) {
         id: p.id, status: p.status, prompt: p.prompt, formato: p.formato, criadoEm: p.criado_em,
         tipo: p.tipo || 'curto', custo: (Number(p.custo) || 100) / 100,
         itens: (p.extras ? JSON.parse(p.extras).itens || [] : []).map(i => i.nome),
-        original: orig ? { nome: orig.nome, tamanho: orig.tamanho, duracao: orig.duracao, enviadoEm: orig.enviadoEm } : null,
+        // "Pasta" do pedido: o que o cliente enviou e o que a equipe entregou, com a data em que somem.
+        original: orig ? { nome: orig.nome, tamanho: orig.tamanho, duracao: orig.duracao, enviadoEm: orig.enviadoEm, apagado: !!orig.apagado, apagaEm: orig.enviadoEm ? addDays(orig.enviadoEm, o.keepDays) : null } : null,
+        anexos: (p.anexos ? JSON.parse(p.anexos) : []).map(a => ({ nome: a.nome, tamanho: a.tamanho, apagado: !!a.apagado })),
         entrega: ent && !ent.apagado ? { entregueEm: ent.entregueEm, expiraEm: addDays(ent.entregueEm, o.keepDays) } : null,
         prazoEm: orig ? new Date(new Date(orig.enviadoEm).getTime() + o.deliveryHours * 3600000).toISOString() : null
       };

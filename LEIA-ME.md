@@ -20,20 +20,26 @@ Hospedagem: Cloudflare Workers (grátis), com D1 (banco de dados) e R2 (vídeos)
 ```
 public/
   index.html, b/index.html   landing A e B (pacotes renderizados por assets/lp.js a partir de /api/pacotes)
-  entrar/                    login por e-mail + código
+  montar/                    monta o vídeo (formato, tipo, adicionais, fonte, cor), prévia, total de créditos e pacote recomendado
+  entrar/                    criar conta (e-mail + senha, código só no 1º acesso), entrar com senha, esqueci a senha
   conta/                     área do cliente;  conta/novo/ envio do vídeo;  conta/recibo/ recibo imprimível
   admin/                     painel da equipe (senha ADMIN_TOKEN)
   obrigado/                  redireciona links antigos para /conta/
   assets/config.js           ID do Pixel
   assets/app.css, app.js     estilo e funções da área do cliente
   assets/envio.js            envio do vídeo em partes de 25 MB
+  assets/montagem.js         conta de créditos no navegador (igual a lib/catalogo.js) e escolha salva entre as páginas
+  assets/previa.js           prévia animada do estilo (proporção, fonte, cor, chamada, camadas dos adicionais)
+  assets/carrossel.js        carrossel de modelos da página inicial
+  assets/modelos.json        os modelos do carrossel (título, descrição do estilo, vídeo, configuração)
+  modelos/                   coloque aqui os vídeos de exemplo dos modelos
 src/
   worker.js                  rotas /api/* e o cron de limpeza
   handlers/                  checkout, webhook, entrar, conta, admin
   lib/db.js                  tabelas (criadas sozinhas) e pedidos
   lib/credits.js             pacotes, saldo, débito (em centésimos de crédito), devolução, cortesia
   lib/catalogo.js            tipos de vídeo, adicionais e cálculo do custo de cada pedido
-  lib/auth.js                códigos de login e sessões
+  lib/auth.js                senhas (PBKDF2 + pepper), códigos, limite de tentativas e sessões
   lib/payments.js            pagamento do Mercado Pago -> créditos
   lib/files.js               R2, envio em partes, links assinados, e-mail
   lib/cleanup.js             limpeza diária
@@ -43,10 +49,26 @@ wrangler.jsonc               configuração e valores públicos
 
 ## Como funciona a compra
 
-1. O visitante escolhe um pacote → `/api/checkout?pacote=5`. Sem conta, vai para `/entrar/` e volta sozinho depois do código.
+1. O visitante escolhe um pacote ou um modelo na página inicial → `/montar/`, onde monta o vídeo, vê a prévia, o total de créditos e o pacote recomendado (o menor que cobre). O botão de compra leva a `/api/checkout?pacote=10`. Sem conta, vai para `/entrar/` (aba "Criar conta": e-mail + senha, código de 6 dígitos só para confirmar o e-mail) e volta sozinho para o pagamento.
 2. O Mercado Pago cobra e volta para `/conta/?compra=...`. A conta confere o pagamento direto na API e libera os créditos. O webhook faz o mesmo se o cliente fechar a aba (nunca credita duas vezes).
 3. Estorno ou contestação no Mercado Pago cancelam os créditos que sobraram daquela compra.
 4. O crédito só é descontado quando o envio do vídeo termina. Cancelar o pedido no painel devolve o crédito.
+5. As escolhas feitas em `/montar/` ficam salvas no navegador: a conta mostra "Seu vídeo montado está salvo" e `/conta/novo/` já abre preenchido.
+
+## Login
+
+- Cadastro: e-mail + senha → código no e-mail (vale 10 min) → conta criada e logada. Nos próximos acessos, só e-mail e senha.
+- Esqueci a senha: código no e-mail + nova senha.
+- Contas antigas (criadas por código ou pelo **Dar créditos** do painel) não têm senha: ao tentar entrar, o site manda um código para criar a senha.
+- 8 senhas erradas em 15 minutos bloqueiam aquele e-mail por 15 minutos.
+- As senhas usam PBKDF2-SHA256 com 50 mil iterações (limite de CPU do plano grátis dos Workers). No plano pago (US$ 5/mês), suba `PBKDF2_ITERS` em `src/lib/auth.js` para 300 mil: as senhas antigas são atualizadas sozinhas no próximo login.
+
+## Vídeos de exemplo do carrossel
+
+1. Exporte cada exemplo em MP4 (H.264, sem áudio ou com áudio, 720p, 10 a 20 segundos, até ~8 MB; o limite da Cloudflare é 25 MB por arquivo) e uma capa .jpg do primeiro quadro.
+2. Salve em `public/modelos/` (ex.: `reels-dinamico.mp4` e `reels-dinamico.jpg`).
+3. Em `public/assets/modelos.json`, preencha `video` e `poster` do modelo (ex.: `"/modelos/reels-dinamico.mp4"`). Sem vídeo, o carrossel mostra a prévia animada.
+4. Para criar, mudar ou tirar modelos, edite o mesmo arquivo. `config` usa os ids do catálogo (tipo, formato, fonte, cor, chamada, adicionais) e define o preço mostrado no carrossel.
 
 ## Configuração na Cloudflare
 

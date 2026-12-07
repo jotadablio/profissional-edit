@@ -15,7 +15,7 @@
       });
     });
   }
-  var brl = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); };
+  var brl = function (v) { return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var date = function (iso) { return iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'; };
   var dateTime = function (iso) {
     if (!iso) return '—';

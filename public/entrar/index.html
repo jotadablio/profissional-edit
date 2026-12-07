@@ -18,30 +18,62 @@
 <div class="wrap" style="max-width:460px;padding-top:28px">
   <div class="top"><a class="brand" href="/"><img src="/assets/logo-pe-mark.png" alt="" width="54" height="26" style="display:block">Profissional Edit</a></div>
 
-  <form class="card on" id="f-email" novalidate>
-    <span class="eyebrow">Sua conta</span>
-    <h1>Entrar</h1>
-    <p>Digite seu e-mail. Enviamos um código de 6 dígitos para você entrar, sem senha.</p>
-    <label>E-mail<input type="email" id="email" autocomplete="email" inputmode="email" required></label>
-    <p class="err" id="e1" role="alert" hidden></p>
-    <button class="btn" id="b1" type="submit">Receber código</button>
-    <p class="mono" id="motivo" hidden>Para comprar, você precisa de uma conta: é nela que ficam seus créditos, recibos e vídeos.</p>
-  </form>
-
-  <form class="card on" id="f-code" hidden novalidate>
-    <span class="eyebrow">Confira seu e-mail</span>
-    <h1>Digite o código</h1>
-    <p id="sent-to"></p>
-    <div class="toast warn" id="teste" hidden>Modo de teste: o código não vai por e-mail. Peça para a equipe, que vê o código no painel.</div>
-    <label>Código<input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
-    <p class="err" id="e2" role="alert" hidden></p>
-    <button class="btn" id="b2" type="submit">Entrar</button>
-    <div class="row" style="justify-content:space-between">
-      <button class="link" type="button" id="trocar">Usar outro e-mail</button>
-      <button class="link" type="button" id="reenviar">Reenviar código</button>
+  <div class="card on">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="t-entrar" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" id="t-criar" aria-selected="false">Criar conta</button>
     </div>
-    <p class="mono">Não chegou? Olhe o spam ou a aba Promoções. O código vale 10 minutos.</p>
-  </form>
+    <p class="mono" id="motivo" hidden>Para comprar, você precisa de uma conta: é nela que ficam seus créditos, recibos e vídeos.</p>
+
+    <!-- Entrar com e-mail e senha -->
+    <form id="f-entrar" novalidate style="display:flex;flex-direction:column;gap:14px">
+      <h1>Entrar</h1>
+      <label>E-mail<input type="email" id="le" autocomplete="username" inputmode="email" required></label>
+      <label>Senha<span class="pw"><input type="password" id="ls" autocomplete="current-password" required><button type="button" data-ver="ls">ver</button></span></label>
+      <p class="err" id="e-entrar" role="alert" hidden></p>
+      <button class="btn" id="b-entrar" type="submit">Entrar</button>
+      <button class="link" type="button" id="esqueci" style="align-self:flex-start">Esqueci a senha</button>
+    </form>
+
+    <!-- Criar conta: e-mail + senha, depois o código -->
+    <form id="f-criar" hidden novalidate style="display:flex;flex-direction:column;gap:14px">
+      <h1>Criar conta</h1>
+      <div class="steps"><span class="on">1 · e-mail e senha</span><span>2 · código no e-mail</span></div>
+      <label>E-mail<input type="email" id="ce" autocomplete="username" inputmode="email" required></label>
+      <label>Crie uma senha <small>mínimo 8 caracteres, não só números</small><span class="pw"><input type="password" id="cs" autocomplete="new-password" minlength="8" required><button type="button" data-ver="cs">ver</button></span></label>
+      <p class="err" id="e-criar" role="alert" hidden></p>
+      <button class="btn" id="b-criar" type="submit">Continuar</button>
+      <p class="mono">Vamos mandar um código de 6 dígitos para confirmar seu e-mail. Só no primeiro acesso: depois é e-mail e senha.</p>
+    </form>
+
+    <!-- Esqueci a senha: pede o código -->
+    <form id="f-rec" hidden novalidate style="display:flex;flex-direction:column;gap:14px">
+      <h1>Criar nova senha</h1>
+      <p id="rec-msg">Digite seu e-mail. Enviamos um código para você criar uma nova senha.</p>
+      <label>E-mail<input type="email" id="re" autocomplete="username" inputmode="email" required></label>
+      <p class="err" id="e-rec" role="alert" hidden></p>
+      <button class="btn" id="b-rec" type="submit">Receber código</button>
+      <button class="link" type="button" data-voltar style="align-self:flex-start">Voltar para entrar</button>
+    </form>
+
+    <!-- Código (cadastro ou nova senha) -->
+    <form id="f-code" hidden novalidate style="display:flex;flex-direction:column;gap:14px">
+      <span class="eyebrow">Confira seu e-mail</span>
+      <h1 id="code-h">Digite o código</h1>
+      <div class="steps" id="code-steps"><span>1 · e-mail e senha</span><span class="on">2 · código no e-mail</span></div>
+      <p id="sent-to"></p>
+      <div class="toast warn" id="teste" hidden>Modo de teste: o código não vai por e-mail. Peça para a equipe, que vê o código no painel.</div>
+      <label>Código<input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
+      <label id="nova-wrap" hidden>Nova senha <small>mínimo 8 caracteres, não só números</small><span class="pw"><input type="password" id="ns" autocomplete="new-password" minlength="8"><button type="button" data-ver="ns">ver</button></span></label>
+      <p class="err" id="e-code" role="alert" hidden></p>
+      <button class="btn" id="b-code" type="submit">Confirmar</button>
+      <div class="row" style="justify-content:space-between">
+        <button class="link" type="button" data-voltar>Usar outro e-mail</button>
+        <button class="link" type="button" id="reenviar">Reenviar código</button>
+      </div>
+      <p class="mono">Não chegou? Olhe o spam ou a aba Promoções. O código vale 10 minutos.</p>
+    </form>
+  </div>
 
   <footer><a href="/termos/">Termos</a> · <a href="/privacidade/">Privacidade</a> · <a href="mailto:suporte@profissionaledit.com">Suporte</a></footer>
 </div>
@@ -53,44 +85,113 @@
   var volta = q.get('volta') || '/conta/';
   if (!/^\/(?!\/)/.test(volta)) volta = '/conta/';
   if (volta.indexOf('/api/checkout') === 0) $('motivo').hidden = false;
-  if (q.get('email')) $('email').value = q.get('email');
-  var email = '';
-
-  function err(id, m) { $(id).textContent = m; $(id).hidden = !m; }
-  function send() {
-    $('b1').disabled = true; $('b1').textContent = 'Enviando…';
-    return PE.api('/api/entrar/codigo', { json: { email: email }, noRedirect: true }).then(function (d) {
-      $('f-email').hidden = true; $('f-code').hidden = false;
-      $('sent-to').textContent = 'Enviamos o código para ' + email + '.';
-      $('teste').hidden = !d.modoTeste;
-      $('code').value = ''; $('code').focus();
-    }).catch(function (e) { err('e1', e.message); err('e2', e.message); })
-      .then(function () { $('b1').disabled = false; $('b1').textContent = 'Receber código'; });
+  var forms = ['f-entrar', 'f-criar', 'f-rec', 'f-code'];
+  var flow = null, email = '', senhaCadastro = '', semSenha = false;
+  var okEmail = function (v) { return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v); };
+  function err(id, m) { $(id).textContent = m || ''; $(id).hidden = !m; }
+  function show(id, focus) {
+    forms.forEach(function (f) { $(f).hidden = f !== id; });
+    var criar = id === 'f-criar' || (id === 'f-code' && flow === 'cadastro');
+    $('t-entrar').setAttribute('aria-selected', String(!criar));
+    $('t-criar').setAttribute('aria-selected', String(criar));
+    if (focus) setTimeout(function () { $(focus).focus(); }, 30);
   }
-  $('f-email').onsubmit = function (e) {
-    e.preventDefault(); err('e1', '');
-    email = $('email').value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return err('e1', 'Digite um e-mail válido.');
-    send();
+  function busy(b, on, txt) { b.disabled = on; if (txt) b.textContent = txt; }
+  // Mantém o e-mail igual nos três formulários
+  ['le', 'ce', 're'].forEach(function (id) {
+    $(id).addEventListener('input', function () { var v = this.value; ['le', 'ce', 're'].forEach(function (o) { if (o !== id) $(o).value = v; }); });
+  });
+  if (q.get('email')) ['le', 'ce', 're'].forEach(function (id) { $(id).value = q.get('email'); });
+  document.querySelectorAll('[data-ver]').forEach(function (b) {
+    b.onclick = function () { var i = $(b.dataset.ver); var v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.textContent = v ? 'ocultar' : 'ver'; };
+  });
+  $('t-entrar').onclick = function () { show('f-entrar', 'le'); };
+  $('t-criar').onclick = function () { show('f-criar', 'ce'); };
+  $('esqueci').onclick = function () { err('e-rec'); $('rec-msg').textContent = 'Digite seu e-mail. Enviamos um código para você criar uma nova senha.'; show('f-rec', 're'); };
+  document.querySelectorAll('[data-voltar]').forEach(function (b) { b.onclick = function () { show(flow === 'cadastro' ? 'f-criar' : 'f-entrar', flow === 'cadastro' ? 'ce' : 'le'); }; });
+
+  function codeScreen(d) {
+    $('code-h').textContent = flow === 'cadastro' ? 'Confirme seu e-mail' : semSenha ? 'Crie sua senha' : 'Crie sua nova senha';
+    $('code-steps').hidden = flow !== 'cadastro';
+    $('nova-wrap').hidden = flow === 'cadastro';
+    $('sent-to').textContent = (semSenha && flow === 'senha' ? 'Sua conta ainda não tem senha. ' : '') + 'Enviamos um código de 6 dígitos para ' + email + '.';
+    $('teste').hidden = !d.modoTeste;
+    $('code').value = ''; $('ns').value = ''; err('e-code');
+    $('b-code').textContent = flow === 'cadastro' ? 'Confirmar e entrar' : 'Salvar senha e entrar';
+    show('f-code', 'code');
+  }
+  function requestCode(btn, errId, label) {
+    busy(btn, true, 'Enviando…');
+    var path = flow === 'cadastro' ? '/api/entrar/cadastro' : '/api/entrar/recuperar';
+    var body = flow === 'cadastro' ? { email: email, senha: senhaCadastro } : { email: email };
+    return PE.api(path, { json: body, noRedirect: true }).then(codeScreen).catch(function (e) {
+      if (e.data && e.data.jaExiste) {
+        $('ls').value = ''; show('f-entrar', 'ls');
+        err('e-entrar', 'Este e-mail já tem conta. Entre com sua senha (ou use "Esqueci a senha").');
+        return;
+      }
+      err(errId, e.message);
+    }).then(function () { busy(btn, false, label); });
+  }
+
+  $('f-entrar').onsubmit = function (e) {
+    e.preventDefault(); err('e-entrar');
+    email = $('le').value.trim().toLowerCase();
+    if (!okEmail(email)) return err('e-entrar', 'Digite um e-mail válido.');
+    if (!$('ls').value) return err('e-entrar', 'Digite sua senha.');
+    busy($('b-entrar'), true, 'Entrando…');
+    PE.api('/api/entrar/login', { json: { email: email, senha: $('ls').value }, noRedirect: true }).then(function () {
+      location.replace(volta);
+    }).catch(function (e2) {
+      busy($('b-entrar'), false, 'Entrar');
+      if (e2.data && e2.data.semSenha) {
+        // Conta criada antes das senhas (ou pela equipe): cria a senha com um código.
+        flow = 'senha'; semSenha = true;
+        $('rec-msg').textContent = 'Sua conta ainda não tem senha. Enviamos um código para você criar uma.';
+        return requestCode($('b-entrar'), 'e-entrar', 'Entrar');
+      }
+      err('e-entrar', e2.message);
+    });
+  };
+  $('f-criar').onsubmit = function (e) {
+    e.preventDefault(); err('e-criar');
+    email = $('ce').value.trim().toLowerCase();
+    senhaCadastro = $('cs').value;
+    if (!okEmail(email)) return err('e-criar', 'Digite um e-mail válido.');
+    if (senhaCadastro.length < 8) return err('e-criar', 'A senha precisa ter pelo menos 8 caracteres.');
+    if (/^\d+$/.test(senhaCadastro)) return err('e-criar', 'Use letras além de números na senha.');
+    flow = 'cadastro';
+    requestCode($('b-criar'), 'e-criar', 'Continuar');
+  };
+  $('f-rec').onsubmit = function (e) {
+    e.preventDefault(); err('e-rec');
+    email = $('re').value.trim().toLowerCase();
+    if (!okEmail(email)) return err('e-rec', 'Digite um e-mail válido.');
+    flow = 'senha';
+    requestCode($('b-rec'), 'e-rec', 'Receber código');
   };
   $('code').addEventListener('input', function () {
     this.value = this.value.replace(/\D/g, '').slice(0, 6);
-    if (this.value.length === 6) $('f-code').requestSubmit();
+    if (this.value.length === 6) { if (flow === 'cadastro') $('f-code').requestSubmit(); else $('ns').focus(); }
   });
   $('f-code').onsubmit = function (e) {
-    e.preventDefault(); err('e2', '');
-    var code = $('code').value;
-    if (code.length !== 6) return err('e2', 'O código tem 6 dígitos.');
-    $('b2').disabled = true; $('b2').textContent = 'Entrando…';
-    PE.api('/api/entrar/verificar', { json: { email: email, codigo: code }, noRedirect: true }).then(function () {
+    e.preventDefault(); err('e-code');
+    var code = $('code').value, body = { email: email, codigo: code };
+    if (code.length !== 6) return err('e-code', 'O código tem 6 dígitos.');
+    if (flow !== 'cadastro') {
+      var ns = $('ns').value;
+      if (ns.length < 8) return err('e-code', 'A nova senha precisa ter pelo menos 8 caracteres.');
+      if (/^\d+$/.test(ns)) return err('e-code', 'Use letras além de números na senha.');
+      body.senha = ns;
+    }
+    var label = $('b-code').textContent;
+    busy($('b-code'), true, 'Confirmando…');
+    PE.api('/api/entrar/confirmar', { json: body, noRedirect: true }).then(function () {
       location.replace(volta);
-    }).catch(function (e2) {
-      err('e2', e2.message);
-      $('b2').disabled = false; $('b2').textContent = 'Entrar';
-    });
+    }).catch(function (e2) { err('e-code', e2.message); busy($('b-code'), false, label); });
   };
-  $('trocar').onclick = function () { $('f-code').hidden = true; $('f-email').hidden = false; $('email').focus(); };
-  $('reenviar').onclick = function () { err('e2', ''); send().then(function () { if ($('e2').hidden) { $('sent-to').textContent = 'Enviamos um novo código para ' + email + '.'; } }); };
+  $('reenviar').onclick = function () { err('e-code'); requestCode($('reenviar'), 'e-code', 'Reenviar código'); };
+  if (q.get('modo') === 'criar' || (volta.indexOf('/api/checkout') === 0 && !q.get('email'))) show('f-criar', 'ce'); else show('f-entrar', q.get('email') ? 'ls' : 'le');
 })();
 </script>
 </body>

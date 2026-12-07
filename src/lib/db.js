@@ -72,8 +72,26 @@ const SCHEMA = [
 // Versão 2: créditos fracionados (tudo em centésimos) e pedidos com tipo, adicionais e anexos.
 const V2_COLUMNS = ['tipo TEXT', 'extras TEXT', 'custo INTEGER', 'personalizacao TEXT', 'anexos TEXT'];
 async function migrate(db) {
-  const v = Number((await db.prepare(`SELECT valor FROM meta WHERE chave = 'versao'`).first())?.valor || 1);
-  if (v >= 2) return;
+  let v = Number((await db.prepare(`SELECT valor FROM meta WHERE chave = 'versao'`).first())?.valor || 1);
+  if (v < 2) { await migrateV2(db); v = 2; }
+  if (v < 3) await migrateV3(db);
+}
+
+// Versão 3: login com senha. Quem já entrou por código está com o e-mail verificado.
+async function migrateV3(db) {
+  for (const sql of ['ALTER TABLE usuarios ADD COLUMN senha TEXT', 'ALTER TABLE usuarios ADD COLUMN verificado INTEGER NOT NULL DEFAULT 0',
+    'ALTER TABLE codigos ADD COLUMN finalidade TEXT', 'ALTER TABLE codigos ADD COLUMN senha_pendente TEXT']) {
+    try { await db.prepare(sql).run(); } catch { /* já existe */ }
+  }
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS falhas_login (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, criado_em INTEGER NOT NULL)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS falhas_email ON falhas_login (email, criado_em)`),
+    db.prepare(`UPDATE usuarios SET verificado = 1 WHERE (SELECT valor FROM meta WHERE chave = 'versao') = '2'`),
+    db.prepare(`UPDATE meta SET valor = '3' WHERE chave = 'versao' AND valor = '2'`)
+  ]);
+}
+
+async function migrateV2(db) {
   for (const col of V2_COLUMNS) {
     try { await db.prepare(`ALTER TABLE pedidos ADD COLUMN ${col}`).run(); } catch { /* já existe */ }
   }

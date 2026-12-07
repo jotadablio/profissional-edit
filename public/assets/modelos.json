@@ -1,0 +1,45 @@
+{
+  "_leia": "Modelos do carrossel da página inicial. Para colocar o vídeo de exemplo: salve o MP4 em public/modelos/ e preencha video (ex.: /modelos/reels-dinamico.mp4) e poster (imagem .jpg do primeiro quadro). Sem vídeo, o carrossel mostra a prévia animada do estilo. config usa os mesmos nomes do catálogo (src/lib/catalogo.js).",
+  "modelos": [
+    {
+      "id": "reels-dinamico",
+      "titulo": "Reels dinâmico",
+      "estilo": "Cortes rápidos sem pausas, legenda palavra por palavra na cor da marca e B-roll para prender a atenção nos primeiros segundos.",
+      "video": "",
+      "poster": "",
+      "config": { "tipo": "curto", "formato": "vertical", "fonte": "Montserrat", "cor": "#C6FF3D", "chamada": "Link na bio", "adicionais": { "legendas": 1, "broll": 1 } }
+    },
+    {
+      "id": "oferta-lancamento",
+      "titulo": "Oferta e lançamento",
+      "estilo": "Ritmo de anúncio: tarjas animadas, card com a oferta em destaque e chamada fixa até o final do vídeo.",
+      "video": "",
+      "poster": "",
+      "config": { "tipo": "curto", "formato": "vertical", "fonte": "Poppins", "cor": "#FF4D6D", "chamada": "Oferta até sexta", "adicionais": { "legendas": 1, "motion_leve": 1, "cards": 1 } }
+    },
+    {
+      "id": "corte-podcast",
+      "titulo": "Corte de podcast",
+      "estilo": "Tela dividida entre convidado e apresentador, legenda grande em caixa alta e cortes no melhor trecho da conversa.",
+      "video": "",
+      "poster": "",
+      "config": { "tipo": "curto", "formato": "vertical", "fonte": "Bebas Neue", "cor": "#FFB020", "chamada": "", "adicionais": { "legendas": 1, "tela": 1 } }
+    },
+    {
+      "id": "aula-youtube",
+      "titulo": "Aula para YouTube",
+      "estilo": "Horizontal, com o apresentador em janela sobre a tela ou os slides, legenda limpa e títulos animados entre os blocos.",
+      "video": "",
+      "poster": "",
+      "config": { "tipo": "youtube", "formato": "horizontal", "fonte": "Inter", "cor": "#5B7BFF", "chamada": "", "adicionais": { "pip": 1, "motion_leve": 1 } }
+    },
+    {
+      "id": "institucional",
+      "titulo": "Institucional clean",
+      "estilo": "Visual sóbrio: B-roll da empresa, títulos com motion e transições em template, sem exagero de efeitos.",
+      "video": "",
+      "poster": "",
+      "config": { "tipo": "medio", "formato": "horizontal", "fonte": "Space Grotesk", "cor": "#FFFFFF", "chamada": "", "adicionais": { "broll": 2, "motion_leve": 1, "motion_inter": 1 } }
+    }
+  ]
+}

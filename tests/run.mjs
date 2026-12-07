@@ -45,46 +45,74 @@ const post = (path, body, headers = {}, env = ENV) => call(path, { method: 'POST
 const lastMail = () => JSON.parse([...calls].reverse().find(c => c.url.includes('resend')).opts.body);
 const ADMIN = { authorization: 'Bearer ' + ENV.ADMIN_TOKEN };
 
+const SENHA = 'senhaForte123';
 async function login(email, env = ENV) {
-  let r = await post('/api/entrar/codigo', { email }, {}, env);
+  let r = await post('/api/entrar/cadastro', { email, senha: SENHA }, {}, env);
   assert.equal(r.status, 200, await r.clone().text());
   let code;
   if ((await r.json()).modoTeste) {
     const res = await (await call('/api/admin/resumo', { headers: ADMIN }, env)).json();
     code = res.codigos.find(c => c.email === email).codigo;
   } else code = lastMail().subject.match(/(\d{6})/)[1];
-  r = await post('/api/entrar/verificar', { email, codigo: code }, {}, env);
+  r = await post('/api/entrar/confirmar', { email, codigo: code }, {}, env);
   assert.equal(r.status, 200);
   const cookie = r.headers.get('set-cookie');
   assert.match(cookie, /^__Host-pe_sessao=[0-9a-f]{64}; Path=\/; HttpOnly; Secure; SameSite=Lax/);
   return { cookie: cookie.split(';')[0] };
 }
 
-// ---------- Login ----------
-let res = await call('/api/entrar/codigo', { method: 'POST', body: JSON.stringify({ email: 'a@b.com' }) });
+// ---------- Cadastro e login ----------
+let res = await call('/api/entrar/cadastro', { method: 'POST', body: JSON.stringify({ email: 'a@b.com', senha: SENHA }) });
 assert.equal(res.status, 400, 'sem content-type JSON (formulário de outro site) é recusado');
-res = await post('/api/entrar/codigo', { email: 'a@b.com' }, { origin: 'https://malicioso.com' });
+res = await post('/api/entrar/cadastro', { email: 'a@b.com', senha: SENHA }, { origin: 'https://malicioso.com' });
 assert.equal(res.status, 400, 'origem de outro site é recusada');
-assert.equal((await post('/api/entrar/codigo', { email: 'nao-e-email' })).status, 400);
-res = await post('/api/entrar/codigo', { email: '  Bia@Gmail.com ' });
+assert.equal((await post('/api/entrar/cadastro', { email: 'nao-e-email', senha: SENHA })).status, 400);
+assert.equal((await post('/api/entrar/cadastro', { email: 'bia@gmail.com', senha: '123' })).status, 400, 'senha curta');
+assert.equal((await post('/api/entrar/cadastro', { email: 'bia@gmail.com', senha: '12345678' })).status, 400, 'só números');
+res = await post('/api/entrar/cadastro', { email: '  Bia@Gmail.com ', senha: SENHA });
 assert.equal(res.status, 200);
 assert.equal((await res.json()).modoTeste, false);
 const code = lastMail().subject.match(/(\d{6})/)[1];
+assert.match(lastMail().subject, /Confirme seu cadastro/);
 assert.deepEqual(lastMail().to, ['bia@gmail.com']);
-assert.equal((await post('/api/entrar/verificar', { email: 'bia@gmail.com', codigo: '000000' === code ? '111111' : '000000' })).status, 400);
-res = await post('/api/entrar/verificar', { email: 'bia@gmail.com', codigo: code });
+assert.equal((await post('/api/entrar/login', { email: 'bia@gmail.com', senha: SENHA })).status, 400, 'antes de confirmar o e-mail não entra');
+assert.equal((await post('/api/entrar/confirmar', { email: 'bia@gmail.com', codigo: '000000' === code ? '111111' : '000000' })).status, 400);
+res = await post('/api/entrar/confirmar', { email: 'bia@gmail.com', codigo: code });
 assert.equal(res.status, 200);
 assert.equal((await res.json()).perfilCompleto, false);
 const bia = { cookie: res.headers.get('set-cookie').split(';')[0] };
-assert.equal((await post('/api/entrar/verificar', { email: 'bia@gmail.com', codigo: code })).status, 400, 'código não serve duas vezes');
-for (let i = 0; i < 5; i++) await post('/api/entrar/codigo', { email: 'spam@x.com' });
-assert.equal((await post('/api/entrar/codigo', { email: 'spam@x.com' })).status, 429, 'limite de códigos por hora');
+assert.equal((await post('/api/entrar/confirmar', { email: 'bia@gmail.com', codigo: code })).status, 400, 'código não serve duas vezes');
+assert.equal((await post('/api/entrar/cadastro', { email: 'bia@gmail.com', senha: SENHA })).status, 409, 'e-mail já cadastrado');
+// login com senha
+assert.equal((await post('/api/entrar/login', { email: 'bia@gmail.com', senha: 'errada123' })).status, 400);
+res = await post('/api/entrar/login', { email: 'BIA@gmail.com', senha: SENHA });
+assert.equal(res.status, 200);
+assert.match(res.headers.get('set-cookie'), /__Host-pe_sessao=/);
+for (let i = 0; i < 8; i++) await post('/api/entrar/login', { email: 'bia@gmail.com', senha: 'errada' + i + 'x' });
+assert.equal((await post('/api/entrar/login', { email: 'bia@gmail.com', senha: SENHA })).status, 429, 'bloqueia após 8 senhas erradas');
+// esqueci a senha
+res = await post('/api/entrar/recuperar', { email: 'bia@gmail.com' });
+assert.equal(res.status, 200);
+const rc = lastMail().subject.match(/(\d{6})/)[1];
+assert.equal((await post('/api/entrar/confirmar', { email: 'bia@gmail.com', codigo: rc })).status, 400, 'nova senha é obrigatória');
+res = await post('/api/entrar/recuperar', { email: 'bia@gmail.com' });
+const rc2 = lastMail().subject.match(/(\d{6})/)[1];
+res = await post('/api/entrar/confirmar', { email: 'bia@gmail.com', codigo: rc2, senha: 'outraSenha456' });
+assert.equal(res.status, 200, 'nova senha libera o bloqueio');
+assert.equal((await post('/api/entrar/login', { email: 'bia@gmail.com', senha: SENHA })).status, 400, 'senha antiga deixa de valer');
+assert.equal((await post('/api/entrar/login', { email: 'bia@gmail.com', senha: 'outraSenha456' })).status, 200);
+for (let i = 0; i < 5; i++) await post('/api/entrar/recuperar', { email: 'spam@x.com' });
+assert.equal((await post('/api/entrar/recuperar', { email: 'spam@x.com' })).status, 429, 'limite de códigos por hora');
 // 5 tentativas erradas bloqueiam o código
-await post('/api/entrar/codigo', { email: 'forca@x.com' });
+await post('/api/entrar/recuperar', { email: 'forca@x.com' });
 const good = lastMail().subject.match(/(\d{6})/)[1];
-for (let i = 0; i < 5; i++) await post('/api/entrar/verificar', { email: 'forca@x.com', codigo: good === '123456' ? '654321' : '123456' });
-assert.equal((await post('/api/entrar/verificar', { email: 'forca@x.com', codigo: good })).status, 400, 'bloqueado após 5 erros');
-console.log('ok  login por código: envio, validação, uso único, limites e proteção contra outros sites');
+for (let i = 0; i < 5; i++) await post('/api/entrar/confirmar', { email: 'forca@x.com', codigo: good === '123456' ? '654321' : '123456', senha: SENHA });
+assert.equal((await post('/api/entrar/confirmar', { email: 'forca@x.com', codigo: good, senha: SENHA })).status, 400, 'bloqueado após 5 erros');
+// conta antiga (criada por código ou pelo painel) sem senha
+ENV.DB._sql.prepare("INSERT INTO usuarios (id, email, criado_em, verificado) VALUES ('uold', 'antigo@x.com', 'x', 1)").run();
+res = await post('/api/entrar/login', { email: 'antigo@x.com', senha: SENHA });
+assert.equal((await res.json()).semSenha, true);
+console.log('ok  cadastro com código, login com senha, bloqueio, esqueci a senha e conta antiga sem senha');
 
 // ---------- Conta e checkout ----------
 assert.equal((await call('/api/conta')).status, 401);

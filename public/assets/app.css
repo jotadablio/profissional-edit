@@ -17,7 +17,7 @@ p{margin:0;color:var(--mute)}
 .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;color:var(--acc);text-transform:uppercase}
 label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
 label small{font-weight:400;color:var(--dim)}
-input[type=text],input[type=tel],input[type=email],textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;color:var(--ink);font:16px Inter,system-ui,sans-serif;padding:13px 14px;min-height:48px}
+input[type=text],input[type=tel],input[type=email],input[type=password],textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;color:var(--ink);font:16px Inter,system-ui,sans-serif;padding:13px 14px;min-height:48px}
 textarea{min-height:130px;resize:vertical;line-height:1.5}
 input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .code{font:600 28px 'JetBrains Mono',monospace;letter-spacing:.4em;text-align:center}
@@ -70,3 +70,12 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 footer{font-size:13px;color:var(--dim);text-align:center}
 footer a{color:var(--dim)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:4px}
+.tabs button{background:none;border:0;border-radius:7px;color:var(--dim);font:600 15px Inter,system-ui,sans-serif;padding:11px 8px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--bg)}
+.pw{position:relative}
+.pw input{padding-right:64px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--dim);font:500 13px 'JetBrains Mono',monospace;cursor:pointer;padding:8px}
+.steps{display:flex;gap:6px;font:500 12px 'JetBrains Mono',monospace;color:var(--dim);flex-wrap:wrap}
+.steps span{padding:4px 8px;border:1px solid var(--line2);border-radius:4px}
+.steps span.on{border-color:var(--acc);color:var(--acc)}

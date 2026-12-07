@@ -48,6 +48,10 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
 .resumo .t span:last-child{color:var(--acc)}
 .bar-total{position:sticky;bottom:0;background:rgba(6,8,12,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line2);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:5;margin:0 -16px}
 .bar-total b{font:700 20px 'Space Grotesk',sans-serif;color:var(--acc)}
+.wrap{max-width:1120px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.lado{position:sticky;top:16px}
+@media(max-width:920px){.layout{display:flex;flex-direction:column}.lado{position:static;order:-1}}
 </style>
 </head>
 <body>
@@ -62,10 +66,11 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
   <div class="card on" id="sem" hidden>
     <h1>Você está sem créditos</h1>
     <p>Um vídeo curto usa 1 crédito. Compre um pacote para enviar.</p>
-    <a class="btn" href="/conta/#comprar">Comprar créditos</a>
+    <a class="btn" href="/montar/">Ver quantos créditos preciso</a>
   </div>
 
-  <form class="card on" id="form" hidden novalidate>
+  <div class="layout" id="layout" hidden>
+  <form class="card on" id="form" novalidate>
     <div style="display:flex;flex-direction:column;gap:6px">
       <span class="eyebrow">Novo vídeo</span>
       <h1>Monte sua edição</h1>
@@ -123,7 +128,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
       </label>
       <div class="file" id="file" hidden><span id="file-name"></span><span class="mono" id="file-meta"></span></div>
       <p class="err" id="file-err" hidden></p>
-      <label style="font-weight:600">Arquivos extras <small id="extras-hint">Opcional: logo, fotos ou vídeos de B-roll, referências (até 10 arquivos, 1 GB cada).</small>
+      <label style="font-weight:600">Arquivos extras <small id="extras-hint">Opcional: logo, manual da marca (MIV), paleta, fotos ou vídeos de B-roll, referências (até 10 arquivos, 1 GB cada).</small>
         <input type="file" id="anexos" multiple accept="video/*,image/*,application/pdf" style="font:14px Inter;color:var(--mute)">
       </label>
       <div class="files" id="anexos-list"></div>
@@ -144,6 +149,12 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
 
     <div class="bar-total"><span>Total do pedido</span><b id="total-bar">1 crédito</b></div>
   </form>
+  <aside class="card lado" id="lado">
+    <span class="eyebrow">Prévia do estilo</span>
+    <div id="previa"></div>
+    <p class="mono" id="modelo-txt" hidden></p>
+  </aside>
+  </div>
 
   <div class="card on" id="ok" hidden>
     <h1>Recebemos seu vídeo!</h1>
@@ -154,34 +165,26 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
 </div>
 <script src="/assets/app.js"></script>
 <script src="/assets/envio.js"></script>
+<script src="/assets/montagem.js"></script>
+<script src="/assets/previa.js"></script>
 <script>
 (function () {
   var E = window.PEEnvio, $ = function (s) { return document.getElementById(s); };
   var data = null, cat = null, file = null, dur = null, anexos = [], busy = false;
-  var st = { tipo: 'curto', minutosExtras: 0, adicionais: {} };
-
-  function orcamento() {
-    var tipo = cat.tipos.filter(function (t) { return t.id === st.tipo; })[0];
-    var finalMin = tipo.finalMin + st.minutosExtras;
-    var itens = [{ nome: tipo.nome + ' (até ' + finalMin + ' min final)', custo: tipo.custo }];
-    if (st.minutosExtras) itens.push({ nome: st.minutosExtras + ' min final extra', custo: st.minutosExtras * cat.minutoExtra.custo });
-    cat.adicionais.forEach(function (a) {
-      var v = st.adicionais[a.id]; if (!v) return;
-      var c = a.cobranca === 'bloco' ? a.custo * v : a.cobranca === 'minuto' ? a.custo * finalMin : a.cobranca === '2min' ? a.custo * Math.ceil(finalMin / 2) : a.custo;
-      itens.push({ nome: a.cobranca === 'bloco' ? a.nome + ' × ' + v : a.nome, custo: c });
-    });
-    return {
-      tipo: tipo, finalMin: finalMin, itens: itens,
-      custo: itens.reduce(function (s, i) { return s + i.custo; }, 0),
-      brutoMaxSeg: (tipo.brutoMin + st.minutosExtras * cat.minutoExtra.brutoMin) * 60,
-      maxBytes: tipo.maxGB * 1073741824
-    };
+  var M = window.PEMontagem, st = M.padrao(), previa = null, modelos = [];
+  function orcamento() { return M.orcamento(cat, st); }
+  function precoExtra(a, finalMin) { return M.precoExtra(a, finalMin); }
+  function lerPersonalizacao() {
+    st.formato = (document.querySelector('input[name=formato]:checked') || {}).value || 'manter';
+    st.fonte = $('fonte').value;
+    st.cor = $('cor-livre').checked ? '' : $('cor').value.toUpperCase();
+    st.chamada = $('chamada').value.trim();
   }
-  function precoExtra(a, finalMin) {
-    if (a.cobranca === 'bloco') return PE.cred(a.custo / 100) + ' por ' + a.unidade;
-    if (a.cobranca === 'minuto') return PE.cred(a.custo / 100) + '/min → ' + PE.cred(a.custo * finalMin / 100);
-    if (a.cobranca === '2min') return PE.cred(a.custo / 100) + ' a cada 2 min → ' + PE.cred(a.custo * Math.ceil(finalMin / 2) / 100);
-    return PE.cred(a.custo / 100);
+  function mostrarPrevia() {
+    if (!previa) return;
+    lerPersonalizacao();
+    previa.atualizar(st);
+    M.salvar(st);
   }
 
   function renderTipos() {
@@ -221,7 +224,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     $('tipo-info').textContent = 'Vídeo final de até ' + o.finalMin + ' min · material gravado de até ' + Math.round(o.brutoMaxSeg / 60) + ' min e ' + o.tipo.maxGB + ' GB';
     $('limites').textContent = 'Até ' + Math.round(o.brutoMaxSeg / 60) + ' minutos e ' + o.tipo.maxGB + ' GB · MP4, MOV ou WEBM';
     renderExtras();
-    $('extras-hint').textContent = st.adicionais.broll ? 'Envie aqui as fotos ou vídeos do B-roll (até 10 arquivos, 1 GB cada). Logo e referências também.' : 'Opcional: logo, fotos ou vídeos de B-roll, referências (até 10 arquivos, 1 GB cada).';
+    $('extras-hint').textContent = st.adicionais.broll ? 'Envie aqui as fotos ou vídeos do B-roll (até 10 arquivos, 1 GB cada). Logo e referências também.' : 'Opcional: logo, manual da marca (MIV), paleta, fotos ou vídeos de B-roll, referências (até 10 arquivos, 1 GB cada).';
     var total = o.custo / 100, saldo = data.saldo;
     $('resumo').innerHTML = o.itens.map(function (i) { return '<div class="l"><span>' + PE.esc(i.nome) + '</span><span>' + PE.cred(i.custo / 100) + '</span></div>'; }).join('') +
       '<div class="l t"><span>Total</span><span>' + PE.credTxt(total) + '</span></div>' +
@@ -232,26 +235,45 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     if (falta) $('falta').innerHTML = 'Faltam <strong>' + PE.credTxt(total - saldo) + '</strong> para este pedido. <a href="/conta/#comprar">Comprar créditos</a> ou tire algum adicional.';
     if (!busy) { $('enviar').disabled = falta; $('enviar').textContent = falta ? 'Créditos insuficientes' : 'Enviar e usar ' + PE.credTxt(total); }
     if (file) checkFile(file);
+    mostrarPrevia();
   }
 
   document.querySelectorAll('button[data-step]').forEach(function (b) {
     b.onclick = function () { st.minutosExtras = Math.max(0, Math.min(cat.minutoExtra.max, st.minutosExtras + Number(b.getAttribute('data-step')))); update(); };
   });
 
-  PE.api('/api/conta').then(function (d) {
+  Promise.all([PE.api('/api/conta'), M.modelos()]).then(function (r) {
+    var d = r[0]; modelos = r[1];
     data = d; cat = d.catalogo;
+    // Escolhas feitas antes (em /montar/ ou num modelo do site) já vêm marcadas
+    var q = new URLSearchParams(location.search);
+    var mod = modelos.filter(function (m) { return m.id === q.get('modelo'); })[0];
+    var salvo = mod ? Object.assign({}, mod.config, { modelo: mod.id }) : M.ler();
+    if (salvo) st = M.normalizar(cat, salvo);
     $('loading').hidden = true;
     if (d.saldo < 1) { $('sem').hidden = false; return; }
-    $('form').hidden = false;
     $('saldo').textContent = PE.credTxt(d.saldo);
     $('perfil-box').hidden = Boolean(d.usuario.nome && d.usuario.whatsapp);
     $('nome').value = d.usuario.nome || ''; $('whats').value = d.usuario.whatsapp || '';
     $('fonte').innerHTML = cat.fontes.map(function (f) { return '<option>' + PE.esc(f) + '</option>'; }).join('');
+    $('fonte').value = st.fonte;
+    var fr = document.querySelector('input[name=formato][value=' + st.formato + ']'); if (fr) fr.checked = true;
+    if (st.cor) { $('cor').value = st.cor; $('cor-livre').checked = false; }
+    $('chamada').value = st.chamada;
+    var md = modelos.filter(function (m) { return m.id === st.modelo; })[0];
+    $('modelo-txt').hidden = !md;
+    if (md) $('modelo-txt').textContent = 'Modelo: ' + md.titulo + '. Você pode mudar qualquer escolha.';
     $('dias').textContent = d.diasGuardados;
+    $('layout').hidden = false;
+    previa = PEPrevia.criar($('previa'), { max: window.innerWidth < 920 ? 300 : 460 });
     renderTipos(); update();
   }).catch(function (e) { if (e.message !== 'login') $('loading').innerHTML = '<p class="err">' + PE.esc(e.message) + '</p>'; });
 
-  $('cor').oninput = function () { $('cor-livre').checked = false; };
+  $('cor').oninput = function () { $('cor-livre').checked = false; mostrarPrevia(); };
+  $('cor-livre').onchange = mostrarPrevia;
+  $('fonte').onchange = mostrarPrevia;
+  $('chamada').oninput = mostrarPrevia;
+  document.querySelectorAll('input[name=formato]').forEach(function (r) { r.onchange = mostrarPrevia; });
 
   // Vídeo principal
   function checkFile(f) {
@@ -321,7 +343,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     var body = {
       tipo: st.tipo, minutosExtras: st.minutosExtras, adicionais: st.adicionais,
       formato: (document.querySelector('input[name=formato]:checked') || {}).value,
-      personalizacao: { fonte: $('fonte').value, cor: $('cor-livre').checked ? '' : $('cor').value, chamada: $('chamada').value.trim() },
+      personalizacao: { fonte: $('fonte').value, cor: $('cor-livre').checked ? '' : $('cor').value, chamada: $('chamada').value.trim(), modelo: st.modelo || '' },
       prompt: $('prompt').value.trim(), aceite: true,
       arquivo: { nome: file.name, tipo: file.type || 'video/mp4', tamanho: file.size, duracao: dur }
     };
@@ -362,7 +384,8 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
       return PE.api('/api/conta/pedidos/concluir', { json: { id: orderId } });
     }).then(function (r) {
       window.removeEventListener('beforeunload', leave);
-      $('form').hidden = true; $('ok').hidden = false;
+      M.limpar();
+      $('layout').hidden = true; $('ok').hidden = false;
       $('ok-txt').textContent = 'Ele entrou na fila de edição e usou ' + PE.credTxt(r.custo / 100) + '. Prazo: até ' + data.prazoHoras + ' horas. Avisamos no seu WhatsApp quando ficar pronto. ' +
         (r.saldo > 0 ? 'Você ainda tem ' + PE.credTxt(r.saldo) + '.' : 'Seus créditos acabaram.');
       $('outro').hidden = !(r.saldo >= 1);

@@ -17,21 +17,21 @@ async function sha256(text) {
 }
 
 // Cria um código e devolve-o (o chamador decide se manda por e-mail ou guarda para o painel).
-export async function issueCode(db, secret, email, { keepForPanel = false } = {}) {
+export async function issueCode(db, secret, email, { keepForPanel = false, finalidade = 'login', senhaPendente = null } = {}) {
   const now = Date.now();
   const recent = await db.prepare('SELECT COUNT(*) AS n FROM codigos WHERE email = ? AND criado_em > ?')
     .bind(email, now - 3600000).first();
   if (recent.n >= MAX_CODES_PER_HOUR) return { error: 'Muitos códigos pedidos. Espere alguns minutos e tente de novo.' };
   const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
   const code = String(n).padStart(6, '0');
-  await db.prepare('INSERT INTO codigos (email, hash, expira_em, criado_em, codigo_teste) VALUES (?, ?, ?, ?, ?)')
-    .bind(email, await hmacHex(secret, `login:${email}:${code}`), now + CODE_MINUTES * 60000, now, keepForPanel ? code : null).run();
+  await db.prepare('INSERT INTO codigos (email, hash, expira_em, criado_em, codigo_teste, finalidade, senha_pendente) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .bind(email, await hmacHex(secret, `login:${email}:${code}`), now + CODE_MINUTES * 60000, now, keepForPanel ? code : null, finalidade, senhaPendente).run();
   return { code };
 }
 
 export async function checkCode(db, secret, email, code) {
   code = String(code || '').replace(/\D/g, '');
-  const row = await db.prepare('SELECT id, hash, tentativas FROM codigos WHERE email = ? AND expira_em > ? ORDER BY id DESC LIMIT 1')
+  const row = await db.prepare('SELECT id, hash, tentativas, finalidade, senha_pendente FROM codigos WHERE email = ? AND expira_em > ? ORDER BY id DESC LIMIT 1')
     .bind(email, Date.now()).first();
   if (!row) return { error: 'Código expirado. Peça um novo.' };
   if (row.tentativas >= MAX_TRIES) return { error: 'Muitas tentativas. Peça um novo código.' };
@@ -40,7 +40,53 @@ export async function checkCode(db, secret, email, code) {
     return { error: 'Código incorreto.' };
   }
   await db.prepare('DELETE FROM codigos WHERE email = ?').bind(email).run();
-  return { ok: true };
+  return { ok: true, finalidade: row.finalidade || 'login', senhaPendente: row.senha_pendente || null };
+}
+
+// ---------- Senhas ----------
+// PBKDF2-SHA256 com sal por usuário e "pimenta" (o APP_SECRET, que não fica no banco).
+// O número de iterações fica gravado no hash, então dá para aumentar depois (plano pago da Cloudflare)
+// sem invalidar as senhas antigas: elas são refeitas no próximo login.
+export const PBKDF2_ITERS = 50000;
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+
+async function derive(secret, senha, salt, iters) {
+  const peppered = await hmacHex(secret, 'senha:' + senha);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(peppered), 'PBKDF2', false, ['deriveBits']);
+  return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iters }, key, 256);
+}
+
+export function passwordProblem(senha) {
+  if (typeof senha !== 'string' || senha.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+  if (senha.length > 128) return 'A senha pode ter no máximo 128 caracteres.';
+  if (/^\d+$/.test(senha) || /^(.)\1+$/.test(senha)) return 'Escolha uma senha mais difícil (misture letras e números).';
+  return '';
+}
+
+export async function hashPassword(secret, senha, iters = PBKDF2_ITERS) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `p1$${iters}$${b64(salt)}$${b64(await derive(secret, senha, salt, iters))}`;
+}
+
+export async function checkPassword(secret, senha, stored) {
+  const [v, iters, salt, hash] = String(stored || '').split('$');
+  if (v !== 'p1' || !hash) return false;
+  return safeEqual(b64(await derive(secret, String(senha || ''), unb64(salt), Number(iters))), hash);
+}
+export const needsRehash = stored => Number(String(stored || '').split('$')[1]) < PBKDF2_ITERS;
+
+// Até 8 senhas erradas a cada 15 minutos por e-mail.
+const MAX_FAILS = 8, FAIL_WINDOW = 15 * 60000;
+export async function tooManyFailures(db, email) {
+  const r = await db.prepare('SELECT COUNT(*) AS n FROM falhas_login WHERE email = ? AND criado_em > ?').bind(email, Date.now() - FAIL_WINDOW).first();
+  return r.n >= MAX_FAILS;
+}
+export async function recordFailure(db, email) {
+  await db.prepare('INSERT INTO falhas_login (email, criado_em) VALUES (?, ?)').bind(email, Date.now()).run();
+}
+export async function clearFailures(db, email) {
+  await db.prepare('DELETE FROM falhas_login WHERE email = ? OR criado_em < ?').bind(email, Date.now() - 86400000).run();
 }
 
 export async function upsertUser(db, email) {

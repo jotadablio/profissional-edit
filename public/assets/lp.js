@@ -44,7 +44,8 @@
   });
   var pacotes = cfg.pacotes || [];
   var brl = function (n) { return 'R$ ' + Number(n).toFixed(2).replace('.', ','); };
-  var urlFor = function (id) { return '/api/checkout?pacote=' + encodeURIComponent(id) + '&' + q.toString(); };
+  // Os botões de pacote levam para a montagem do vídeo (/montar/), que calcula os créditos e segue para conta e pagamento.
+  var urlFor = function (id) { return '/montar/?pacote=' + encodeURIComponent(id) + '&' + q.toString(); };
   function wireBuy() {
     document.querySelectorAll('a[data-buy]').forEach(function (a) {
       var id = a.getAttribute('data-buy') || (pacotes[0] && pacotes[0].id) || '1';
@@ -53,7 +54,7 @@
       a.__wired = true;
       a.addEventListener('click', function () {
         var p = pacotes.filter(function (x) { return x.id === id; })[0];
-        track('InitiateCheckout', { value: p ? p.preco : undefined, currency: cfg.currency, content_name: 'Profissional Edit', num_items: p ? p.creditos : 1 });
+        track('AddToCart', { value: p ? p.preco : undefined, currency: cfg.currency, content_name: 'Profissional Edit', num_items: p ? p.creditos : 1 });
       });
     });
   }
@@ -70,7 +71,7 @@
           '<span class="pkg-n">' + p.creditos + (p.creditos === 1 ? ' crédito' : ' créditos') + '</span>' +
           '<span class="pkg-p">' + brl(p.preco) + '</span>' +
           '<span class="pkg-e">' + (p.creditos > 1 ? brl(p.preco / p.creditos) + '/crédito' : 'para experimentar') + '</span>' +
-          '<span class="pkg-b">Comprar</span></a>';
+          '<span class="pkg-b">Escolher</span></a>';
       }).join('');
     });
     wireBuy();

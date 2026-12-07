@@ -207,7 +207,7 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
     h += '<div><span>Tipo e formato</span><span>' + esc(TIPO[o.tipo] || o.tipo) + ' · ' + esc(FORMATO[o.formato] || o.formato) + '</span></div>';
     h += '<div><span>Créditos usados</span><span>' + cred(o.custo) + '</span></div>';
     var pz = o.personalizacao || {};
-    if (pz.fonte || pz.cor || pz.chamada) h += '<div><span>Personalização</span><span>' + esc(pz.fonte || '—') + (pz.cor ? ' · <span style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;background:' + esc(pz.cor) + '"></span> ' + esc(pz.cor) : '') + (pz.chamada ? '<br>“' + esc(pz.chamada) + '”' : '') + '</span></div>';
+    if (pz.fonte || pz.cor || pz.chamada || pz.modelo) h += '<div><span>Personalização</span><span>' + esc(pz.fonte || '—') + (pz.cor ? ' · <span style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;background:' + esc(pz.cor) + '"></span> ' + esc(pz.cor) : '') + (pz.chamada ? '<br>“' + esc(pz.chamada) + '”' : '') + (pz.modelo ? '<br><span class="mono">modelo: ' + esc(pz.modelo) + '</span>' : '') + '</span></div>';
     if (orig) h += '<div><span>Vídeo enviado</span><span>' + esc(orig.nome) + ' · ' + E.fmtMB(orig.tamanho) + (orig.duracao ? ' · ' + E.fmtDur(orig.duracao) : '') + '<br><span class="mono">' + (orig.apagado ? 'apagado' : 'apaga ' + when(o.originalApagaEm)) + '</span></span></div>';
     if (o.prazoEm && o.status !== 'entregue') h += '<div><span>Prazo</span><span class="' + (late ? 'late' : '') + '">' + when(o.prazoEm) + (late ? ' · atrasado' : '') + '</span></div>';
     if (ent) h += '<div><span>Entrega</span><span>' + when(ent.entregueEm) + (ent.apagado ? ' · apagada' : ' · disponível até ' + when(o.entregaApagaEm)) + '</span></div>';
@@ -288,7 +288,7 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
     var out = $('dar-out');
     api('/api/admin/creditos', { json: { email: $('dar-email').value, creditos: Number($('dar-n').value), nota: $('dar-nota').value } }).then(function (d) {
       out.hidden = false; out.className = 'mono ok';
-      out.textContent = 'Créditos adicionados. A pessoa entra por: ' + d.entrar;
+      out.textContent = 'Créditos adicionados. A pessoa entra por: ' + d.entrar + ' (se ainda não tiver senha, ao tentar entrar o site manda um código para ela criar uma).';
       $('dar-email').value = ''; $('dar-nota').value = '';
       load();
     }).catch(function (e2) { out.hidden = false; out.className = 'mono err'; out.textContent = e2.message; });
