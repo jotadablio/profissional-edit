@@ -2,9 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
-<link rel="icon" href="/assets/favicon-16.png" sizes="16x16">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png?v=2" sizes="32x32">
+<link rel="icon" href="/assets/favicon-16.png?v=2" sizes="16x16">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Painel · Profissional Edit</title>
@@ -205,13 +206,20 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
       }).join('') + '</table></div>' : '<p class="empty">Nenhum cliente ainda.</p>';
   }
 
+  // nota da compra = "<página>/<vídeo do anúncio>", ex.: "b/jump-cut"
+  function pagina(nota) {
+    var p = String(nota || '').split('/');
+    var nome = { a: 'Opção A', b: 'Opção B', montar: 'Montagem' }[p[0]] || p[0] || '—';
+    return p[1] && p[1] !== 'geral' ? nome + ' · ' + p[1] : nome;
+  }
+
   function renderVendas(list) {
     var total = list.filter(function (c) { return c.status === 'aprovada'; }).reduce(function (s, c) { return s + c.valor; }, 0);
     $('list').innerHTML = '<p class="mono" style="font-size:14px">Total aprovado (sem estornos): <strong style="color:var(--acc)">' + brl(total) + '</strong> em ' + list.length + ' venda(s)</p>' +
-      (list.length ? '<div class="tablewrap"><table><tr><th>Data</th><th>Cliente</th><th>Pacote</th><th>Valor</th><th>Forma</th><th>Situação</th></tr>' +
+      (list.length ? '<div class="tablewrap"><table><tr><th>Data</th><th>Cliente</th><th>Pacote</th><th>Valor</th><th>Página</th><th>Forma</th><th>Situação</th></tr>' +
       list.map(function (c) {
         return '<tr><td class="mono">' + when(c.aprovado_em || c.criado_em) + '</td><td>' + esc(c.email) + '</td><td>' + cred(c.creditos) + ' crédito(s)</td><td>' + brl(c.valor) +
-          '</td><td class="mono">' + esc(c.metodo || '—') + '</td><td><span class="badge s-' + c.status + '">' + (c.status === 'aprovada' ? 'paga' : c.status) + '</span></td></tr>';
+          '</td><td class="mono" title="página / vídeo do anúncio">' + esc(pagina(c.nota)) + '</td><td class="mono">' + esc(c.metodo || '—') + '</td><td><span class="badge s-' + c.status + '">' + (c.status === 'aprovada' ? 'paga' : c.status) + '</span></td></tr>';
       }).join('') + '</table></div>' : '<p class="empty">Nenhuma venda ainda.</p>');
   }
 

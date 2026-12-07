@@ -19,9 +19,9 @@ Hospedagem: Cloudflare Workers (grátis), com D1 (banco de dados) e R2 (vídeos)
 
 ```
 public/
-  index.html                 opção A da página de vendas (também em /a/, pelo _redirects)
+  a/index.html               opção A da página de vendas
   b/index.html               opção B: mesma identidade (preto, verde e branco), outra estrutura e outro texto
-  _redirects                 /a/ mostra a página inicial (opção A)
+  _redirects                 qual opção (A ou B) aparece na página inicial: uma linha
   montar/                    monta o vídeo (formato, tipo, adicionais, fonte, cor), prévia, total de créditos e pacote recomendado
   entrar/                    criar conta (e-mail + senha, código só no 1º acesso), entrar com senha, esqueci a senha
   conta/                     área do cliente;  conta/novo/ envio do vídeo;  conta/recibo/ recibo imprimível
@@ -128,6 +128,7 @@ wrangler.jsonc               configuração e valores públicos
 
 ## Opções A e B da página de vendas
 
-- Links para anúncios: `https://profissionaledit.com/a/` e `https://profissionaledit.com/b/` (a página inicial mostra a A). O `src` (a ou b), o `v` (vídeo do anúncio) e as UTMs seguem até a compra.
+- Links para anúncios: `https://profissionaledit.com/a/` e `https://profissionaledit.com/b/`. A página inicial mostra a opção escolhida em `public/_redirects` (troque `/a/` por `/b/` na linha `/  /a/  200`).
+- Em **/admin/ > Vendas**, a coluna Página mostra de qual opção (e de qual vídeo do anúncio) veio cada venda. O `src` (a ou b), o `v` (vídeo do anúncio) e as UTMs seguem até a compra.
 - As duas usam a mesma identidade. A A tem hero em duas colunas e seções 01 a 05; a B é centralizada, com faixa no topo, vídeo de demonstração e texto mais curto.
 - Rolagem: no computador cada seção ocupa a tela e uma rolada (ou seta, Page Down, espaço) leva à próxima, com bolinhas de navegação à direita. Seções marcadas com `data-tela="Nome"`. No celular a rolagem é livre, com encaixe suave no começo de cada seção.

@@ -1,2 +1,3 @@
-/a /a/ 301
-/a/ / 200
+# Qual opção aparece em profissionaledit.com (a página inicial).
+# Para mostrar a B, troque /a/ por /b/ na linha de baixo. Os links /a/ e /b/ continuam funcionando sempre.
+/  /a/  200
