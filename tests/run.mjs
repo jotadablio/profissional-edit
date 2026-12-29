@@ -357,6 +357,18 @@ await post('/api/admin/status', { id: ze.id, status: 'cancelado' }, ADMIN);
 assert.equal((await (await call('/api/conta', { headers: other })).json()).saldo, 5, 'cancelar devolve aos dois lotes, uma vez só');
 console.log('ok  cortesia, débito em dois lotes e devolução ao cancelar');
 
+// Apagar os vídeos pelo painel: some do armazenamento, responde certo e repetir não dá erro
+const doZe = () => [...ENV.FILES.store.keys()].filter(k => k.startsWith(`videos/${ze.id}/`)).length;
+assert.equal(doZe(), 1);
+res = await post('/api/admin/apagar', { id: ze.id }, ADMIN);
+assert.equal(res.status, 200);
+assert.equal((await res.json()).apagados, 1);
+assert.equal(doZe(), 0);
+res = await post('/api/admin/apagar', { id: ze.id }, ADMIN);
+assert.equal(res.status, 200);
+assert.equal((await res.json()).apagados, 0);
+console.log('ok  painel: apagar vídeos agora');
+
 // Estorno do pagamento: créditos restantes deixam de valer
 payments['900'].status = 'refunded';
 await hook();
@@ -375,7 +387,7 @@ const old = new Date(Date.now() - 8 * 86400000).toISOString();
 const o1 = JSON.parse(row.original); o1.enviadoEm = old;
 const o2 = JSON.parse(row.entrega); o2.entregueEm = old;
 ENV.DB._sql.prepare('UPDATE pedidos SET original = ?, entrega = ? WHERE id = ?').run(JSON.stringify(o1), JSON.stringify(o2), st.id);
-assert.equal(await cleanup(ENV.DB, ENV.FILES, 7), 5, 'inclui o vídeo do pedido de teste');
+assert.equal(await cleanup(ENV.DB, ENV.FILES, 7), 4, 'inclui o vídeo do pedido de teste');
 conta = await (await call('/api/conta', { headers: bia })).json();
 assert.equal(conta.pedidos[0].status, 'expirado');
 assert.equal(conta.pedidos[0].entrega, null);

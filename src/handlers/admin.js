@@ -118,7 +118,7 @@ export default async (req, env) => {
     if (files.length) await o.bucket.delete(files.map(f => f.key));
     for (const f of files) f.apagado = true;
     await saveOrderFiles(db, order);
-    return json({ ok: true, apagados: keys.length });
+    return json({ ok: true, apagados: files.length });
   }
 
   if (path === '/api/admin/entrega/iniciar' && req.method === 'POST') {
