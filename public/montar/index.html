@@ -43,16 +43,9 @@
 .shape{display:block;border:2px solid var(--mute);border-radius:4px;margin:4px auto 6px}
 .opt:has(input:checked) .shape{border-color:var(--acc)}
 .opt.fmt{align-items:center;text-align:center}
-.extra{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;font-weight:400;cursor:pointer}
-.extra:has(input[type=checkbox]:checked){border-color:var(--acc)}
-.extra input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);grid-row:span 3;align-self:start;margin-top:2px}
-.extra b{font-weight:600}
-.extra .c{grid-column:2;font:600 13px Inter,system-ui,sans-serif;color:var(--acc)}
-.extra small{grid-column:2;color:var(--dim);font-size:13px}
 .step{display:inline-flex;align-items:center;gap:6px}
 .step button{width:36px;height:36px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
 .step span{min-width:24px;text-align:center;font:600 15px Inter,system-ui,sans-serif}
-.qty{grid-column:2;margin-top:6px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
 .fontes{display:flex;flex-wrap:wrap;gap:8px}
 .fontes label{flex-direction:row;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:400;font-size:17px;min-height:46px;position:relative}
 .fontes input{position:absolute;opacity:0}
@@ -136,8 +129,8 @@
 
       <section class="sec">
         <span class="num">03</span><h2>Adicionais <small style="font:400 14px Inter;color:var(--dim)">(opcional)</small></h2>
-        <p style="font-size:15px">A edição-base já inclui cortes, remoção de pausas, legenda simples, ajuste básico de áudio e enquadramento.</p>
-        <div class="list" id="extras"></div>
+        <p style="font-size:15px">A edição-base já inclui cortes, remoção de pausas, legenda simples, ajuste básico de áudio e enquadramento. Abra um grupo para ver os exemplos e somar o que quiser.</p>
+        <div class="abas" id="extras"></div>
       </section>
 
       <section class="sec">
@@ -193,7 +186,7 @@
   var M = window.PEMontagem, $ = function (s) { return document.getElementById(s); };
   var q = new URLSearchParams(location.search);
   var cat = null, pacotes = [], exatoMin = 0, modelos = [], conta = null, st = M.padrao(), pacoteSel = q.get('pacote') || '', pacoteManual = !!q.get('pacote') && q.get('pacote') !== 'exato';
-  var previa = null, compraSel = null;
+  var previa = null, compraSel = null, extras = null;
   var CORES = ['#C6FF3D', '#FFFFFF', '#FFB020', '#FF4D6D', '#5B7BFF', '#22D3EE'];
   var FMT = { vertical: ['Vertical', '9:16 · Reels, TikTok', 18, 32], horizontal: ['Horizontal', '16:9 · YouTube', 34, 19], quadrado: ['Quadrado', '1:1 · Feed', 26, 26], manter: ['Original', 'mantém o seu', 26, 26] };
 
@@ -251,32 +244,6 @@
     $('cor').onchange = function () { st.cor = this.value.toUpperCase(); update(); };
   }
 
-  function renderExtras(o) {
-    $('extras').innerHTML = cat.adicionais.map(function (a) {
-      var on = !!st.adicionais[a.id];
-      return '<label class="extra"><input type="checkbox" data-x="' + a.id + '"' + (on ? ' checked' : '') + '>' +
-        '<b>' + PE.esc(a.nome) + '</b><span class="c">+' + M.precoExtra(a, o.finalMin) + '</span>' +
-        '<small>' + PE.esc(a.descricao) + '</small>' +
-        (on && M.notaMinimo(a.id, o.finalMin) ? '<small style="color:var(--warn)">' + M.notaMinimo(a.id, o.finalMin) + '</small>' : '') +
-        (a.cobranca === 'bloco' && on ? '<span class="qty">Quantidade de blocos <span class="step"><button type="button" data-q="' + a.id + '" data-d="-1" aria-label="Menos um bloco">−</button><span>' + st.adicionais[a.id] + '</span><button type="button" data-q="' + a.id + '" data-d="1" aria-label="Mais um bloco">+</button></span></span>' : '') +
-        '</label>';
-    }).join('');
-    $('extras').querySelectorAll('input[data-x]').forEach(function (c) {
-      c.onchange = function () { var a = c.dataset.x; 
-        if (!c.checked) { delete st.adicionais[a]; return update(); }
-        M.avisar(a, o.finalMin).then(function (sim) { if (sim) st.adicionais[a] = 1; update(); });
-      };
-    });
-    $('extras').querySelectorAll('button[data-q]').forEach(function (b) {
-      b.onclick = function (e) {
-        e.preventDefault();
-        var a = cat.adicionais.filter(function (x) { return x.id === b.dataset.q; })[0];
-        st.adicionais[a.id] = Math.max(1, Math.min(a.max, st.adicionais[a.id] + Number(b.dataset.d)));
-        update();
-      };
-    });
-  }
-
   function update(full) {
     if (full) render();
     else {
@@ -286,7 +253,8 @@
     var o = M.orcamento(cat, st), total = o.custo / 100;
     $('min-extra').textContent = st.minutosExtras;
     $('tipo-info').textContent = 'Vídeo final de até ' + o.finalMin + ' min · você envia até ' + Math.round(o.brutoMaxSeg / 60) + ' min de material gravado (até ' + o.tipo.maxGB + ' GB).' + M.dicaTipo(cat, st);
-    renderExtras(o);
+    if (!extras) extras = M.opcoes($('extras'), cat, function () { return st; }, function () { update(); });
+    extras.atualizar(o.finalMin, full);
     previa.atualizar(st);
     var mod = modelos.filter(function (x) { return x.id === st.modelo; })[0];
     $('ref').hidden = !(mod && mod.video);
@@ -356,7 +324,7 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { document.querySelector('.barra').classList.toggle('fora', es[0].isIntersecting); }, { threshold: 0.15 }).observe($('compra'));
 
   Promise.all([
-    fetch('/api/catalogo').then(function (r) { if (!r.ok) throw new Error('Não conseguimos carregar os preços. Recarregue a página.'); return r.json(); }),
+    fetch('/api/catalogo?v=2').then(function (r) { if (!r.ok) throw new Error('Não conseguimos carregar os preços. Recarregue a página.'); return r.json(); }),
     M.modelos(),
     PE.api('/api/conta', { noRedirect: true }).catch(function () { return null; })
   ]).then(function (r) {

@@ -86,7 +86,7 @@
     '<circle cx="100" cy="62" r="38" fill="#c9a38a"/><path d="M62 52c4-26 24-38 44-36 22 2 36 18 34 40-10-12-28-18-44-16-14 2-26 6-34 12z" fill="#2a1f1a"/>' +
     '<path d="M20 190c4-48 36-74 80-74s76 26 80 74z" fill="url(#pvg)"/><path d="M84 116l16 22 16-22z" fill="#e9edf3"/></svg>';
   var FRASES = [['Seu', 'vídeo'], ['editado', 'do'], ['jeito', 'da'], ['sua', 'marca']];
-  var NOMES = { pip: 'Janela / PiP', broll: 'B-roll', legendas: 'Legendas dinâmicas', tela: 'Tela dividida', motion_leve: 'Motion leve', cards: 'Cards animados', motion_inter: 'Motion intermediário', consultoria: 'Consultoria' };
+  var NOMES = { pip: 'Janela / PiP', broll: 'B-roll', legendas: 'Legendas dinâmicas', tela: 'Tela dividida', motion_leve: 'Motion leve', cards: 'Cards animados', motion_inter: 'Motion intermediário', consultoria: 'Consultoria', orbit: 'Orbit', painel: 'Painel de app', grafico: 'Gráfico', recua: 'Câmera recua', linha: 'Linha do tempo', palavras: 'Zoom com palavras', atravessa: 'Zoom que atravessa', matchcut: 'Match-cut', glitch: 'Glitch', gigante: 'Legenda gigante', parede: 'Parede de vídeos', moldura: 'Moldura quebrada', manchetes: 'Manchetes', papel: 'Papel recortado', doodle: 'Doodle', capa: 'Capa de revista', vidro: 'Palavra de vidro', holofote: 'Holofote' };
   var FORMATOS = { vertical: '9:16', horizontal: '16:9', quadrado: '1:1', manter: 'original' };
 
   function injetar() {

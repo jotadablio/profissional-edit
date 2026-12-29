@@ -120,6 +120,7 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px}
 .fmt:has(:checked) .tela{outline-color:var(--lime)}
 .fmt b{display:block;font:600 17px/1.25 "Space Grotesk",sans-serif;margin-top:12px}
 .fmt small{display:block;color:var(--soft);font-size:15px;line-height:1.4;margin-top:4px}
+.fmt .alerta{color:#ffb020}
 .fmt em{display:block;font-style:normal;font-size:15px;font-weight:600;margin-top:6px}
 .barra{position:sticky;bottom:12px;z-index:3;margin-top:36px;display:flex;align-items:center;gap:8px 20px;background:#141b27;border:1px solid #3b475d;border-radius:10px;padding:12px 12px 12px 20px}
 .barra strong{font:700 26px/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em;flex:none;font-variant-numeric:tabular-nums}
@@ -372,47 +373,48 @@ const vis=new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!calmo||!f.mu
 function calar(){f.muted=true;$('som').textContent='Ouvir';$('som').setAttribute('aria-pressed','false');if(calmo)f.pause()}
 $('som').onclick=()=>{if(f.muted){paraOutros();f.muted=false;f.currentTime=0;f.play().catch(calar);$('som').textContent='Tirar o som';$('som').setAttribute('aria-pressed','true')}else calar()};
 
-/* conta em centésimos de crédito, com a tabela do site atual.
-   regra de cada grupo: 'um' soma uma vez, 'tres' cobra um bloco a cada 3, 'cada' soma sempre */
+/* formatos: id, clipe, nome, descrição, custo em centésimos de crédito e o adicional do pedido
+   (src/lib/catalogo.js, de onde o custo é atualizado). Aqui cada um conta uma vez; a quantidade é escolhida em /montar/ */
 const GRUPOS=[
- {n:'Montagem e legenda',t:'Cada um soma o seu valor',f:[
+ {n:'Montagem e legenda',t:'A partir de +0,1 crédito',f:[
   ['tela','doddle','Tela dividida','Quem fala embaixo, imagem ou animação em cima.',15,'tela'],
-  ['janela','q3','Janela','Quem fala aparece pequeno sobre a tela.',10],
+  ['janela','q3','Janela','Quem fala aparece pequeno sobre a tela.',10,'pip'],
   ['verde','f-verde','Tela verde','A pessoa recortada sobre outro fundo.',15,'tela'],
-  ['apoio','broll','Imagens de apoio','Até 7 fotos ou vídeos que você manda.',15],
-  ['legenda','legenda','Legenda dinâmica','A palavra importante ganha cor na hora em que é dita.',15]]},
- {n:'Cards animados',t:'Até 3 por +0,3 crédito',b:30,f:[
-  ['cards','q1','Cards e checklist','Lista que vai sendo marcada, oferta ou dados.'],
-  ['orbit','f-orbit','Orbit','Fotos girando em volta de quem fala.'],
-  ['painel','f-painel','Painel de app','Um aplicativo funcionando na parte de cima.'],
-  ['grafico','f-grafico','Gráfico crescendo','A linha sobe atrás da pessoa.'],
-  ['recua','f-recua','Câmera recua','O vídeo vira uma janela dentro de outra tela.'],
-  ['linha','f-linha','Linha do tempo','As etapas passam na ordem da fala.']]},
- {n:'Motion leve',t:'Até 3 por +0,2 crédito',b:20,f:[
-  ['titulos','titulos','Títulos animados','Um título ou tarja entra junto com a fala.'],
-  ['palavras','f-palavras','Zoom com palavras','Zoom lento com palavras grandes.'],
-  ['atravessa','f-atravessa','Zoom que atravessa','A câmera passa de uma cena para a outra.'],
-  ['matchcut','f-matchcut','Match-cut','A palavra fica parada enquanto as páginas trocam.'],
-  ['glitch','f-glitch','Glitch','Uma falha rápida de imagem marca a virada.'],
-  ['gigante','f-gigante','Legenda gigante','A frase toma conta da tela.']]},
- {n:'Motion intermediário',t:'+0,45 crédito cada',f:[
-  ['parede','f-parede','Parede de vídeos','Vários vídeos enchem a parede atrás.',45],
-  ['moldura','f-moldura','Moldura quebrada','A pessoa sai para fora do celular.',45],
-  ['manchetes','f-manchetes','Parede de manchetes','Manchetes se acumulam atrás de quem fala.',45],
-  ['papel','f-papel','Papel recortado','Recorte de papel com letras coladas.',45],
-  ['doodle','f-doodle','Doodle','Contorno e rabiscos feitos à mão.',45],
-  ['capa','f-capa','Capa de revista','Um título gigante atrás da cabeça.',45],
-  ['vidro','f-vidro','Palavra de vidro','Palavra transparente em 3D atrás da pessoa.',45],
-  ['holofote','f-holofote','Holofote','Fundo escuro e luz só em quem fala.',45],
-  ['animacao','st','Animação sob medida','Uma sequência criada para o seu tema.',45]]}];
+  ['apoio','broll','Imagens de apoio','Até 7 fotos ou vídeos que você manda.',15,'broll'],
+  ['legenda','legenda','Legenda dinâmica','A palavra importante ganha cor na hora em que é dita.',15,'legendas']]},
+ {n:'Cards animados',t:'A partir de +0,15 crédito',f:[
+  ['cards','q1','Cards e checklist','Lista que vai sendo marcada, oferta ou dados.',30,'cards'],
+  ['orbit','f-orbit','Orbit','Fotos girando em volta de quem fala.',30,'orbit'],
+  ['painel','f-painel','Painel de app','Um aplicativo funcionando na parte de cima.',20,'painel'],
+  ['grafico','f-grafico','Gráfico crescendo','A linha sobe atrás da pessoa.',25,'grafico'],
+  ['recua','f-recua','Câmera recua','O vídeo vira uma janela dentro de outra tela.',20,'recua'],
+  ['linha','f-linha','Linha do tempo','As etapas passam na ordem da fala.',15,'linha']]},
+ {n:'Motion leve',t:'A partir de +0,1 crédito',f:[
+  ['titulos','titulos','Títulos animados','Um título ou tarja entra junto com a fala.',20,'motion_leve'],
+  ['palavras','f-palavras','Zoom com palavras','Zoom lento com palavras grandes.',10,'palavras'],
+  ['atravessa','f-atravessa','Zoom que atravessa','A câmera passa de uma cena para a outra.',15,'atravessa'],
+  ['matchcut','f-matchcut','Match-cut','A palavra fica parada enquanto as páginas trocam.',15,'matchcut'],
+  ['glitch','f-glitch','Glitch','Uma falha rápida de imagem marca a virada.',10,'glitch'],
+  ['gigante','f-gigante','Legenda gigante','A frase toma conta da tela.',10,'gigante']]},
+ {n:'Motion intermediário',t:'A partir de +0,2 crédito',f:[
+  ['parede','f-parede','Parede de vídeos','Vários vídeos enchem a parede atrás.',30,'parede'],
+  ['moldura','f-moldura','Moldura quebrada','A pessoa sai para fora do celular.',20,'moldura'],
+  ['manchetes','f-manchetes','Parede de manchetes','Manchetes se acumulam atrás de quem fala.',30,'manchetes'],
+  ['papel','f-papel','Papel recortado','Recorte de papel com letras coladas.',35,'papel'],
+  ['doodle','f-doodle','Doodle','Contorno e rabiscos feitos à mão.',35,'doodle'],
+  ['capa','f-capa','Capa de revista','Um título gigante atrás da cabeça.',20,'capa'],
+  ['vidro','f-vidro','Palavra de vidro','Palavra transparente em 3D atrás da pessoa.',20,'vidro'],
+  ['holofote','f-holofote','Holofote','Fundo escuro e luz só em quem fala.',25,'holofote'],
+  ['animacao','st','Animação sob medida','Uma sequência criada para o seu tema.',45,'motion_inter']]}];
 let TIPOS=[['curto',1,100],['medio',5,400],['youtube',10,700]], EXMIN=0, pref='10';
 const durs=()=>{const s=document.querySelector('[name=dur]:checked')?.value||'curto';$('dur').innerHTML=TIPOS.map(([id,m,c])=>`<label><input type="radio" name="dur" value="${id}"${id===s?' checked':''}><b>Até ${m} min</b><span>${cr(c)} crédito${c>=200?'s':''}</span></label>`).join('')};
 durs(); if(!document.querySelector('[name=dur]:checked'))document.querySelector('[name=dur]').checked=true;
 const tipo=()=>TIPOS.find(t=>t[0]===document.querySelector('[name=dur]:checked').value);
 /* janela e telas contam por minuto; legenda, a cada 2 minutos (como em src/lib/catalogo.js) */
-const vezes=(id,m)=>['tela','verde','janela'].includes(id)?m:id==='legenda'?Math.ceil(m/2):1;
+const vezes=(ad,m)=>ad==='tela'||ad==='pip'?m:ad==='legendas'?Math.ceil(m/2):1, CADA={broll:' a cada 7',cards:' a cada 3',motion_leve:' a cada 3'};
+const soma=(f,m)=>{const c=f[4]*vezes(f[5],m);return `+${cr(c)} crédito${c>=200?'s':''}${CADA[f[5]]||''}`};
 let PAC=(window.LP_CONFIG?.pacotes||[]).map(p=>[p.creditos,p.preco,p.id]);
-$('grupos').innerHTML=GRUPOS.map((g,i)=>`<details class="grupo"><summary><h3>${g.n}</h3><b></b><span>${g.t}</span></summary><div class="grade">${g.f.map(([id,v,n,d,c],k)=>`<label class="fmt"><input type="checkbox" id="op-${id}" data-g="${i}" data-k="${k}"><span class="tela"><video src="/midia/l/${v}.mp4" poster="/midia/p/${v}.jpg" muted playsinline preload="none"></video></span><b>${n}</b><small>${d}</small>${!i?`<em>+${cr(c)} crédito</em>`:''}</label>`).join('')}</div></details>`).join('');
+$('grupos').innerHTML=GRUPOS.map((g,i)=>`<details class="grupo"><summary><h3>${g.n}</h3><b></b><span>${g.t}</span></summary><div class="grade">${g.f.map(([id,v,n,d,c],k)=>`<label class="fmt"><input type="checkbox" id="op-${id}" data-g="${i}" data-k="${k}"><span class="tela"><video src="/midia/l/${v}.mp4" poster="/midia/p/${v}.jpg" muted playsinline preload="none"></video></span><b>${n}</b><small>${d}</small><em></em><small class="alerta" hidden></small></label>`).join('')}</div></details>`).join('');
 /* cada exemplo toca, espera um pouco e recomeça, só enquanto está na tela */
 const ve=new Set(), vigia=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:on})=>{if(on){ve.add(v);roda(v)}else{ve.delete(v);v.pause()}}),{threshold:.35});
 document.querySelectorAll('.fmt video').forEach(v=>{v.onended=()=>setTimeout(()=>ve.has(v)&&roda(v),700);vigia.observe(v)});
@@ -420,29 +422,23 @@ document.querySelectorAll('.fmt video').forEach(v=>{v.onended=()=>setTimeout(()=
 /* o link leva a origem do anúncio (?v= e UTMs), do mesmo jeito que assets/lp.js */
 const destino=id=>{const u=new URL(document.querySelector('a[data-montar]').href);u.searchParams.set('pacote',id);return u.pathname+u.search};
 
-/* cada formato desta página, no nome que o pedido usa (src/lib/catalogo.js) */
-const NOPEDIDO={tela:'tela',verde:'tela',janela:'pip',apoio:'broll',legenda:'legendas'}, DOGRUPO=['', 'cards','motion_leve','motion_inter'];
-const escolha=()=>{
- const ad={},nomes=[];
- GRUPOS.forEach((g,i)=>{const m=[...document.querySelectorAll(`#grupos input[data-g="${i}"]:checked`)].map(e=>g.f[e.dataset.k]);
-  nomes.push(...m.map(f=>f[2]));
-  if(!i)m.forEach(f=>ad[NOPEDIDO[f[0]]]=1); else if(m.length)ad[DOGRUPO[i]]=g.b?Math.ceil(m.length/3):m.length});
- return {ad,nomes}};
+const marcados=()=>GRUPOS.map((g,i)=>[...document.querySelectorAll(`#grupos input[data-g="${i}"]:checked`)].map(e=>g.f[e.dataset.k]));
 let compra=null;
 $('ir').addEventListener('click',()=>{
- const M=window.PEMontagem,{ad,nomes}=escolha();
+ const M=window.PEMontagem,todos=marcados().flat(),ad={};
+ todos.forEach(f=>ad[f[5]]=1);
  M.salvar({...M.padrao(),...M.ler(),tipo:tipo()[0],minutosExtras:0,modelo:'',adicionais:ad});
- M.salvarFormatos(nomes);
+ M.salvarFormatos(todos.filter(f=>f[5]==='tela').map(f=>f[2]));
  window.LP_TRACK?.('AddToCart',{value:compra.preco,currency:'BRL',content_name:'Profissional Edit',num_items:compra.creditos})});
 
 const conta=()=>{
  const [,min,base]=tipo(), it=[['Corte, legenda simples e áudio, até '+min+' min',base]], nomes=[];
- GRUPOS.forEach((g,i)=>{
-  const m=[...document.querySelectorAll(`#grupos input[data-g="${i}"]:checked`)].map(e=>g.f[e.dataset.k]); nomes.push(...m.map(f=>f[2]));
+ marcados().forEach((m,i)=>{
+  nomes.push(...m.map(f=>f[2]));
   document.querySelectorAll('.grupo summary b')[i].textContent=m.length?m.length+(m.length>1?' escolhidos':' escolhido'):'';
-  if(g.b){for(let k=0;k<m.length;k+=3)it.push([m.slice(k,k+3).map(f=>f[2]).join(', '),g.b])}
-  else{const vis={};m.forEach(f=>{const j=f[5]&&vis[f[5]];if(j)j[0]+=', '+f[2];else{const x=[f[2],f[4]*(i?1:vezes(f[0],min))];it.push(x);if(f[5])vis[f[5]]=x}})}});
- document.querySelectorAll('#grupos input[data-g="0"]').forEach(e=>{const f=GRUPOS[0].f[e.dataset.k];e.closest('label').querySelector('em').textContent=`+${cr(f[4]*vezes(f[0],min))} crédito${f[4]*vezes(f[0],min)>=200?'s':''}`});
+  const vis={};m.forEach(f=>{const j=vis[f[5]];if(j)j[0]+=', '+f[2];else it.push(vis[f[5]]=[f[2],f[4]*vezes(f[5],min)])})});
+ document.querySelectorAll('#grupos input').forEach(e=>{const f=GRUPOS[e.dataset.g].f[e.dataset.k],l=e.closest('label'),al=l.querySelector('.alerta');
+  l.querySelector('em').textContent=soma(f,min);al.textContent=e.checked&&f[0]!=='tela'?window.PEMontagem.notaMinimo(f[5],min):'';al.hidden=!al.textContent});
  const t=it.reduce((s,x)=>s+x[1],0), pl=t>=200?'s':'', pk=PAC.map(([creditos,preco,id])=>({creditos,preco,id})), ex=window.PEMontagem.exato(pk,t,EXMIN);
  const lista=[...(ex?[ex]:[]),...pk], cobre=p=>p.creditos*100>=t-.001;
  compra=lista.find(p=>p.id===pref&&cobre(p))||lista.filter(cobre).sort((a,b)=>a.preco-b.preco)[0]||lista.at(-1);
@@ -452,18 +448,16 @@ const conta=()=>{
  $('valor').textContent=val; $('bvalor').innerHTML=cabe?val+' <small>por vídeo</small>':cr(t)+' <small>crédito'+pl+'</small>';
  $('bitens').textContent=`Até ${min} min, `+(nomes.length?nomes.join(', '):'só corte, legenda simples e áudio');
  $('resumo').textContent=!cabe?`Este vídeo usa ${cr(t)} crédito${pl}. Tire algum formato.`:compra===ex?`por este vídeo, comprando exatamente ${cr(t)} créditos`:`por vídeo no pacote de ${compra.creditos}, usando ${cr(t)} crédito${pl}`;
- $('tempo').textContent=`Conta para vídeo pronto de até ${min} minuto${min>1?'s':''}. Cada minuto a mais soma 1 crédito, e você ajusta isso na próxima tela.`;
+ $('tempo').textContent=`Conta para vídeo pronto de até ${min} minuto${min>1?'s':''}. Cada formato conta uma vez. Na próxima tela você escolhe quantas vezes usar e pode somar minutos.`;
  $('itens').innerHTML=it.map(([n,c],i)=>`<li><span>${n}</span><b>${i?'+':''}${cr(c)}</b></li>`).join('');
  $('ir').href=destino(compra.id)};
-$('grupos').onchange=e=>{conta();const id={'op-apoio':'broll','op-verde':'tela'}[e.target.id];
- if(id&&e.target.checked)window.PEMontagem.avisar(id,tipo()[1]).then(sim=>{if(!sim){e.target.checked=false;conta()}})};
+$('grupos').onchange=conta;
 $('pacs').onchange=e=>{pref=e.target.value;conta();$('pac-'+pref)?.focus()}; $('dur').onchange=conta; conta();
-fetch('/api/pacotes').then(r=>r.ok?r.json():null).then(d=>{
+fetch('/api/pacotes?v=2').then(r=>r.ok?r.json():null).then(d=>{
  if(!d)return;
  const custo=id=>d.catalogo?.adicionais.find(a=>a.id===id)?.custo;
- GRUPOS.forEach((g,i)=>{if(!i)g.f.forEach(f=>f[4]=custo(NOPEDIDO[f[0]])??f[4]);else if(g.b)g.b=custo(DOGRUPO[i])??g.b;else g.f.forEach(f=>f[4]=custo(DOGRUPO[i])??f[4])});
- document.querySelectorAll('#grupos input').forEach(e=>{const g=GRUPOS[e.dataset.g],em=e.closest('label').querySelector('em');if(em)em.textContent=`+${cr(g.f[e.dataset.k][4])} crédito`});
- [1,2,3].forEach(i=>{const g=GRUPOS[i],t=document.querySelectorAll('.grupo summary span')[i];t.textContent=g.b?`Até 3 por +${cr(g.b)} crédito`:`+${cr(g.f[0][4])} crédito cada`});
+ GRUPOS.forEach((g,i)=>{g.f.forEach(f=>f[4]=custo(f[5])??f[4]);
+  document.querySelectorAll('.grupo summary span')[i].textContent=`A partir de +${cr(Math.min(...g.f.map(f=>f[4])))} crédito`});
  EXMIN=d.exatoMin||0; if(d.catalogo){TIPOS=d.catalogo.tipos.map(t=>[t.id,t.finalMin,t.custo]);durs()}
  if(d.pacotes?.length){PAC=d.pacotes.map(p=>[p.creditos,p.preco,p.id]);
   const dez=PAC.find(p=>p[0]===10);if(dez){const v=dez[1]/10;$('apartir').textContent='R$ '+(Number.isInteger(v)?v:br(v))}}

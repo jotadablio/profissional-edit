@@ -192,6 +192,20 @@ assert.equal(orcamento({ tipo: 'curto' }).brutoMaxSeg, 360);
 assert.equal(orcamento({ tipo: 'curto', minutosExtras: 1 }).brutoMaxSeg, 540);
 assert.ok(orcamento({ tipo: 'xx' }).error);
 assert.ok(orcamento({ tipo: 'curto', adicionais: { broll: 11 } }).error);
+assert.equal(orcamento({ tipo: 'curto', adicionais: { orbit: 2, glitch: 1, doodle: 1 } }).custo, 100 + 60 + 10 + 35);
+assert.equal(orcamento({ tipo: 'medio', adicionais: { orbit: 2 } }).custo, 460, 'por cena não multiplica por minuto');
+{ // a página inicial mostra os mesmos valores que o servidor cobra
+  const { ADICIONAIS, GRUPOS } = await import('../src/lib/catalogo.js');
+  const { readFileSync, existsSync } = await import('node:fs');
+  const html = readFileSync(new URL('../public/a/index.html', import.meta.url), 'utf8');
+  const itens = [...html.matchAll(/^ {2}\['(\w+)','[^']*','[^']*','[^']*',(\d+),'(\w+)'\]/gm)];
+  assert.equal(itens.length, 26);
+  for (const [, id, custo, ad] of itens) assert.equal(Number(custo), ADICIONAIS.find(a => a.id === ad)?.custo, id);
+  for (const a of ADICIONAIS) {
+    assert.ok(GRUPOS.some(g => g.id === a.grupo), a.id);
+    if (a.clipe) for (const p of [`l/${a.clipe}.mp4`, `p/${a.clipe}.jpg`]) assert.ok(existsSync(new URL('../public/midia/' + p, import.meta.url)), p);
+  }
+}
 console.log('ok  catálogo: custo por tipo, minuto extra e adicionais (planilha)');
 
 // ---------- Pedido ----------

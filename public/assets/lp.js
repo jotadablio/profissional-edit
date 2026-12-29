@@ -86,11 +86,15 @@
     var num = function (centi) { return String(Math.round(centi) / 100).replace('.', ','); };
     var row = function (nome, sub, val) { return '<div class="cat-row"><span>' + nome + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + val + '</b></div>'; };
     var un = { minuto: ' / min', '2min': ' / 2 min', bloco: ' / bloco', fixo: '' };
+    // Os efeitos cobrados por cena viram uma linha só, para a tabela não ficar enorme.
+    var porCena = function (a) { return a.cobranca === 'bloco' && !/^bloco/.test(a.unidade) && a.id !== 'motion_inter'; };
+    var cenas = c.adicionais.filter(porCena).map(function (a) { return a.custo; });
     box.innerHTML = '<div class="cat-col"><h3>Tipos de vídeo</h3>' +
       c.tipos.map(function (t) { return row(t.nome, 'Final até ' + t.finalMin + ' min · bruto até ' + t.brutoMin + ' min', num(t.custo) + (t.custo === 100 ? ' crédito' : ' créditos')); }).join('') +
       row('Minuto final extra', 'Acima do limite do tipo', '+' + num(c.minutoExtra.custo) + ' crédito') + '</div>' +
       '<div class="cat-col"><h3>Adicionais</h3>' +
-      c.adicionais.map(function (a) { return row(a.nome, '', a.cobranca === 'fixo' ? num(a.custo) + ' créditos' : num(a.custo) + un[a.cobranca]); }).join('') + '</div>';
+      c.adicionais.filter(function (a) { return !porCena(a); }).map(function (a) { return row(a.nome, '', a.cobranca === 'fixo' ? num(a.custo) + ' créditos' : num(a.custo) + un[a.cobranca]); }).join('') +
+      (cenas.length ? row('Efeitos por cena', 'Orbit, Glitch, Doodle e outros ' + (cenas.length - 3), num(Math.min.apply(null, cenas)) + ' a ' + num(Math.max.apply(null, cenas))) : '') + '</div>';
   }
   fetch('/api/pacotes').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (d && d.pacotes && d.pacotes.length) { pacotes = d.pacotes; renderPacotes(); }
