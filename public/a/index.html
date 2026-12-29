@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -6,353 +6,287 @@
 <link rel="icon" href="/assets/favicon-32.png?v=2" sizes="32x32">
 <link rel="icon" href="/assets/favicon-16.png?v=2" sizes="16x16">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://profissionaledit.com/">
-<title>Profissional Edit · Edição de vídeo com IA e revisão humana</title>
-<meta name="description" content="Você envia o material, escolhe o estilo e recebe o vídeo pronto: cortes, legendas, B-roll, tela dividida e motion, com IA e revisão humana. Pacotes de créditos.">
+<title>Profissional Edit · Você grava, a gente entrega pronto para postar</title>
+<meta name="description" content="Você envia o vídeo gravado no celular e recebe pronto em até 48 horas: cortes, legendas, animações e som, do jeito da sua marca, com uma pessoa conferindo cada vídeo.">
 <meta property="og:title" content="Profissional Edit · Você grava, a gente edita">
-<meta property="og:description" content="Seus vídeos editados, do jeito da sua marca. Cortes, legendas, B-roll, tela dividida e motion. Comece com 10 créditos por R$ 490.">
+<meta property="og:description" content="Cortes, legendas, animações e som, do jeito da sua marca. Vídeo pronto em até 48 horas. A partir de R$ 49 por vídeo, no pacote de 10.">
 <meta name="theme-color" content="#06080C">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{--buy:#C6FF3D;--bg:#06080C;--bg2:#090C12;--card:#0C1017;--line:#1B2331;--line2:#263042;--ink:#F2F5F9;--mute:#B4BDCB;--dim:#8E98A8;--acc:#C6FF3D}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.grid-bg{background-image:linear-gradient(rgba(198,255,61,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(198,255,61,.045) 1px,transparent 1px);background-size:48px 48px;overflow-x:hidden}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-.mono{font-family:'JetBrains Mono',monospace;font-size:13px}
-.disp{font-family:'Space Grotesk',sans-serif}
-.eyebrow{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.14em;color:var(--acc);text-transform:uppercase}
-h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;letter-spacing:-.01em}
-h2{font-size:clamp(28px,4.2vw,44px);line-height:1.1;font-weight:700}
-h3{font-size:21px;font-weight:600}
-p{margin:0}
-.band{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
-.sec{padding-top:72px;padding-bottom:72px}
-.stack{display:flex;flex-direction:column;gap:12px}
-header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px 0}
-.brand{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
-.brand i{width:12px;height:12px;background:var(--acc);display:inline-block;transform:rotate(45deg)}
-.ghost{color:var(--acc);text-decoration:none;border:1px solid var(--acc);padding:12px 16px;border-radius:4px}
-.hero{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding:40px 0 72px}
-.hero-copy{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:22px}
-.hero h1{font-size:clamp(38px,6.2vw,68px);line-height:1.02;font-weight:700;letter-spacing:-.02em}
-.hero h1 span{color:var(--acc)}
-.lead{font-size:clamp(17px,2vw,20px);color:var(--mute);max-width:540px}
-.price-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px}
-.old{font-size:18px;color:var(--dim);text-decoration:line-through}
-.now{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(40px,6vw,56px);line-height:1}
-.tag{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--acc);color:var(--bg);padding:5px 9px;border-radius:3px;font-weight:500}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--acc);color:var(--bg);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;text-decoration:none;padding:20px 28px;border-radius:6px;box-shadow:0 0 0 1px var(--acc),0 0 36px rgba(198,255,61,.35);transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--acc),0 0 52px rgba(198,255,61,.5)}
-.btn svg{flex:none}
-.note{color:var(--dim)}
-.term{flex:1 1 420px;min-width:0;background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 0 60px rgba(198,255,61,.08);overflow:hidden}
-.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line2);color:var(--dim);font-size:12px}
-.term-bar b{width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block}
-.term-body{padding:20px 18px;display:flex;flex-direction:column;gap:14px}
-.term-body .ln{opacity:0;animation:typein .5s forwards}
-.term-body .ln:nth-child(2){animation-delay:.6s}.term-body .ln:nth-child(3){animation-delay:1.2s}.term-body .ln:nth-child(4){animation-delay:1.8s}
-@keyframes typein{to{opacity:1}}
-.tl{padding:6px 18px 22px;display:flex;flex-direction:column;gap:8px}
-.track{display:flex;gap:6px}
-.track span{border-radius:3px}
-.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);padding-top:4px}
-.duo{display:flex;flex-wrap:wrap;gap:20px}
-.panel{flex:1 1 320px;min-width:0;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:16px}
-.panel.on{border-color:var(--acc);box-shadow:0 0 40px rgba(198,255,61,.1)}
-.li{display:flex;gap:12px}
-.li svg{flex:none;margin-top:3px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-.card{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:26px;display:flex;flex-direction:column;gap:12px;transition:border-color .2s}
-.card:hover{border-color:var(--acc)}
-.card p,.step p{color:var(--mute);font-size:16px}
-.step{border-top:2px solid var(--acc);padding-top:22px;display:flex;flex-direction:column;gap:10px}
-.step .n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;line-height:1;color:var(--acc)}
-.req{color:var(--dim);border:1px dashed #33405A;border-radius:6px;padding:14px 16px}
-.offer{background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:clamp(28px,5vw,56px);display:flex;flex-wrap:wrap;gap:40px;align-items:center;box-shadow:0 0 80px rgba(198,255,61,.12)}
-.offer-l{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:18px}
-.offer-r{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px;text-align:center}
-.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(64px,10vw,96px);line-height:.95;color:var(--acc)}
-.faq{max-width:820px}
-details{background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:0 20px}
-summary{cursor:pointer;list-style:none;padding:18px 0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:'+';float:right;color:var(--acc)}
-details[open] summary::after{content:'–'}
-/* Celular: alvos de toque maiores, FAQ alinhado, espaço para a barra fixa */
-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-summary::after{float:none;flex:none;font-size:22px;line-height:1;margin-top:1px}
-.entrar{padding:12px 6px;margin:-12px -6px;display:inline-block}
-@media (max-width:720px){
-  body{padding-bottom:88px}
-  summary{font-size:17px;padding:16px 0}
-  .sticky .btn{min-height:48px}
-}
+:root{color-scheme:dark;--bg:#06080c;--card:#0c1017;--ink:#f2f5f9;--soft:#b4bdcb;--line:#263042;--lime:#c6ff3d;--blue:#5b7bff}
+.claro{--ink:#06080c;--soft:#465062;--line:#cbd3de;background:#f2f5f9;color:var(--ink);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,4.7vw,62px)}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:20px;line-height:1.2}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.faixa{padding:clamp(56px,7vw,104px) max(24px,calc((100vw - 1180px)/2))}
+.sub{color:var(--soft);max-width:56ch;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:6px;background:var(--lime);color:#06080c;font-weight:600;text-decoration:none;border:0;transition:background .15s}
+.btn:hover{background:#d6ff72}
+.elo{font-weight:600;text-underline-offset:5px;text-decoration-thickness:2px;display:inline-flex;align-items:center;min-height:44px}
 
-details p{padding:0 0 20px;color:var(--mute)}
-footer{border-top:1px solid var(--line);padding:36px 0 96px;font-size:13px;color:var(--dim)}
-footer a{color:var(--dim)}
-.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(6,8,12,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line2);display:none;gap:12px;align-items:center;justify-content:space-between;z-index:10}
-.sticky .btn{padding:14px 18px;font-size:16px}
-@media (max-width:720px){.sticky.show{display:flex}.sec{padding-top:56px;padding-bottom:56px}}
-@media (max-width:480px){header.top .ghost{display:none}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.term-body .ln{opacity:1}}
-.pkgs{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
-.pkg{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:"n p" "e b";gap:2px 14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;min-height:76px;transition:border-color .15s}
-.pkg:hover,.pkg:focus-visible,.pkg.best{border-color:var(--buy);outline:none}
-.pkg.best{box-shadow:0 0 40px color-mix(in srgb,var(--buy) 18%,transparent)}
-.pkg-n{grid-area:n;font:700 20px 'Space Grotesk',sans-serif}
-.pkg-p{grid-area:p;font:700 22px 'Space Grotesk',sans-serif;color:var(--buy);text-align:right}
-.pkg-e{grid-area:e;font:13px 'JetBrains Mono',monospace;color:var(--dim)}
-.pkg-b{grid-area:b;font:600 14px Inter,system-ui,sans-serif;color:var(--buy);text-align:right}
-.pkg-tag{position:absolute;top:-10px;left:16px;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.08em;background:var(--buy);color:var(--bg);padding:3px 7px;border-radius:4px}
-.entrar{font:500 13px 'JetBrains Mono',monospace;color:var(--dim);text-decoration:none}
-.entrar:hover{color:var(--ink)}
-.cat{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.cat-col{background:var(--card,#0C1017);border:1px solid var(--line2);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column}
-.cat-col h3{margin:0 0 6px;font:700 18px 'Space Grotesk',sans-serif}
-.cat-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:15px}
-.cat-row:last-child{border-bottom:0}
-.cat-row small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
-.cat-row b{font:600 14px 'JetBrains Mono',monospace;color:var(--buy);white-space:nowrap}
-/* Computador: cada seção ocupa uma tela (assets/telas.js liga a classe "telas") */
-html.telas .sec{padding-top:40px;padding-bottom:40px}
-html.telas .tela-inicio{justify-content:flex-start}
-html.telas .tela-inicio .hero{flex:1;align-content:center;padding:4px 0 60px;gap:40px}
-html.telas header.top{padding:16px 0}
-html.telas .hero-copy{gap:16px}
-html.telas .hero h1{font-size:clamp(38px,7vh,68px)}
-html.telas .hero .lead{font-size:clamp(16px,2.3vh,20px)}
-html.telas .hero .btn{padding:16px 24px}
-html.telas .now{font-size:clamp(36px,5.6vh,56px)}
-html.telas #modelos{padding:22px 0!important}
-html.telas #modelos h2{font-size:clamp(28px,4.6vh,44px)}
-html.telas #modelos .lead{font-size:17px}
-html.telas #catalogo{gap:18px}
-html.telas .cat-row{padding:7px 0}
-html.telas #oferta{padding:32px 20px!important}
-html.telas .offer{padding:36px 44px;gap:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
-html.telas .offer-r .pkgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-html.telas .pkg{min-height:68px;padding:12px 14px}
-html.telas .pkg-n{font-size:18px}.pkg-p,.pkg-n,.pkg-e{white-space:nowrap}
-html.telas .offer-r ul{grid-template-columns:1fr 1fr}
-html.telas .faq{max-width:none;gap:22px!important}
-html.telas .faq>.stack:nth-of-type(2){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
-html.telas .faq .btn{margin-top:4px!important}
+header{position:sticky;top:0;z-index:5;background:#06080c;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:28px;padding:10px max(24px,calc((100vw - 1180px)/2))}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px "Space Grotesk",sans-serif;letter-spacing:-.025em;text-decoration:none;margin-right:auto;min-height:44px}
+.logo img{display:block}
+header nav{display:flex;gap:26px}
+header nav a{text-decoration:none;color:var(--soft);min-height:44px;display:flex;align-items:center;font-size:16px}
+header nav a:hover{color:var(--ink)}
+header .entrar{text-decoration:none}
+header .btn{min-height:44px;padding:0 18px;font-size:16px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center;padding-block:clamp(28px,4vw,56px)}
+.hero .sub{font-size:19px;max-width:44ch;margin-top:22px}
+.acoes{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:30px}
+.preco{color:var(--soft);font-size:16px;margin-top:18px}
+.corte{display:grid;grid-template-columns:1fr 1.16fr;gap:18px;align-items:start;max-width:clamp(420px,65vh,620px);margin-left:auto;width:100%}
+.corte figure{margin:0}
+.corte figure:last-of-type{margin-top:clamp(30px,5vw,68px)}
+.corte canvas{display:block;width:100%;aspect-ratio:9/16;border-radius:10px;background:#10151e}
+.corte figcaption{font-size:15px;font-weight:600;margin-bottom:8px}
+.corte figure:first-of-type figcaption{color:var(--soft)}
+.pe{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--soft);font-size:15px;grid-column:1/-1}
+.som{background:none;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 16px;font-size:15px;font-weight:600;color:var(--ink);flex:none}
+.som:hover{border-color:var(--soft)}
+#fonte{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
+
+.topo{display:flex;justify-content:space-between;align-items:end;gap:24px}
+.setas{display:flex;gap:8px;flex:none}
+.setas button{width:48px;height:48px;border-radius:6px;border:1px solid var(--line);background:none;display:grid;place-items:center}
+.setas button:hover{border-color:var(--ink)}
+.setas svg{width:22px}
+#fila{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px max(24px,calc((100vw - 1180px)/2)) 12px;margin-inline:calc(-1*max(24px,calc((100vw - 1180px)/2)));scroll-padding-inline:max(24px,calc((100vw - 1180px)/2));scrollbar-width:thin}
+#fila.puxa{scroll-snap-type:none;cursor:grabbing;user-select:none}
+#fila button{flex:0 0 clamp(216px,22vw,276px);scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;display:block}
+.tela{position:relative;display:block;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#10151e}
+.tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tela i{position:absolute;left:12px;bottom:12px;width:44px;height:44px;border-radius:6px;background:#06080cd9;color:#f2f5f9;display:grid;place-items:center}
+.tela i svg{width:18px}
+#fila button:hover i{background:var(--lime);color:#06080c}
+#fila strong{display:flex;justify-content:space-between;gap:12px;font:600 19px/1.25 "Space Grotesk",sans-serif;margin-top:14px}
+#fila time{font:400 15px/1.6 Inter,sans-serif;color:var(--soft)}
+#fila small{display:block;font-size:15.5px;line-height:1.45;color:var(--soft);margin-top:4px}
+
+.grupo{margin-top:48px}
+.grupo>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;border-top:1px solid var(--line);padding-top:16px}
+.grupo h3{font-size:24px}
+.grupo>div:first-child span{color:var(--soft);font-size:16px}
+.grade{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 16px;margin-top:20px}
+.fmt{display:block;cursor:pointer;position:relative}
+.fmt input{position:absolute;top:10px;right:10px;z-index:1;appearance:none;width:30px;height:30px;margin:0;border-radius:6px;background:#06080cb8;border:2px solid #f2f5f9;display:grid;place-items:center;cursor:pointer}
+.fmt input:checked{background:var(--lime);border-color:var(--lime)}
+.fmt input:checked::after{content:"";width:8px;height:14px;border:solid #06080c;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.fmt .tela{outline:3px solid transparent;outline-offset:2px;transition:outline-color .15s}
+.fmt:hover .tela{outline-color:#5c6980}
+.fmt:has(:checked) .tela{outline-color:var(--lime)}
+.fmt b{display:block;font:600 17px/1.25 "Space Grotesk",sans-serif;margin-top:12px}
+.fmt small{display:block;color:var(--soft);font-size:15px;line-height:1.4;margin-top:4px}
+.fmt em{display:block;font-style:normal;font-size:15px;font-weight:600;margin-top:6px}
+.barra{position:sticky;bottom:12px;z-index:3;margin-top:36px;display:flex;align-items:center;gap:8px 20px;background:#141b27;border:1px solid #3b475d;border-radius:10px;padding:12px 12px 12px 20px}
+.barra strong{font:700 26px/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em;flex:none;font-variant-numeric:tabular-nums}
+.barra small{font:500 16px/1.3 Inter,sans-serif;letter-spacing:0;color:var(--soft)}
+.barra span{color:var(--soft);font-size:16px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barra .btn{min-height:46px;flex:none}
+.conta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px clamp(32px,6vw,88px);margin-top:clamp(48px,6vw,80px);align-items:start;scroll-margin-top:88px}
+.conta h3{margin-bottom:16px}
+#itens{list-style:none;margin:0;padding:0;max-width:440px}
+#itens li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#itens span{color:var(--soft)}
+fieldset{border:0;margin:0;padding:0}
+legend{font:600 20px/1.2 "Space Grotesk",sans-serif;padding:0;margin-bottom:12px}
+#valor{font:700 clamp(46px,5vw,66px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--lime);font-variant-numeric:tabular-nums}
+#resumo{color:var(--soft);margin:8px 0 22px}
+.pac{display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:center;padding:11px 12px;border:1px solid transparent;border-top-color:var(--line);cursor:pointer;font-variant-numeric:tabular-nums}
+.pac:has(:checked){background:var(--card);border-color:var(--ink);border-radius:6px}
+.pac:has(:checked)+.pac{border-top-color:transparent}
+.pac:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.pac input{accent-color:var(--ink);width:18px;height:18px;margin:0}
+.pac span{color:var(--soft);font-size:15px;grid-column:2/-1}
+.conta .btn{width:100%;margin-top:20px}
+.miudo{font-size:15px;color:var(--soft);margin-top:14px}
+
+.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:44px;border-top:3px solid var(--ink)}
+.passos div{padding:22px 28px 0 0;position:relative}
+.passos div+div{padding-left:28px}
+.passos div+div::before{content:"";position:absolute;left:0;top:-14px;width:3px;height:25px;background:var(--ink);transform:rotate(28deg)}
+.passos p{color:var(--soft);margin-top:8px}
+.duv{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:28px clamp(28px,5vw,72px);align-items:start}
+details{border-bottom:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:68px;padding:14px 0;cursor:pointer;font:600 20px/1.3 "Space Grotesk",sans-serif}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:18px;height:18px;background:linear-gradient(var(--lime),var(--lime)) 50%/100% 3px no-repeat,linear-gradient(var(--lime),var(--lime)) 50%/3px 100% no-repeat}
+details[open] summary::after{background:linear-gradient(var(--lime),var(--lime)) 50%/100% 3px no-repeat}
+summary:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+details p{color:var(--soft);max-width:60ch;padding:0 44px 22px 0}
+.fim{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;align-items:end}
+.fim .btn{margin-top:28px}
+.fim dl{margin:0;display:grid;gap:14px}
+.fim dt{color:var(--soft);font-size:15px}
+.fim dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:24px max(24px,calc((100vw - 1180px)/2));display:flex;flex-wrap:wrap;gap:8px 28px;color:var(--soft);font-size:15px;align-items:center}
+
+dialog{border:0;padding:0;background:none;color:#f2f5f9;max-width:none;max-height:none;margin:auto}
+dialog::backdrop{background:#030406e8}
+dialog video{display:block;height:min(82vh,calc((100vw - 32px)*16/9));aspect-ratio:9/16;border-radius:10px;background:#000}
+dialog div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px;font-weight:600}
+dialog button{background:#0c1017;border:1px solid #263042;border-radius:6px;min-height:44px;padding:0 18px}
+
+/* raias de vídeo no fundo, inclinadas no ângulo da logo */
+.comfundo{position:relative;isolation:isolate;overflow:hidden}
+.fundo{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#06080c}
+.raias{position:absolute;inset:0 -8vw;display:flex;gap:12px;transform:skewX(-9deg)}
+.raia{position:relative;flex:1 1 0;overflow:hidden;background:#10151e}
+.raia video{position:absolute;top:0;left:-32%;width:164%;height:100%;object-fit:cover;transform:skewX(9deg)}
+.fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(#06080ccc,#06080c00 22%,#06080c00 74%,#06080c),linear-gradient(90deg,#06080cf5 0,#06080cdb 38%,#06080c80 58%,#06080c7a)}
+.fim .fundo::after{background:linear-gradient(#06080c,#06080c00 26%,#06080c00 74%,#06080c),linear-gradient(90deg,#06080cf2 0,#06080cc7 50%,#06080cd9)}
+.comfundo .sub,.comfundo .preco,.comfundo .pe,.comfundo figcaption,.comfundo dt{color:#d3dae5}
+.comfundo .pe span,.comfundo figcaption{text-shadow:0 1px 8px #000,0 0 2px #000}
+.corte canvas{box-shadow:0 18px 50px #000a}
+.comfundo .som{background:#06080cb8}
+.pausa{position:absolute;right:16px;bottom:14px;width:44px;height:44px;border-radius:6px;border:1px solid #ffffff40;background:#06080cb8;display:grid;place-items:center;padding:0}
+.pausa:hover{border-color:#f2f5f9}
+.pausa svg{width:18px}
+.pausa .ir,.parado .pausa .pa{display:none}.parado .pausa .ir{display:block}
+
+@media(max-width:1300px){.hero{padding-bottom:76px}}
+@media(max-width:980px){
+ .raia:nth-child(n+4){display:none}
+ header nav{display:none}
+ .grade{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .faixa,header,footer{padding-inline:18px}
+ #fila{padding-inline:18px;margin-inline:-18px;scroll-padding-inline:18px}
+ .hero{grid-template-columns:minmax(0,1fr);padding-top:26px;gap:30px}
+ .hero .sub{font-size:17px;margin-top:14px}.acoes{margin-top:20px}.preco{margin-top:12px}
+ .corte{gap:12px;margin:0;max-width:480px}
+ .passos,.duv,.fim{grid-template-columns:minmax(0,1fr)}
+ .conta{grid-template-columns:minmax(0,1fr)}
+ .grade{gap:24px 14px}
+ .barra{gap:12px;padding-left:16px}.barra span{display:none}.barra strong{margin-right:auto;font-size:22px;white-space:nowrap}.barra small{display:block;font-size:14px}.barra .btn{padding-left:18px;padding-right:18px}
+ .passos{border-top:0;gap:26px}.passos div,.passos div+div{padding:0 0 0 20px;border-left:3px solid var(--ink)}
+ .passos div+div::before{display:none}
+ .setas{display:none}
+ header{gap:18px}
+ footer span{width:100%}
+ .hero .raia:not(:nth-child(2),:nth-child(3)),.fim .raia:nth-child(n+3){display:none}
+ .fundo::after{background:linear-gradient(#06080cd9,#06080cd1 60%,#06080c)}
+ .fim .fundo::after{background:linear-gradient(#06080c,#06080ccc 30%,#06080cd9 75%,#06080c)}
+ .hero{padding-bottom:72px}.fim{padding-bottom:84px}
+}
+@media(max-width:600px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.logo span{display:none}}
+@media(min-width:600px) and (max-width:760px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px}.hero h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body data-page="a">
 <script src="/assets/splash.js"></script>
-<div class="grid-bg">
-<div class="wrap tela-inicio" data-tela="Início">
-<header class="top">
-  <div class="brand"><img src="/assets/simbolo.svg" alt="" width="19" height="23" style="display:block">Profissional Edit</div>
-  <div style="display:flex;align-items:center;gap:16px"><a class="entrar" href="/conta/">ENTRAR</a><a class="ghost mono" href="#oferta">VER PACOTES</a></div>
+<header>
+  <a class="logo brand" href="#topo" aria-label="Profissional Edit, início"><img src="/assets/simbolo.svg" alt="" width="21" height="26"><span>Profissional Edit</span></a>
+  <nav aria-label="Seções"><a href="#videos">Vídeos</a><a href="#preco">Preço</a><a href="#como">Como funciona</a><a href="#duvidas">Dúvidas</a></nav>
+  <a class="elo entrar" href="/conta/">Entrar</a>
+  <a class="btn" href="/montar/" data-montar>Montar vídeo</a>
 </header>
 
-<section class="hero">
-  <div class="hero-copy">
-    <span class="eyebrow">Edição de vídeo · IA + revisão humana</span>
-    <h1><span id="h1a" style="color:inherit">Seus vídeos editados,</span> <span id="h1b">do jeito da sua marca.</span></h1>
-    <p class="lead" id="sub">Você envia o material. Escolhe o estilo. A Profissional Edit entrega o vídeo pronto. Cortes, legendas, B-rolls, tela dividida, motion e muito mais, com IA e revisão humana.</p>
-    <div class="price-row">
-      <span class="now"><span style="font-size:.5em;font-weight:600;color:var(--mute)">10 créditos por </span>R$ 490</span>
-      <span class="tag">1 VÍDEO CURTO = 1 CRÉDITO</span>
-    </div>
-    <a class="btn" href="#oferta" style="max-width:420px">Escolha seu pacote
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
-    <span class="mono note">Um vídeo curto básico consome apenas 1 crédito · Pix ou cartão · <a href="#modelos" style="color:var(--acc)">ver modelos</a></span>
+<main id="topo">
+<section class="faixa hero comfundo">
+  <div class="fundo" aria-hidden="true"><div class="raias"><div class="raia"><video src="/midia/fundo/quintal.mp4" poster="/midia/fundo/quintal.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/desafio.mp4" poster="/midia/fundo/desafio.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/corrida.mp4" poster="/midia/fundo/corrida.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/kr.mp4" poster="/midia/fundo/kr.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/doddle.mp4" poster="/midia/fundo/doddle.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div></div></div>
+  <div>
+    <h1><span id="h1a">Você grava no celular.</span> <span id="h1b">A gente entrega pronto para postar.</span></h1>
+    <p class="sub" id="sub">Cortes, legendas, animações e som, do jeito da sua marca. Uma pessoa confere cada vídeo, e ele volta para você em até 48 horas.</p>
+    <div class="acoes"><a class="btn" href="/montar/" data-montar>Montar meu vídeo</a><a class="elo" href="#videos">Ver vídeos prontos</a></div>
+    <p class="preco">A partir de <span id="apartir">R$ 49</span> por vídeo, no pacote de 10.</p>
   </div>
-
-  <div class="term" aria-hidden="true">
-    <div class="term-bar mono"><b></b><span>profissional edit › pedido #0427</span></div>
-    <div class="term-body mono">
-      <div class="ln">› Tire as pausas e deixe a luz mais quente.</div>
-      <div class="ln" style="color:var(--dim)">[ok] jump cut aplicado</div>
-      <div class="ln" style="color:var(--dim)">[ok] cenário, luz e som ajustados</div>
-      <div class="ln" style="color:var(--acc)">[ok] revisado pela equipe · pronto para baixar</div>
-    </div>
-    <div class="tl">
-      <div class="track" style="height:30px"><span style="flex:3;background:var(--acc)"></span><span style="flex:1;background:#1B2331"></span><span style="flex:4;background:var(--acc)"></span><span style="flex:2;background:var(--acc);opacity:.55"></span></div>
-      <div class="track" style="height:18px"><span style="flex:2;background:#5B7BFF"></span><span style="flex:5;background:#1B2331"></span><span style="flex:3;background:#5B7BFF"></span></div>
-      <div class="track" style="height:18px"><span style="flex:6;background:#33405A"></span><span style="flex:4;background:#33405A"></span></div>
-      <div class="ticks mono"><span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span></div>
-    </div>
+  <div class="corte">
+    <figure><figcaption>Como chegou</figcaption><canvas id="antes" width="540" height="960" role="img" aria-label="Gravação original: homem de casaco falando para a câmera em um depósito"></canvas></figure>
+    <figure><figcaption>Como voltou</figcaption><canvas id="depois" width="540" height="960" role="img" aria-label="Mesma fala editada, com o painel do sistema em cima, cor ajustada e legenda"></canvas></figure>
+    <div class="pe"><span>Vídeo da Polus, a mesma fala nos dois.</span><button class="som" id="som" type="button" aria-pressed="false">Ouvir</button></div>
   </div>
-</section>
-</div>
-
-<section id="modelos" data-modelos-sec data-tela="Modelos" style="padding:8px 0 72px">
-  <div class="wrap stack" style="gap:12px;text-align:center;align-items:center">
-    <span class="eyebrow">Modelos de edição</span>
-    <h2>Veja o estilo. Escolha o seu.</h2>
-    <p class="lead" style="margin:0 auto">Cada modelo mostra o visual e quantos créditos usa. Em "Usar este modelo" você ajusta formato, fonte e cor e vê o total antes de pagar.</p>
-  </div>
-  <div data-modelos style="margin-top:28px"></div>
+  <video id="fonte" src="/midia/l/compara.mp4" muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>
+  <button class="pausa" type="button" aria-label="Pausar vídeos de fundo"><svg class="pa" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><svg class="ir" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg></button>
 </section>
 
-
-<section class="band" data-tela="O problema">
-<div class="wrap sec" style="display:flex;flex-direction:column;gap:36px">
-  <div class="stack" style="max-width:720px">
-    <span class="eyebrow">01 / O problema</span>
-    <h2>Editar na mão consome o tempo que deveria ir para criar.</h2>
-  </div>
-  <div class="duo">
-    <div class="panel">
-      <span class="mono note">EDITANDO SOZINHO</span>
-      <div class="stack" style="color:var(--mute)">
-        <div class="li"><span aria-hidden="true" class="note">—</span><span>Horas presas na timeline em tarefas repetitivas</span></div>
-        <div class="li"><span aria-hidden="true" class="note">—</span><span>Cada vídeo recomeça do zero, sem um processo fixo</span></div>
-        <div class="li"><span aria-hidden="true" class="note">—</span><span>Programa de edição para aprender e máquina pesada para rodar</span></div>
-      </div>
-    </div>
-    <div class="panel on">
-      <span class="mono" style="color:var(--acc)">COM A PROFISSIONAL EDIT</span>
-      <div class="stack">
-        <div class="li"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>A IA faz o trabalho pesado da edição</span></div>
-        <div class="li"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Uma pessoa da equipe revisa cada vídeo antes da entrega</span></div>
-        <div class="li"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Você só grava, envia e publica</span></div>
-      </div>
-    </div>
-  </div>
-</div>
+<section class="faixa claro" id="videos">
+  <div class="topo"><div><h2>Vídeos que a gente editou</h2><p class="sub">Toque em qualquer um para assistir inteiro, com som.</p></div>
+  <div class="setas"><button type="button" id="ant" aria-label="Vídeos anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" id="prox" aria-label="Próximos vídeos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+  <div id="fila" tabindex="0" role="region" aria-label="Vídeos editados"></div>
 </section>
 
-<section class="wrap sec" data-tela="O que fazemos" style="display:flex;flex-direction:column;gap:36px">
-  <div class="stack" style="max-width:720px">
-    <span class="eyebrow">02 / O que fazemos no seu vídeo</span>
-    <h2>Uso profissional de IA, com revisão humana no final.</h2>
-    <p style="color:var(--mute)">Uma equipe reuniu um conjunto robusto de instruções de edição testadas e colocou a IA para trabalhar com elas. Cada vídeo passa pelos nossos olhos antes de chegar até você, por um preço justo para quem quer parar de perder tempo fazendo mais do mesmo.</p>
+<section class="faixa" id="preco">
+  <h2>Escolha a edição e veja o preço</h2>
+  <p class="sub">Todo vídeo já vem com cortes, pausas removidas, legenda simples, ajuste de áudio e enquadramento. Toque nos formatos que você quer somar.</p>
+  <div id="catalogo">
+    <div id="grupos"></div>
+    <div class="barra"><strong id="bvalor"></strong><span id="bitens"></span><a class="btn" href="#pacotes">Ver pacotes</a></div>
   </div>
-  <div class="cards">
-    <div class="card">
-      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9"/><path d="M14.5 14.5L20 20"/><path d="M8.1 8.1L12 12"/></svg>
-      <h3>Jump cut</h3>
-      <p>Cortes secos que tiram as pausas e mantêm o ritmo do vídeo, sem você picotar a timeline na mão.</p>
+  <div class="conta" id="pacotes">
+    <div>
+      <h3>O seu vídeo</h3>
+      <div id="valor" aria-live="polite"></div>
+      <p id="resumo"></p>
+      <ul id="itens"></ul>
+      <p class="miudo">Conta para vídeo de até 1 minuto. Vídeos maiores partem de 3 créditos (até 3 minutos), 10 (até 10 minutos) ou 20 (até 20 minutos).</p>
     </div>
-    <div class="card">
-      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg>
-      <h3>Efeitos de cenário</h3>
-      <p>Efeitos que suavizam ou marcam o cenário, para o fundo ajudar o vídeo em vez de distrair.</p>
-    </div>
-    <div class="card">
-      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M5 5l2 2"/><path d="M17 17l2 2"/><path d="M19 5l-2 2"/><path d="M7 17l-2 2"/></svg>
-      <h3>Iluminação e som</h3>
-      <p>Ajuste de iluminação e efeitos sonoros aplicados no mesmo processo. E muito mais.</p>
+    <div>
+      <fieldset><legend>Pacote de créditos</legend><div id="pacs"></div></fieldset>
+      <a class="btn" id="ir" href="/montar/?pacote=10">Montar este vídeo</a>
+      <p class="miudo">Pix ou cartão, pelo Mercado Pago. Os créditos valem 6 meses.</p>
     </div>
   </div>
 </section>
 
-<section class="band" data-tela="Como funciona" style="border-bottom:0">
-<div class="wrap sec" style="display:flex;flex-direction:column;gap:36px">
-  <div class="stack" style="max-width:720px">
-    <span class="eyebrow">03 / Como funciona</span>
-    <h2>Do pagamento ao vídeo pronto em três passos.</h2>
+<section class="faixa claro" id="como">
+  <h2>Do celular ao vídeo pronto</h2>
+  <div class="passos">
+    <div><h3>Você envia</h3><p>Suba até 6 minutos de gravação, a logo e as referências. Escreva em uma frase como quer o resultado. Funciona pelo celular.</p></div>
+    <div><h3>A gente edita e confere</h3><p>Montamos a edição que você escolheu. Antes de liberar, uma pessoa da equipe revisa o vídeo.</p></div>
+    <div><h3>Você baixa e posta</h3><p>Em até 48 horas o vídeo aparece na sua conta, e avisamos no seu WhatsApp.</p></div>
   </div>
-  <div class="cards">
-    <div class="step"><span class="n">1</span><h3>Monte o vídeo e pague</h3><p>Escolha um modelo ou monte do zero: formato, edição, fonte e cor. O site mostra a prévia e os créditos. Crie a conta e pague por Pix ou cartão.</p></div>
-    <div class="step"><span class="n">2</span><h3>Envie o material</h3><p>Suas escolhas já vêm prontas na conta. Suba o vídeo gravado, logo e referências, e diga em uma frase como quer o resultado.</p></div>
-    <div class="step"><span class="n">3</span><h3>Baixe pronto</h3><p>A IA edita, a equipe revisa e o vídeo aparece na sua conta em até 48 horas, com aviso no WhatsApp.</p></div>
-  </div>
-  <p class="mono req">LIMITES: vídeo curto com até 6 minutos gravados (vídeos maiores usam mais créditos). MP4, MOV ou WEBM. Os arquivos são apagados automaticamente 7 dias depois.</p>
-</div>
 </section>
 
-<section class="wrap sec" id="catalogo" data-tela="Preços" style="display:flex;flex-direction:column;gap:24px">
-  <div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
-    <span class="eyebrow">Quanto custa cada vídeo</span>
-    <h2>Você escolhe como quer editar. A gente faz o trabalho.</h2>
-    <p style="color:var(--mute)">Toda edição inclui a edição-base: cortes, remoção de pausas, legenda simples, ajuste básico de áudio e enquadramento. Quer mais acabamento? Some adicionais e veja o total em créditos antes de enviar.</p>
-  </div>
-  <div class="cat" data-catalogo>
-    <div class="cat-col"><h3>Tipos de vídeo</h3>
-      <div class="cat-row"><span>Vídeo curto<small>Final até 1 min · bruto até 6 min</small></span><b>1 crédito</b></div>
-      <div class="cat-row"><span>Vídeo médio<small>Final até 3 min · bruto até 15 min</small></span><b>3 créditos</b></div>
-      <div class="cat-row"><span>YouTube / Aula<small>Final até 10 min · bruto até 30 min</small></span><b>10 créditos</b></div>
-      <div class="cat-row"><span>Longo / Podcast<small>Final até 20 min · bruto até 60 min</small></span><b>20 créditos</b></div>
-      <div class="cat-row"><span>Minuto final extra<small>Acima do limite do tipo</small></span><b>+1 crédito</b></div>
-    </div>
-    <div class="cat-col"><h3>Adicionais</h3>
-      <div class="cat-row"><span>Janela / PiP</span><b>0,25 / min</b></div>
-      <div class="cat-row"><span>B-roll (até 7 inserções)</span><b>0,3 / bloco</b></div>
-      <div class="cat-row"><span>Legendas dinâmicas</span><b>0,3 / 2 min</b></div>
-      <div class="cat-row"><span>Tela dividida, verde ou gravação de tela</span><b>0,4 / min</b></div>
-      <div class="cat-row"><span>Motion leve (3 momentos)</span><b>0,5 / bloco</b></div>
-      <div class="cat-row"><span>Cards animados (3 cards)</span><b>0,7 / bloco</b></div>
-      <div class="cat-row"><span>Motion intermediário</span><b>1,1 / bloco</b></div>
-      <div class="cat-row"><span>Consultoria com briefing (30–45 min)</span><b>4 créditos</b></div>
+<section class="faixa" id="duvidas">
+  <div class="duv">
+    <h2>Ficou com alguma dúvida?</h2>
+    <div>
+      <details><summary>E se eu quiser mudar alguma coisa?</summary><p>Cada vídeo inclui uma rodada de ajustes dentro do que foi pedido.</p></details>
+      <details><summary>Em quanto tempo fica pronto?</summary><p>Em até 48 horas depois do envio. Avisamos no seu WhatsApp quando o vídeo estiver na sua conta.</p></details>
+      <details><summary>Como funcionam os créditos?</summary><p>Um vídeo de até 1 minuto usa 1 crédito, e cada formato soma o valor que aparece junto dele. Você vê o total antes de pagar e tem 6 meses para usar.</p></details>
+      <details><summary>E se eu desistir?</summary><p>Você tem 7 dias a partir da compra. Devolvemos o valor dos créditos que ainda não usou.</p></details>
+      <details><summary>Vocês usam IA?</summary><p>Sim, no trabalho repetitivo da edição. Quem confere e libera o vídeo é sempre uma pessoa.</p></details>
+      <details><summary>Qual arquivo posso enviar?</summary><p>MP4, MOV ou WEBM, com até 3 GB no vídeo curto. Se puder, grave em 1080p.</p></details>
+      <details><summary>Preciso instalar algum programa?</summary><p>Não. Você envia e baixa pelo site, no celular ou no computador. A conta usa e-mail e senha.</p></details>
+      <details><summary>Meu vídeo fica guardado com vocês?</summary><p>Não. O que você enviou e o vídeo editado são apagados 7 dias depois.</p></details>
     </div>
   </div>
 </section>
 
-<section id="oferta" class="wrap" data-tela="Pacotes" style="padding:80px 20px">
-  <div class="offer">
-    <div class="offer-l">
-      <span class="eyebrow">04 / Seu pedido</span>
-      <h2>Troque horas de edição por um vídeo pronto para postar.</h2>
-      <div class="stack">
-        <div class="li"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Edição com IA: jump cut, efeitos de cenário, iluminação e efeitos sonoros</span></div>
-        <div class="li"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Revisão humana antes da entrega, no formato que você escolher</span></div>
-        <div class="li"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Créditos valem 6 meses: use um vídeo de cada vez, quando quiser</span></div>
-      </div>
-    </div>
-    <div class="offer-r">
-      <span class="mono" style="color:var(--mute)">1 CRÉDITO = 1 VÍDEO CURTO (ATÉ 1 MIN FINAL)</span>
-      <div class="pkgs" data-pacotes>
-        <a class="pkg" data-buy="1" href="/montar/?pacote=1"><span class="pkg-n">1 crédito</span><span class="pkg-p">R$ 59,00</span><span class="pkg-e">para experimentar</span><span class="pkg-b">Escolher</span></a>
-        <a class="pkg" data-buy="10" href="/montar/?pacote=10"><span class="pkg-n">10 créditos</span><span class="pkg-p">R$ 490,00</span><span class="pkg-e">R$ 49,00/crédito</span><span class="pkg-b">Escolher</span></a>
-        <a class="pkg" data-buy="20" href="/montar/?pacote=20"><span class="pkg-n">20 créditos</span><span class="pkg-p">R$ 860,00</span><span class="pkg-e">R$ 43,00/crédito</span><span class="pkg-b">Escolher</span></a>
-        <a class="pkg" data-buy="30" href="/montar/?pacote=30"><span class="pkg-n">30 créditos</span><span class="pkg-p">R$ 1.140,00</span><span class="pkg-e">R$ 38,00/crédito</span><span class="pkg-b">Escolher</span></a>
-        <a class="pkg" data-buy="50" href="/montar/?pacote=50"><span class="pkg-n">50 créditos</span><span class="pkg-p">R$ 1.700,00</span><span class="pkg-e">R$ 34,00/crédito</span><span class="pkg-b">Escolher</span></a>
-        <a class="pkg best" data-buy="100" href="/montar/?pacote=100"><span class="pkg-tag">MAIS VANTAJOSO</span><span class="pkg-n">100 créditos</span><span class="pkg-p">R$ 3.000,00</span><span class="pkg-e">R$ 30,00/crédito</span><span class="pkg-b">Escolher</span></a>
-      </div>
-      <ul aria-label="Compra segura" style="list-style:none;margin:4px 0 0;padding:14px 16px;display:grid;gap:10px;font-size:14px;color:#B4BDCB;border:1px solid #263042;border-radius:8px"><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Pagamento seguro pelo Mercado Pago</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Pix ou cartão de crédito</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Créditos na sua conta logo após a aprovação</span></li><li style="display:flex;align-items:center;gap:10px;text-align:left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>7 dias para desistir dos créditos não usados</span></li></ul>
-    </div>
-  </div>
+<section class="faixa fim comfundo">
+  <div class="fundo" aria-hidden="true"><div class="raias"><div class="raia"><video src="/midia/fundo/quintal2.mp4" poster="/midia/fundo/quintal2.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/provas.mp4" poster="/midia/fundo/provas.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/polus.mp4" poster="/midia/fundo/polus.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/desafio.mp4" poster="/midia/fundo/desafio.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/eixao.mp4" poster="/midia/fundo/eixao.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div></div></div>
+  <div><h2>Já tem um vídeo gravado?</h2><p class="sub">Escolha a edição, envie o arquivo e receba pronto em até 48 horas.</p><a class="btn" href="/montar/" data-montar>Montar meu vídeo</a></div>
+  <dl>
+    <div><dt>E-mail</dt><dd><a href="mailto:suporte@profissionaledit.com">suporte@profissionaledit.com</a></dd></div>
+  </dl>
+  <button class="pausa" type="button" aria-label="Pausar vídeos de fundo"><svg class="pa" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><svg class="ir" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg></button>
 </section>
+</main>
+<footer><span style="margin-right:auto">Profissional Edit. Este site não é afiliado ao Facebook nem à Meta Platforms, Inc.</span><a class="elo" href="/termos/">Termos de uso</a><a class="elo" href="/privacidade/">Privacidade</a></footer>
 
-<section class="band" data-tela="Dúvidas" style="border-bottom:0">
-<div class="wrap sec faq" style="display:flex;flex-direction:column;gap:28px">
-  <div class="stack">
-    <span class="eyebrow">05 / Dúvidas</span>
-    <h2>Perguntas frequentes</h2>
-  </div>
-  <div class="stack">
-    <details><summary>Como funcionam os créditos?</summary><p>Um vídeo curto (até 1 minuto final, gravado em até 6 minutos) usa 1 crédito. Vídeos maiores e adicionais como B-roll, legendas dinâmicas ou motion usam créditos extras, e o pedido mostra o total antes de você enviar. Os créditos ficam na sua conta por 6 meses.</p></details>
-    <details><summary>Como envio o vídeo?</summary><p>Na sua conta, toque em "Enviar novo vídeo", escolha o formato, escreva como quer a edição e suba o arquivo. Funciona no celular e no computador. O vídeo pronto aparece na mesma conta para baixar.</p></details>
-    <details><summary>Preciso criar conta?</summary><p>Sim, leva um minuto: e-mail e senha, com um código no e-mail só para confirmar no primeiro acesso. É na conta que ficam seus créditos, seus vídeos e os recibos das compras.</p></details>
-    <details><summary>Qual o tamanho máximo do vídeo?</summary><p>Depende do tipo: o vídeo curto aceita até 6 minutos de gravação e 3 GB; o médio, até 15 minutos e 6 GB; YouTube, até 30 minutos e 10 GB; podcast, até 60 minutos e 20 GB. MP4, MOV ou WEBM. Se puder, grave em 1080p.</p></details>
-    <details><summary>Em quanto tempo recebo?</summary><p>Em até 48 horas depois do envio. A IA faz a edição e uma pessoa da equipe revisa antes de liberar. Avisamos no seu WhatsApp quando ficar pronto.</p></details>
-    <details><summary>Preciso instalar algum programa?</summary><p>Não. Você só grava, envia pelo site e baixa o vídeo editado.</p></details>
-    <details><summary>Meu vídeo fica guardado com vocês?</summary><p>Não. O vídeo enviado e o vídeo editado são apagados automaticamente 7 dias depois e são usados só para fazer a sua edição.</p></details>
-    <details><summary>E se eu não gostar?</summary><p>Fale com a gente pelo WhatsApp ou por suporte@profissionaledit.com. E você tem 7 dias a partir da compra para desistir: devolvemos o valor dos créditos que ainda não foram usados.</p></details>
-  </div>
-  <a class="btn" href="#oferta" style="align-self:center;margin-top:12px">Ver pacotes</a>
-</div>
-</section>
-
-<footer>
-  <div class="wrap stack" style="gap:10px">
-    <span>Profissional Edit · Suporte: suporte@profissionaledit.com</span>
-    <span>Este site não é afiliado ao Facebook nem à Meta Platforms, Inc.</span>
-    <span><a href="/termos/">Termos de uso</a> · <a href="/privacidade/">Política de privacidade</a></span>
-  </div>
-</footer>
-</div>
-
-<div class="sticky">
-  <div><span class="mono note">a partir de</span> <strong class="disp" style="font-size:22px" data-a-partir>R$ 30,00</strong> <span class="mono note">/crédito</span></div>
-  <a class="btn" href="/montar/" data-montar>Montar meu vídeo</a>
-</div>
+<dialog id="player" aria-label="Vídeo"><div><span id="nome"></span><button type="button" id="fechar">Fechar</button></div><video controls playsinline></video></dialog>
 
 <script>
 window.LP_COPY = {
-  'geral':      { h1a: 'Seus vídeos editados,', h1b: 'do jeito da sua marca.', sub: 'Você envia o material. Escolhe o estilo. A Profissional Edit entrega o vídeo pronto. Cortes, legendas, B-rolls, tela dividida, motion e muito mais, com IA e revisão humana.' },
   'jump-cut':   { h1a: 'Jump cut pronto.', h1b: 'Sem cortar na mão.', sub: 'O corte que você viu no vídeo, feito no seu: a IA tira as pausas, a equipe revisa e você recebe pronto em até 48 horas. Cenário, iluminação e efeitos sonoros inclusos.' },
   'cenario':    { h1a: 'Cenário suavizado ou marcado.', h1b: 'Do jeito que o vídeo pede.', sub: 'O efeito de cenário que você viu no vídeo, aplicado no seu, junto com jump cut, iluminação e efeitos sonoros. Revisado pela equipe e pronto em até 48 horas.' },
   'iluminacao': { h1a: 'Iluminação ajustada.', h1b: 'Sem abrir painel de cor.', sub: 'O ajuste de luz que você viu no vídeo, feito no seu, junto com jump cut, efeitos de cenário e efeitos sonoros. Revisado pela equipe e pronto em até 48 horas.' },
@@ -362,8 +296,152 @@ window.LP_COPY = {
 <script src="/assets/config.js"></script>
 <script src="/assets/lp.js"></script>
 <script src="/assets/montagem.js"></script>
-<script src="/assets/previa.js"></script>
-<script src="/assets/carrossel.js"></script>
-<script src="/assets/telas.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const br=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}), cr=n=>(n/100).toLocaleString('pt-BR');
+
+const VID=[
+ ['c2','c2','SporTickets','0:34','Anúncio com corridas lado a lado e notificações que se acumulam.'],
+ ['doddle','doddle','Doddle','0:48','Tela dividida com comparação lado a lado e checklist no fim.'],
+ ['eixao','eixao','SporTickets','0:49','Quiz na rua com placar na tela e quem é a pessoa da foto.'],
+ ['kr','kr','KR Marketing Solutions','1:26','Imagens das provas em cima, explicação embaixo.'],
+ ['polus','polus','Polus','0:19','O painel do sistema aparece no ritmo da fala.'],
+ ['st','st8bits','SporTickets','0:48','Desafio na rua com fotos, prêmio na tela e abertura em 8 bits.'],
+ ['c4','c4','SporTickets','0:27','Anúncio com cenas de prova, medalhas e números na tela.'],
+ ['q3','q3','Quintal','1:20','O texto da lei na tela e quem fala em uma janela.'],
+ ['c1','c1','SporTickets','0:29','Anúncio com lotes que esgotam na tela e placar de resultados.'],
+ ['q2','q2','Quintal','1:32','Uma ilustração animada para cada ideia.'],
+ ['c3','c3','SporTickets','0:17','Título atrás da pessoa e página do Instagram montada na tela.'],
+ ['q1','q1','Quintal','1:12','Legenda dinâmica e lista que vai sendo marcada.'],
+ ['c5','c5','SporTickets','0:19','Lista de serviços, perfil e parceiros animados em tela cheia.']];
+$('fila').innerHTML=VID.map(([l,v,n,t,d],i)=>`<button type="button" data-i="${i}" aria-label="Assistir: ${n}. ${d}"><span class="tela"><video src="/midia/l/${l}.mp4" poster="/midia/p/${l}.jpg" muted loop playsinline preload="none"></video><i><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 2v16l13-8z"/></svg></i></span><strong>${n}<time>${t}</time></strong><small>${d}</small></button>`).join('');
+
+const roda=v=>{if(!calmo)v.play().catch(()=>{})};
+const olho=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?roda(e.target):e.target.pause()),{threshold:.35});
+document.querySelectorAll('#fila video').forEach(v=>olho.observe(v));
+
+const passo=d=>$('fila').scrollBy({left:d*($('fila').firstElementChild.offsetWidth+20)*2,behavior:calmo?'auto':'smooth'});
+$('ant').onclick=()=>passo(-1); $('prox').onclick=()=>passo(1);
+$('fila').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();passo(d)}};
+
+/* arrastar com o mouse; no celular a rolagem com o dedo já é nativa */
+{const F=$('fila');let x0=null,s0=0,andou=false;
+ F.ondragstart=e=>e.preventDefault();
+ F.addEventListener('pointerdown',e=>{andou=false;if(e.pointerType==='mouse'&&e.button===0){x0=e.clientX;s0=F.scrollLeft}});
+ addEventListener('pointermove',e=>{if(x0===null)return;const d=e.clientX-x0;if(!andou&&Math.abs(d)<6)return;andou=true;F.classList.add('puxa');F.scrollLeft=s0-d});
+ const solta=e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(!andou)return;F.classList.remove('puxa');
+  const w=F.firstElementChild.offsetWidth+20,n=Math.round((s0-d)/w+(Math.abs(d)>40&&Math.abs(d)<w/2?-Math.sign(d)*.5:0));F.scrollTo({left:s0-d,behavior:'instant'});F.scrollTo({left:n*w,behavior:calmo?'auto':'smooth'})};
+ addEventListener('pointerup',solta);addEventListener('pointercancel',solta);
+ F.addEventListener('click',e=>{if(andou){e.stopPropagation();e.preventDefault();andou=false}},true)}
+
+const P=$('player'), pv=P.querySelector('video');
+$('fila').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=VID[b.dataset.i];calar();$('nome').textContent=x[2];pv.src='/midia/v/'+x[1]+'.mp4';P.showModal();pv.play().catch(()=>{})};
+$('fechar').onclick=()=>P.close(); P.onclick=e=>{if(e.target===P)P.close()}; P.onclose=()=>{pv.pause();pv.removeAttribute('src');pv.load()};
+
+/* fundo: só toca na tela, depois que a página carregou, e respeita a pausa do visitante */
+let parado=calmo||!!navigator.connection?.saveData; const nofundo=new Set();
+const fundos=[...document.querySelectorAll('.raia video')], toca=v=>v.play().catch(()=>{});
+const estado=()=>document.querySelectorAll('.comfundo').forEach(s=>{s.classList.toggle('parado',parado);s.querySelector('.pausa').setAttribute('aria-label',parado?'Tocar vídeos de fundo':'Pausar vídeos de fundo')});
+const of=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:on})=>{if(on){nofundo.add(v);if(!parado)toca(v)}else{nofundo.delete(v);v.pause()}}));
+const liga=()=>fundos.forEach(v=>of.observe(v));
+document.readyState==='complete'?liga():addEventListener('load',liga);
+document.querySelectorAll('.pausa').forEach(b=>b.onclick=()=>{parado=!parado;estado();nofundo.forEach(v=>parado?v.pause():toca(v))}); estado();
+
+/* antes e depois: um vídeo só, com as duas metades lado a lado, para nunca sair de sincronia */
+const f=$('fonte'), ca=$('antes').getContext('2d'), cd=$('depois').getContext('2d');
+const pinta=o=>{ca.drawImage(o,0,0,540,960,0,0,540,960);cd.drawImage(o,540,0,540,960,0,0,540,960)};
+const capa=new Image();capa.onload=()=>{if(f.readyState<2||f.paused)pinta(capa)};capa.src='/midia/p/compara.jpg';
+const laco=()=>{if(f.readyState>1&&!f.paused)pinta(f);f.requestVideoFrameCallback?f.requestVideoFrameCallback(laco):requestAnimationFrame(laco)};laco();
+const vis=new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!calmo||!f.muted)f.play().catch(()=>{})}else{f.pause();calar()}},{threshold:.1});vis.observe($('depois'));
+function calar(){f.muted=true;$('som').textContent='Ouvir';$('som').setAttribute('aria-pressed','false');if(calmo)f.pause()}
+$('som').onclick=()=>{if(f.muted){f.muted=false;f.currentTime=0;f.play().catch(calar);$('som').textContent='Tirar o som';$('som').setAttribute('aria-pressed','true')}else calar()};
+
+/* conta em centésimos de crédito, com a tabela do site atual.
+   regra de cada grupo: 'um' soma uma vez, 'tres' cobra um bloco a cada 3, 'cada' soma sempre */
+const GRUPOS=[
+ {n:'Montagem e legenda',t:'Cada um soma o seu valor',f:[
+  ['tela','doddle','Tela dividida','Quem fala embaixo, imagem ou animação em cima.',40,'tela'],
+  ['janela','q3','Janela','Quem fala aparece pequeno sobre a tela.',25],
+  ['verde','f-verde','Tela verde','A pessoa recortada sobre outro fundo.',40,'tela'],
+  ['apoio','broll','Imagens de apoio','Até 7 fotos ou vídeos que você manda.',30],
+  ['legenda','legenda','Legenda dinâmica','A palavra importante ganha cor na hora em que é dita.',30]]},
+ {n:'Cards animados',t:'Até 3 por +0,7 crédito',b:70,f:[
+  ['cards','q1','Cards e checklist','Lista que vai sendo marcada, oferta ou dados.'],
+  ['orbit','f-orbit','Orbit','Fotos girando em volta de quem fala.'],
+  ['painel','f-painel','Painel de app','Um aplicativo funcionando na parte de cima.'],
+  ['grafico','f-grafico','Gráfico crescendo','A linha sobe atrás da pessoa.'],
+  ['recua','f-recua','Câmera recua','O vídeo vira uma janela dentro de outra tela.'],
+  ['linha','f-linha','Linha do tempo','As etapas passam na ordem da fala.']]},
+ {n:'Motion leve',t:'Até 3 por +0,5 crédito',b:50,f:[
+  ['titulos','titulos','Títulos animados','Um título ou tarja entra junto com a fala.'],
+  ['palavras','f-palavras','Zoom com palavras','Zoom lento com palavras grandes.'],
+  ['atravessa','f-atravessa','Zoom que atravessa','A câmera passa de uma cena para a outra.'],
+  ['matchcut','f-matchcut','Match-cut','A palavra fica parada enquanto as páginas trocam.'],
+  ['glitch','f-glitch','Glitch','Uma falha rápida de imagem marca a virada.'],
+  ['gigante','f-gigante','Legenda gigante','A frase toma conta da tela.']]},
+ {n:'Motion intermediário',t:'+1,1 crédito cada',f:[
+  ['parede','f-parede','Parede de vídeos','Vários vídeos enchem a parede atrás.',110],
+  ['moldura','f-moldura','Moldura quebrada','A pessoa sai para fora do celular.',110],
+  ['manchetes','f-manchetes','Parede de manchetes','Manchetes se acumulam atrás de quem fala.',110],
+  ['papel','f-papel','Papel recortado','Recorte de papel com letras coladas.',110],
+  ['doodle','f-doodle','Doodle','Contorno e rabiscos feitos à mão.',110],
+  ['capa','f-capa','Capa de revista','Um título gigante atrás da cabeça.',110],
+  ['vidro','f-vidro','Palavra de vidro','Palavra transparente em 3D atrás da pessoa.',110],
+  ['holofote','f-holofote','Holofote','Fundo escuro e luz só em quem fala.',110],
+  ['animacao','st','Animação sob medida','Uma sequência criada para o seu tema.',110]]}];
+let PAC=(window.LP_CONFIG?.pacotes||[]).map(p=>[p.creditos,p.preco,p.id]);
+$('grupos').innerHTML=GRUPOS.map((g,i)=>`<div class="grupo"><div><h3>${g.n}</h3><span>${g.t}</span></div><div class="grade">${g.f.map(([id,v,n,d,c],k)=>`<label class="fmt"><input type="checkbox" id="op-${id}" data-g="${i}" data-k="${k}"${id==='tela'?' checked':''}><span class="tela"><video src="/midia/l/${v}.mp4" poster="/midia/p/${v}.jpg" muted playsinline preload="none"></video></span><b>${n}</b><small>${d}</small>${c&&c<110?`<em>+${cr(c)} crédito</em>`:''}</label>`).join('')}</div></div>`).join('');
+const pacs=()=>$('pacs').innerHTML=PAC.map(([q,p])=>`<label class="pac"><input type="radio" name="pac" id="pac-${q}" value="${q}"${q==10?' checked':''}><b>${q} crédito${q>1?'s':''}</b><b>R$ ${p.toLocaleString('pt-BR')}</b><span></span></label>`).join('');
+pacs();
+
+/* cada exemplo toca, espera um pouco e recomeça, só enquanto está na tela */
+const ve=new Set(), vigia=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:on})=>{if(on){ve.add(v);roda(v)}else{ve.delete(v);v.pause()}}),{threshold:.35});
+document.querySelectorAll('.fmt video').forEach(v=>{v.onended=()=>setTimeout(()=>ve.has(v)&&roda(v),700);vigia.observe(v)});
+
+/* o link leva a origem do anúncio (?v= e UTMs), do mesmo jeito que assets/lp.js */
+const destino=id=>{const u=new URL(document.querySelector('a[data-montar]').href);u.searchParams.set('pacote',id);return u.pathname+u.search};
+
+/* cada formato desta página, no nome que o pedido usa (src/lib/catalogo.js) */
+const NOPEDIDO={tela:'tela',verde:'tela',janela:'pip',apoio:'broll',legenda:'legendas'}, DOGRUPO=['', 'cards','motion_leve','motion_inter'];
+const escolha=()=>{
+ const ad={},nomes=[];
+ GRUPOS.forEach((g,i)=>{const m=[...document.querySelectorAll(`#grupos input[data-g="${i}"]:checked`)].map(e=>g.f[e.dataset.k]);
+  nomes.push(...m.map(f=>f[2]));
+  if(!i)m.forEach(f=>ad[NOPEDIDO[f[0]]]=1); else if(m.length)ad[DOGRUPO[i]]=g.b?Math.ceil(m.length/3):m.length});
+ return {ad,nomes}};
+$('ir').addEventListener('click',()=>{
+ const M=window.PEMontagem,{ad,nomes}=escolha(),q=+document.querySelector('[name=pac]:checked').value,p=PAC.find(x=>x[0]===q);
+ M.salvar({...M.padrao(),...M.ler(),tipo:'curto',minutosExtras:0,modelo:'',adicionais:ad});
+ M.salvarFormatos(nomes);
+ window.LP_TRACK?.('AddToCart',{value:p[1],currency:'BRL',content_name:'Profissional Edit',num_items:q})});
+
+const conta=()=>{
+ const it=[['Corte, legenda simples e áudio',100]], nomes=[];
+ GRUPOS.forEach((g,i)=>{
+  const m=[...document.querySelectorAll(`#grupos input[data-g="${i}"]:checked`)].map(e=>g.f[e.dataset.k]); nomes.push(...m.map(f=>f[2]));
+  if(g.b){for(let k=0;k<m.length;k+=3)it.push([m.slice(k,k+3).map(f=>f[2]).join(', '),g.b])}
+  else{const vis={};m.forEach(f=>{const j=f[5]&&vis[f[5]];if(j)j[0]+=', '+f[2];else{const x=[f[2],f[4]];it.push(x);if(f[5])vis[f[5]]=x}})}});
+ const t=it.reduce((s,x)=>s+x[1],0), q=+document.querySelector('[name=pac]:checked').value, p=PAC.find(x=>x[0]===q)[1], cabe=q*100>=t, pl=t>=200?'s':'';
+ document.querySelectorAll('.pac').forEach((l,i)=>{const n=Math.floor(PAC[i][0]*100/t);l.lastElementChild.textContent=n?`rende ${n} vídeo${n>1?'s':''} como este`:'só cobre corte e legenda'});
+ const val=cabe?'R$ '+br(p/q*t/100):'Não cobre';
+ $('valor').textContent=val; $('bvalor').innerHTML=cabe?val+' <small>por vídeo</small>':cr(t)+' <small>crédito'+pl+'</small>';
+ $('bitens').textContent=nomes.length?nomes.join(', '):'Só corte, legenda simples e áudio';
+ $('resumo').textContent=cabe?`por vídeo no pacote de ${q}, usando ${cr(t)} crédito${pl}`:`Este vídeo usa ${cr(t)} crédito${pl}. Escolha um pacote maior ou tire algum formato.`;
+ $('itens').innerHTML=it.map(([n,c],i)=>`<li><span>${n}</span><b>${i?'+':''}${cr(c)}</b></li>`).join('');
+ $('ir').href=destino(PAC.find(x=>x[0]===q)[2])};
+$('grupos').onchange=conta; $('pacs').onchange=conta; conta();
+fetch('/api/pacotes').then(r=>r.ok?r.json():null).then(d=>{
+ if(!d)return;
+ const custo=id=>d.catalogo?.adicionais.find(a=>a.id===id)?.custo;
+ GRUPOS.forEach((g,i)=>{if(!i)g.f.forEach(f=>f[4]=custo(NOPEDIDO[f[0]])??f[4]);else if(g.b)g.b=custo(DOGRUPO[i])??g.b;else g.f.forEach(f=>f[4]=custo(DOGRUPO[i])??f[4])});
+ document.querySelectorAll('#grupos input').forEach(e=>{const g=GRUPOS[e.dataset.g],em=e.closest('label').querySelector('em');if(em)em.textContent=`+${cr(g.f[e.dataset.k][4])} crédito`});
+ [1,2,3].forEach(i=>{const g=GRUPOS[i],t=document.querySelectorAll('.grupo>div:first-child span')[i];t.textContent=g.b?`Até 3 por +${cr(g.b)} crédito`:`+${cr(g.f[0][4])} crédito cada`});
+ if(d.pacotes?.length){const q=+document.querySelector('[name=pac]:checked').value;PAC=d.pacotes.map(p=>[p.creditos,p.preco,p.id]);pacs();
+  const s=$('pac-'+q)||document.querySelector('[name=pac]');s.checked=true;
+  const dez=PAC.find(p=>p[0]===10);if(dez){const v=dez[1]/10;$('apartir').textContent='R$ '+(Number.isInteger(v)?v:br(v))}}
+ conta()}).catch(()=>{});
+}
+</script>
 </body>
 </html>

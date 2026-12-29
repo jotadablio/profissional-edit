@@ -2,7 +2,7 @@
 
 O site virou um sistema de compra de serviço:
 
-- **Página inicial C** em `/` (vídeos reais no fundo, antes e depois, catálogo de formatos com preço), mais as landings **A** em `/a/` e **B** em `/b/`, com título adaptável ao anúncio (`?v=`) e os pacotes de créditos.
+- **Landing A** em `/` e **B** em `/b/`, com título adaptável ao anúncio (`?v=`) e os pacotes de créditos.
 - **Contas sem senha:** o cliente entra com o e-mail e um código de 6 dígitos (`/entrar/`).
 - **Créditos (planilha de precificação):** avulso R$ 59 e pacotes de 10 (R$ 490), 20 (R$ 860), 30 (R$ 1.140), 50 (R$ 1.700) e 100 (R$ 3.000), pelo Mercado Pago. Validade de 6 meses.
 - **Pedido guiado:** tipo de vídeo (curto 1 crédito, médio 3, YouTube 10, podcast 20), minutos extras, adicionais em créditos fracionados (PiP, B-roll, legendas dinâmicas, tela dividida, motion, cards, consultoria), personalização (formato, fonte, cor, chamada) e arquivos extras. O total aparece antes de enviar e o servidor recalcula.
@@ -19,11 +19,10 @@ Hospedagem: Cloudflare Workers (grátis), com D1 (banco de dados) e R2 (vídeos)
 
 ```
 public/
-  c/index.html               opção C: a página inicial atual, com vídeos reais
-  midia/                     vídeos da opção C: fundo/ (raias), l/ (trechos em loop), p/ (capas), v/ (vídeos completos)
-  a/index.html               opção A da página de vendas
+  a/index.html               opção A: a página inicial, com vídeos reais no fundo, antes e depois e catálogo de formatos
+  midia/                     vídeos da opção A: fundo/ (raias), l/ (trechos em loop), p/ (capas), v/ (vídeos completos)
   b/index.html               opção B: mesma identidade (preto, verde e branco), outra estrutura e outro texto
-  _redirects                 qual opção (A, B ou C) aparece na página inicial: uma linha
+  _redirects                 qual opção (A ou B) aparece na página inicial: uma linha
   montar/                    monta o vídeo (formato, tipo, adicionais, fonte, cor), prévia, total de créditos e pacote recomendado
   entrar/                    criar conta (e-mail + senha, código só no 1º acesso), entrar com senha, esqueci a senha
   conta/                     área do cliente;  conta/novo/ envio do vídeo;  conta/recibo/ recibo imprimível
@@ -74,7 +73,13 @@ wrangler.jsonc               configuração e valores públicos
 - Marca da Opção 1 do manual ("O corte"): `public/assets/simbolo.svg`, no tema Neon (preto, verde e branco) em todas as páginas, inclusive na opção B. Os ícones (favicon, apple-touch, icon-512) saem do mesmo desenho. Se a votação escolher a Opção 2, troque esses arquivos e a animação.
 - `public/assets/splash.js`: abertura com a animação da marca (o losango entra, a lâmina corta, as metades saltam, surge o nome e a logo vai para o cabeçalho). Aparece uma vez por sessão nas opções A e B e na conta logo depois do login. Toque ou tecla pula; quem pede menos movimento no celular não vê. Para ver de novo: `?splash=1`; para não ver: `?nosplash`.
 
-## Vídeos de exemplo do carrossel
+## Vídeos da opção A
+
+- Tudo está em `public/a/index.html`. A lista `VID` é o carrossel "Vídeos que a gente editou"; `GRUPOS` são os formatos.
+- Para trocar um vídeo de fundo, use um MP4 (432x768, sem som, 6 a 9 segundos) e um JPG de mesmo nome em `public/midia/fundo/`. O navegador guarda os vídeos por 1 dia; com um nome novo a troca aparece na hora.
+- Preços e pacotes vêm de `/api/pacotes`. O botão "Montar este vídeo" salva os formatos e o cliente continua em `/montar/`.
+
+## Vídeos de exemplo dos modelos (/montar/ e opção B)
 
 1. Exporte cada exemplo em MP4 (H.264, sem áudio ou com áudio, 720p, 10 a 20 segundos, até ~8 MB; o limite da Cloudflare é 25 MB por arquivo) e uma capa .jpg do primeiro quadro.
 2. Salve em `public/modelos/` (ex.: `reels-dinamico.mp4` e `reels-dinamico.jpg`).
@@ -129,16 +134,9 @@ wrangler.jsonc               configuração e valores públicos
 - Pixel do Meta em `public/assets/config.js`.
 - Automação da edição com a API do Claude (fase 2).
 
-## Opção C (página inicial)
-
-- Todo o conteúdo está em `public/c/index.html`. A lista `VID` é o carrossel "Vídeos que a gente editou"; `GRUPOS` são os formatos.
-- Para trocar um vídeo de fundo, substitua o MP4 (432x768, sem som, 6 a 9 segundos) e o JPG de mesmo nome em `public/midia/fundo/`. Use um nome novo se quiser que apareça na hora: o navegador guarda os vídeos por 1 dia.
-- Preços e pacotes vêm de `/api/pacotes`. O botão "Montar este vídeo" salva os formatos e o cliente continua em `/montar/`.
-- Vendas vindas dela aparecem como `c/...` no painel.
-
 ## Opções A e B da página de vendas
 
-- Links para anúncios: `https://profissionaledit.com/a/` e `https://profissionaledit.com/b/`. A página inicial mostra a opção escolhida em `public/_redirects` (troque `/c/` por `/a/` ou `/b/` na linha `/  /c/  200`).
-- Em **/admin/ > Vendas**, a coluna Página mostra de qual opção (e de qual vídeo do anúncio) veio cada venda. O `src` (a, b ou c), o `v` (vídeo do anúncio) e as UTMs seguem até a compra.
-- As duas usam a mesma identidade. A A tem hero em duas colunas e seções 01 a 05; a B é centralizada, com faixa no topo, vídeo de demonstração e texto mais curto.
-- Rolagem: no computador cada seção ocupa a tela e uma rolada (ou seta, Page Down, espaço) leva à próxima, com bolinhas de navegação à direita. Seções marcadas com `data-tela="Nome"`. No celular a rolagem é livre, com encaixe suave no começo de cada seção.
+- Links para anúncios: `https://profissionaledit.com/a/` e `https://profissionaledit.com/b/`. A página inicial mostra a opção escolhida em `public/_redirects` (troque `/a/` por `/b/` na linha `/  /a/  200`).
+- Em **/admin/ > Vendas**, a coluna Página mostra de qual opção (e de qual vídeo do anúncio) veio cada venda. O `src` (a ou b), o `v` (vídeo do anúncio) e as UTMs seguem até a compra.
+- As duas usam a mesma identidade. A A tem vídeos reais no fundo, antes e depois e a escolha de formatos com preço; a B é centralizada, com faixa no topo, vídeo de demonstração e texto mais curto.
+- Rolagem: na A é normal. Na B, no computador, cada seção ocupa a tela e uma rolada (ou seta, Page Down, espaço) leva à próxima, com bolinhas de navegação à direita. Seções marcadas com `data-tela="Nome"`. No celular a rolagem é livre, com encaixe suave no começo de cada seção.

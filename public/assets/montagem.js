@@ -86,7 +86,7 @@
     } catch (e) { /* nada salvo */ }
     return null;
   }
-  // Formatos escolhidos pelo nome na página inicial C (ex.: "Orbit"). O pedido só guarda a categoria
+  // Formatos escolhidos pelo nome na opção A (ex.: "Orbit"). O pedido só guarda a categoria
   // ("Cards animados"), então os nomes seguem como sugestão de texto em /conta/novo/.
   function salvarFormatos(nomes) { try { localStorage.setItem(CHAVE + '_formatos', JSON.stringify({ nomes: nomes, em: Date.now() })); } catch (e) { /* modo privado */ } }
   function lerFormatos() {
