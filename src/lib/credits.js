@@ -12,10 +12,10 @@ export function packages(env = {}) {
 }
 
 // Compra da quantidade exata: a partir de quantos centésimos de crédito ela é oferecida.
-export const EXATO_MIN = 1000;
+export const EXATO_MIN = 100;
 
 // Pacote sob medida (ex.: 12,3 créditos). O valor por crédito é o do maior pacote já alcançado:
-// de 10 a menos de 20 vale o unitário do pacote de 10, de 20 a menos de 30 o do de 20, e assim por diante.
+// de 1 a menos de 10 vale o avulso, de 10 a menos de 20 vale o unitário do pacote de 10, de 20 a menos de 30 o do de 20, e assim por diante.
 // Mesma regra em public/assets/montagem.js -> exato(). Devolve null se a quantidade não vale.
 export function exactPackage(env, raw) {
   if (!/^\d{1,3}(\.\d{1,2})?$/.test(String(raw || ''))) return null;

@@ -138,9 +138,9 @@ assert.equal(pref.metadata.utm_campaign, 'teste');
 assert.equal(pref.back_urls.success, `https://site.com/conta/?compra=${compraId}`);
 // quantidade exata: valor por crédito do maior pacote já alcançado
 const exato = async (n) => { const r = await call('/api/checkout?pacote=exato&creditos=' + n, { headers: bia }); return r.status === 303 ? JSON.parse(calls.at(-1).opts.body).items[0] : r.status; };
-for (const [n, preco] of [['12.3', 602.7], ['19.99', 979.51], ['20.5', 881.5], ['35', 1330], ['64.4', 2189.6], ['120', 3588]]) assert.equal((await exato(n)).unit_price, preco, n);
+for (const [n, preco] of [['1.7', 100.3], ['4', 236], ['9.99', 589.41], ['12.3', 602.7], ['19.99', 979.51], ['20.5', 881.5], ['35', 1330], ['64.4', 2189.6], ['120', 3588]]) assert.equal((await exato(n)).unit_price, preco, n);
 assert.equal((await exato('12.3')).title, 'Profissional Edit · 12,3 créditos de edição de vídeo');
-for (const n of ['', '0', '9.99', '-12', '12,3', '1e2', '12.345', 'abc', '99999']) assert.equal(await exato(n), 400, 'recusa ' + n);
+for (const n of ['', '0', '0.99', '-12', '12,3', '1e2', '12.345', 'abc', '99999']) assert.equal(await exato(n), 400, 'recusa ' + n);
 assert.equal(ENV.DB._sql.prepare("SELECT creditos FROM compras WHERE pacote = 'exato' AND valor = 602.7").get().creditos, 1230);
 console.log('ok  quantidade exata de créditos');
 console.log('ok  checkout exige login, volta depois do login e cria a preferência do pacote certo');

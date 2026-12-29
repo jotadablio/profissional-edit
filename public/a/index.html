@@ -447,7 +447,7 @@ const conta=()=>{
  const cabe=cobre(compra), val=cabe?'R$ '+br(compra.preco/compra.creditos*t/100):'Não cobre';
  $('valor').textContent=val; $('bvalor').innerHTML=cabe?val+' <small>por vídeo</small>':cr(t)+' <small>crédito'+pl+'</small>';
  $('bitens').textContent=`Até ${min} min, `+(nomes.length?nomes.join(', '):'só corte, legenda simples e áudio');
- $('resumo').textContent=!cabe?`Este vídeo usa ${cr(t)} crédito${pl}. Tire algum formato.`:compra===ex?`por este vídeo, comprando exatamente ${cr(t)} créditos`:`por vídeo no pacote de ${compra.creditos}, usando ${cr(t)} crédito${pl}`;
+ $('resumo').textContent=!cabe?`Este vídeo usa ${cr(t)} crédito${pl}. Tire algum formato.`:compra===ex?`por este vídeo, comprando exatamente ${cr(t)} crédito${pl}`:`por vídeo no pacote de ${compra.creditos}, usando ${cr(t)} crédito${pl}`;
  $('tempo').textContent=`Conta para vídeo pronto de até ${min} minuto${min>1?'s':''}. Cada formato conta uma vez. Na próxima tela você escolhe quantas vezes usar e pode somar minutos.`;
  $('itens').innerHTML=it.map(([n,c],i)=>`<li><span>${n}</span><b>${i?'+':''}${cr(c)}</b></li>`).join('');
  $('ir').href=destino(compra.id)};
