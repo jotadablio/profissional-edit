@@ -209,7 +209,7 @@ th{font:500 11px 'JetBrains Mono',monospace;color:var(--dim);text-transform:uppe
   // nota da compra = "<página>/<vídeo do anúncio>", ex.: "b/jump-cut"
   function pagina(nota) {
     var p = String(nota || '').split('/');
-    var nome = { a: 'Opção A', b: 'Opção B', montar: 'Montagem' }[p[0]] || p[0] || '—';
+    var nome = { a: 'Opção A', b: 'Opção B', c: 'Página nova (C)', montar: 'Montagem' }[p[0]] || p[0] || '—';
     return p[1] && p[1] !== 'geral' ? nome + ' · ' + p[1] : nome;
   }
 

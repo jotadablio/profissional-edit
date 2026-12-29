@@ -66,6 +66,7 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px}
 .setas button:hover{border-color:var(--ink)}
 .setas svg{width:22px}
 #fila{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px max(24px,calc((100vw - 1180px)/2)) 12px;margin-inline:calc(-1*max(24px,calc((100vw - 1180px)/2)));scroll-padding-inline:max(24px,calc((100vw - 1180px)/2));scrollbar-width:thin}
+#fila.puxa{scroll-snap-type:none;cursor:grabbing;user-select:none}
 #fila button{flex:0 0 clamp(216px,22vw,276px);scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;display:block}
 .tela{position:relative;display:block;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#10151e}
 .tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -323,6 +324,16 @@ document.querySelectorAll('#fila video').forEach(v=>olho.observe(v));
 const passo=d=>$('fila').scrollBy({left:d*($('fila').firstElementChild.offsetWidth+20)*2,behavior:calmo?'auto':'smooth'});
 $('ant').onclick=()=>passo(-1); $('prox').onclick=()=>passo(1);
 $('fila').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();passo(d)}};
+
+/* arrastar com o mouse; no celular a rolagem com o dedo já é nativa */
+{const F=$('fila');let x0=null,s0=0,andou=false;
+ F.ondragstart=e=>e.preventDefault();
+ F.addEventListener('pointerdown',e=>{andou=false;if(e.pointerType==='mouse'&&e.button===0){x0=e.clientX;s0=F.scrollLeft}});
+ addEventListener('pointermove',e=>{if(x0===null)return;const d=e.clientX-x0;if(!andou&&Math.abs(d)<6)return;andou=true;F.classList.add('puxa');F.scrollLeft=s0-d});
+ const solta=e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(!andou)return;F.classList.remove('puxa');
+  const w=F.firstElementChild.offsetWidth+20,n=Math.round((s0-d)/w+(Math.abs(d)>40&&Math.abs(d)<w/2?-Math.sign(d)*.5:0));F.scrollTo({left:s0-d,behavior:'instant'});F.scrollTo({left:n*w,behavior:calmo?'auto':'smooth'})};
+ addEventListener('pointerup',solta);addEventListener('pointercancel',solta);
+ F.addEventListener('click',e=>{if(andou){e.stopPropagation();e.preventDefault();andou=false}},true)}
 
 const P=$('player'), pv=P.querySelector('video');
 $('fila').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=VID[b.dataset.i];calar();$('nome').textContent=x[2];pv.src='/midia/v/'+x[1]+'.mp4';P.showModal();pv.play().catch(()=>{})};
