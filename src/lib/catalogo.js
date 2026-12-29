@@ -14,7 +14,7 @@ export const MINUTO_EXTRA = { custo: 100, brutoMin: 3, max: 10 };
 
 // Grupos em que os adicionais aparecem (abas da montagem e da página inicial).
 export const GRUPOS = [
-  { id: 'montagem', nome: 'Montagem e legenda', resumo: 'Tela dividida, janela, imagens e legenda' },
+  { id: 'montagem', nome: 'Montagem e legenda', resumo: 'Tela dividida, tela verde, gravação de tela, imagens e legenda' },
   { id: 'cards', nome: 'Cards animados', resumo: 'Listas, painéis, gráficos e fotos em volta de quem fala' },
   { id: 'leve', nome: 'Motion leve', resumo: 'Títulos, zoom, transições e palavras grandes' },
   { id: 'inter', nome: 'Motion intermediário', resumo: 'Cenas com recorte e fundo animado' },
@@ -24,7 +24,9 @@ export const GRUPOS = [
 // cobranca: 'minuto' = por minuto final | '2min' = a cada 2 minutos finais | 'bloco' = por unidade escolhida | 'fixo'
 // clipe = exemplo em /midia/l/<clipe>.mp4 e /midia/p/<clipe>.jpg
 export const ADICIONAIS = [
-  { id: 'tela', grupo: 'montagem', clipe: 'doddle', nome: 'Tela dividida, verde ou gravação de tela', descricao: 'Dois quadros, recorte do fundo ou tela com destaques', cobranca: 'minuto', custo: 15 },
+  { id: 'tela', grupo: 'montagem', clipe: 'doddle', nome: 'Tela dividida', descricao: 'Quem fala embaixo, imagem ou animação em cima', cobranca: 'minuto', custo: 15 },
+  { id: 'verde', grupo: 'montagem', clipe: 'f-verde', nome: 'Tela verde', descricao: 'A pessoa recortada sobre outro fundo', cobranca: 'minuto', custo: 15 },
+  { id: 'gravacao', grupo: 'montagem', clipe: 'f-gravacao', nome: 'Gravação de tela', descricao: 'A tela do seu app, site ou sistema, com destaques', cobranca: 'minuto', custo: 15 },
   { id: 'pip', grupo: 'montagem', clipe: 'q3', nome: 'Janela / PiP', descricao: 'Quem fala aparece pequeno sobre a tela', cobranca: 'minuto', custo: 10 },
   { id: 'broll', grupo: 'montagem', clipe: 'broll', nome: 'Imagens de apoio (B-roll)', descricao: 'Fotos ou vídeos que você envia, em blocos de até 7', cobranca: 'bloco', unidade: 'bloco de 7 inserções', max: 10, custo: 15 },
   { id: 'legendas', grupo: 'montagem', clipe: 'legenda', nome: 'Legendas dinâmicas', descricao: 'A palavra importante ganha cor na hora em que é dita', cobranca: '2min', custo: 15 },

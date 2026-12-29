@@ -123,9 +123,15 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
       </label>
       <div class="file" id="file" hidden><span id="file-name"></span><span class="mono" id="file-meta"></span></div>
       <p class="err" id="file-err" hidden></p>
-      <label style="font-weight:600">Arquivos extras <small id="extras-hint">Opcional: logo, manual da marca (MIV), paleta, fotos ou vídeos de B-roll, referências (até 60 arquivos, 1 GB cada).</small>
-        <input type="file" id="anexos" multiple accept="video/*,image/*,application/pdf" style="font:14px Inter;color:var(--mute)">
-      </label>
+      <div class="soltar" id="soltar" role="group" aria-labelledby="extras-tit">
+        <div><b id="extras-tit">Arquivos extras</b><br><small id="extras-hint" style="color:var(--dim)"></small></div>
+        <div class="escolher">
+          <label><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>Imagens<input type="file" data-anexos multiple accept="image/*"></label>
+          <label><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>PDF<input type="file" data-anexos multiple accept="application/pdf,.pdf"></label>
+          <label><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6FF3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Vídeos<input type="file" data-anexos multiple accept="video/*"></label>
+        </div>
+        <p class="err" id="anexos-err" role="alert" hidden></p>
+      </div>
       <div class="files" id="anexos-list"></div>
     </section>
 
@@ -199,7 +205,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     var abrir = !extras;
     if (!extras) extras = M.opcoes($('extras'), cat, function () { return st; }, update);
     extras.atualizar(o.finalMin, abrir);
-    $('extras-hint').textContent = st.adicionais.broll ? 'Envie aqui as fotos ou vídeos do B-roll (até 60 arquivos, 1 GB cada). Logo e referências também.' : 'Opcional: logo, manual da marca (MIV), paleta, fotos ou vídeos de B-roll, referências (até 60 arquivos, 1 GB cada).';
+    $('extras-hint').textContent = st.adicionais.broll || st.adicionais.verde || st.adicionais.gravacao ? 'Envie aqui as fotos, os vídeos ou a gravação de tela que vão entrar na edição. Logo e referências também (até 60 arquivos, 1 GB cada).' : 'Opcional: logo, manual da marca (MIV), paleta, fotos ou vídeos de B-roll, referências (até 60 arquivos, 1 GB cada).';
     var total = o.custo / 100, saldo = data.saldo;
     $('resumo').innerHTML = o.itens.map(function (i) { return '<div class="l"><span>' + PE.esc(i.nome) + '</span><span>' + PE.cred(i.custo / 100) + '</span></div>'; }).join('') +
       '<div class="l t"><span>Total</span><span>' + PE.credTxt(total) + '</span></div>' +
@@ -235,8 +241,6 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     var fr = document.querySelector('input[name=formato][value=' + st.formato + ']'); if (fr) fr.checked = true;
     if (st.cor) { $('cor').value = st.cor; $('cor-livre').checked = false; }
     $('chamada').value = st.chamada;
-    var formatos = mod ? [] : M.lerFormatos();
-    if (formatos.length && !$('prompt').value) $('prompt').value = 'Escolhi no site: ' + formatos.join(', ') + '.\n';
     var md = modelos.filter(function (m) { return m.id === st.modelo; })[0];
     $('modelo-txt').hidden = !md;
     if (md) $('modelo-txt').textContent = 'Modelo: ' + md.titulo + '. Você pode mudar qualquer escolha.';
@@ -257,7 +261,8 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     var o = orcamento();
     $('file-err').hidden = true; $('file').classList.remove('bad');
     var bad = function (m) { file = f; $('file').classList.add('bad'); $('file-err').textContent = m; $('file-err').hidden = false; return false; };
-    if (f.type && f.type.indexOf('video/') !== 0) return bad('Esse arquivo não é um vídeo.');
+    var tp = E.tipoDe(f);
+    if (tp && tp.indexOf('video/') !== 0) return bad('Esse arquivo não é um vídeo. Imagens e PDF vão em "Arquivos extras", logo abaixo.');
     if (f.size > o.maxBytes) return bad('O vídeo tem ' + E.fmtMB(f.size) + '. O limite para ' + o.tipo.nome.toLowerCase() + ' é ' + o.tipo.maxGB + ' GB. Exporte em 1080p ou escolha outro tipo.');
     if (dur && dur > o.brutoMaxSeg + 1) return bad('O vídeo tem ' + E.fmtDur(dur) + '. O limite para ' + o.tipo.nome.toLowerCase() + ' é ' + E.fmtDur(o.brutoMaxSeg) + '. Escolha outro tipo, adicione minutos ou corte o material.');
     return true;
@@ -280,27 +285,38 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
   var drop = $('drop');
   ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
   ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
-  drop.addEventListener('drop', function (e) { if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+  drop.addEventListener('drop', function (e) { 
+    // Soltou vários de uma vez: o primeiro vídeo é o principal, o resto vira arquivo extra.
+    var fs = [].slice.call(e.dataTransfer.files), v = fs.filter(function (f) { return /^video\//.test(E.tipoDe(f)); })[0];
+    if (v) pick(v); else if (fs.length === 1 && !E.tipoDe(fs[0])) return pick(fs[0]);
+    juntar(fs.filter(function (f) { return f !== v; }));
+  });
 
   // Arquivos extras
+  function tipoNome(f) { var t = E.tipoDe(f); return t === 'application/pdf' ? 'PDF' : t.indexOf('image/') === 0 ? 'Imagem' : 'Vídeo'; }
   function renderAnexos() {
     $('anexos-list').innerHTML = anexos.map(function (f, i) {
-      return '<div class="file"><span>' + PE.esc(f.name) + ' <span class="mono">' + E.fmtMB(f.size) + '</span></span><button type="button" data-rm="' + i + '">remover</button></div>';
+      return '<div class="file"><span>' + PE.esc(f.name) + ' <span class="mono">' + tipoNome(f) + ' · ' + E.fmtMB(f.size) + '</span></span><button type="button" data-rm="' + i + '">remover</button></div>';
     }).join('');
     $('anexos-list').querySelectorAll('button[data-rm]').forEach(function (b) { b.onclick = function () { anexos.splice(Number(b.getAttribute('data-rm')), 1); renderAnexos(); }; });
   }
-  $('anexos').onchange = function () {
+  function juntar(lista) {
+    if (busy) return;
     var err = [];
-    [].slice.call(this.files).forEach(function (f) {
-      if (anexos.length >= 60) return err.push('Máximo de 60 arquivos extras.');
+    lista.forEach(function (f) {
+      if (anexos.length >= 60) { if (err.indexOf('Máximo de 60 arquivos extras.') < 0) err.push('Máximo de 60 arquivos extras.'); return; }
       if (f.size > 1073741824) return err.push(f.name + ' passa de 1 GB.');
-      if (!/^(video|image)\//.test(f.type) && f.type !== 'application/pdf') return err.push(f.name + ' não é vídeo, imagem ou PDF.');
+      if (!/^((video|image)\/|application\/pdf$)/.test(E.tipoDe(f))) return err.push(f.name + ' não é vídeo, imagem ou PDF.');
       anexos.push(f);
     });
-    this.value = '';
     renderAnexos();
-    if (err.length) { $('form-err').textContent = err.join(' '); $('form-err').hidden = false; }
-  };
+    $('anexos-err').textContent = err.join(' '); $('anexos-err').hidden = !err.length;
+  }
+  document.querySelectorAll('input[data-anexos]').forEach(function (i) { i.onchange = function () { juntar([].slice.call(this.files)); this.value = ''; }; });
+  var soltar = $('soltar');
+  ['dragenter', 'dragover'].forEach(function (ev) { soltar.addEventListener(ev, function (e) { e.preventDefault(); soltar.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { soltar.addEventListener(ev, function (e) { e.preventDefault(); soltar.classList.remove('over'); }); });
+  soltar.addEventListener('drop', function (e) { juntar([].slice.call(e.dataTransfer.files)); });
 
   // Envio
   $('form').onsubmit = function (e) {
@@ -322,7 +338,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
       formato: (document.querySelector('input[name=formato]:checked') || {}).value,
       personalizacao: { fonte: $('fonte').value, cor: $('cor-livre').checked ? '' : $('cor').value, chamada: $('chamada').value.trim(), modelo: st.modelo || '' },
       prompt: $('prompt').value.trim(), aceite: true,
-      arquivo: { nome: file.name, tipo: file.type || 'video/mp4', tamanho: file.size, duracao: dur }
+      arquivo: { nome: file.name, tipo: E.tipoDe(file) || 'video/mp4', tamanho: file.size, duracao: dur }
     };
 
     busy = true;
@@ -350,7 +366,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
       var chain = Promise.resolve();
       anexos.forEach(function (f, i) {
         chain = chain.then(function () {
-          return E.upload({ file: f, start: { url: '/api/conta/pedidos/anexo', body: { id: orderId, arquivo: { nome: f.name, tipo: f.type || 'application/octet-stream', tamanho: f.size } } },
+          return E.upload({ file: f, start: { url: '/api/conta/pedidos/anexo', body: { id: orderId, arquivo: { nome: f.name, tipo: E.tipoDe(f), tamanho: f.size } } },
             partUrl: partUrl, complete: { url: '/api/conta/pedidos/arquivo', body: { id: orderId } }, onProgress: prog('Arquivo extra ' + (i + 1) + ' de ' + anexos.length, f.size) })
             .then(function () { doneBytes += f.size; });
         });

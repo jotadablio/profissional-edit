@@ -102,7 +102,7 @@
   }
 
   // Imagens de apoio e tela verde precisam de material: pelo menos 6 inserções por minuto final.
-  var POR_MINUTO = 6, PEDEM = { broll: 1, tela: 1 };
+  var POR_MINUTO = 6, PEDEM = { broll: 1, verde: 1 };
   function minimo(id, finalMin) { return PEDEM[id] ? POR_MINUTO * finalMin : 0; }
   function notaMinimo(id, finalMin) {
     var n = minimo(id, finalMin);
@@ -165,17 +165,7 @@
     } catch (e) { /* nada salvo */ }
     return null;
   }
-  // "Tela dividida" e "Tela verde" são um adicional só no pedido; o nome escolhido na opção A
-  // segue como sugestão de texto em /conta/novo/.
-  function salvarFormatos(nomes) { try { localStorage.setItem(CHAVE + '_formatos', JSON.stringify({ nomes: nomes, em: Date.now() })); } catch (e) { /* modo privado */ } }
-  function lerFormatos() {
-    try {
-      var v = JSON.parse(localStorage.getItem(CHAVE + '_formatos') || 'null');
-      if (v && Array.isArray(v.nomes) && Date.now() - v.em < 30 * 86400000) return v.nomes.map(String);
-    } catch (e) { /* nada salvo */ }
-    return [];
-  }
-  function limpar() { try { localStorage.removeItem(CHAVE); localStorage.removeItem(CHAVE + '_formatos'); } catch (e) { /* nada */ } }
+  function limpar() { try { localStorage.removeItem(CHAVE); } catch (e) { /* nada */ } }
 
   var modelosP = null;
   function modelos() {
@@ -193,7 +183,7 @@
 
   window.PEMontagem = {
     padrao: padrao, normalizar: normalizar, orcamento: orcamento, precoExtra: precoExtra, exato: exato, recomendar: recomendar, dicaTipo: dicaTipo, notaMinimo: notaMinimo, opcoes: opcoes,
-    salvar: salvar, ler: ler, limpar: limpar, salvarFormatos: salvarFormatos, lerFormatos: lerFormatos, modelos: modelos, carregarFontes: carregarFontes,
+    salvar: salvar, ler: ler, limpar: limpar, modelos: modelos, carregarFontes: carregarFontes,
     FONTES_CSS: FONTES_CSS, FORMATO_NOME: FORMATO_NOME
   };
 })();

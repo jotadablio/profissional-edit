@@ -2,6 +2,13 @@
 // O arquivo é dividido em partes de 25 MB, enviadas 3 por vez, com até 4 tentativas cada.
 (function () {
   function fmtMB(bytes) { return (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0).replace('.', ',') + ' MB'; }
+  // Tipo do arquivo. Alguns celulares não informam: nesse caso vale a extensão.
+  var TIPOS = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', avif: 'image/avif', svg: 'image/svg+xml',
+    pdf: 'application/pdf', mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', '3gp': 'video/3gpp', avi: 'video/x-msvideo' };
+  function tipoDe(f) {
+    if (/^(video|image)\//.test(f.type) || f.type === 'application/pdf') return f.type;
+    return !f.type || f.type === 'application/octet-stream' ? TIPOS[(f.name.split('.').pop() || '').toLowerCase()] || '' : f.type;
+  }
   function fmtDur(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
   // Lê a duração no próprio aparelho. Alguns formatos não abrem no navegador: devolve null.
@@ -80,5 +87,5 @@
     });
   }
 
-  window.PEEnvio = { upload: upload, duration: duration, postJson: postJson, fmtMB: fmtMB, fmtDur: fmtDur };
+  window.PEEnvio = { upload: upload, duration: duration, tipoDe: tipoDe, postJson: postJson, fmtMB: fmtMB, fmtDur: fmtDur };
 })();

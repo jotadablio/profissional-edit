@@ -30,6 +30,9 @@
     '.pv[data-formato=horizontal] .pv-pip{width:22%;top:auto;bottom:22%}' +
     '.pv-pip svg{position:absolute;bottom:0;left:6%;width:88%}' +
     '.pv.pip .pv-pip{display:block}' +
+    // Tela verde: outro fundo atrás de quem fala
+    '.pv.verde .pv-room{background:linear-gradient(160deg,#6d2be0,#2a0f63)}' +
+    '.pv.verde .pv-room i{background:rgba(255,255,255,.10)}' +
     // Tela dividida
     '.pv.tela .pv-screen{display:flex;inset:0 0 50% 0}' +
     '.pv.tela .pv-room,.pv.tela .pv-cam{top:50%}' +
@@ -86,7 +89,7 @@
     '<circle cx="100" cy="62" r="38" fill="#c9a38a"/><path d="M62 52c4-26 24-38 44-36 22 2 36 18 34 40-10-12-28-18-44-16-14 2-26 6-34 12z" fill="#2a1f1a"/>' +
     '<path d="M20 190c4-48 36-74 80-74s76 26 80 74z" fill="url(#pvg)"/><path d="M84 116l16 22 16-22z" fill="#e9edf3"/></svg>';
   var FRASES = [['Seu', 'vídeo'], ['editado', 'do'], ['jeito', 'da'], ['sua', 'marca']];
-  var NOMES = { pip: 'Janela / PiP', broll: 'B-roll', legendas: 'Legendas dinâmicas', tela: 'Tela dividida', motion_leve: 'Motion leve', cards: 'Cards animados', motion_inter: 'Motion intermediário', consultoria: 'Consultoria', orbit: 'Orbit', painel: 'Painel de app', grafico: 'Gráfico', recua: 'Câmera recua', linha: 'Linha do tempo', palavras: 'Zoom com palavras', atravessa: 'Zoom que atravessa', matchcut: 'Match-cut', glitch: 'Glitch', gigante: 'Legenda gigante', parede: 'Parede de vídeos', moldura: 'Moldura quebrada', manchetes: 'Manchetes', papel: 'Papel recortado', doodle: 'Doodle', capa: 'Capa de revista', vidro: 'Palavra de vidro', holofote: 'Holofote' };
+  var NOMES = { pip: 'Janela / PiP', broll: 'B-roll', legendas: 'Legendas dinâmicas', tela: 'Tela dividida', verde: 'Tela verde', gravacao: 'Gravação de tela', motion_leve: 'Motion leve', cards: 'Cards animados', motion_inter: 'Motion intermediário', consultoria: 'Consultoria', orbit: 'Orbit', painel: 'Painel de app', grafico: 'Gráfico', recua: 'Câmera recua', linha: 'Linha do tempo', palavras: 'Zoom com palavras', atravessa: 'Zoom que atravessa', matchcut: 'Match-cut', glitch: 'Glitch', gigante: 'Legenda gigante', parede: 'Parede de vídeos', moldura: 'Moldura quebrada', manchetes: 'Manchetes', papel: 'Papel recortado', doodle: 'Doodle', capa: 'Capa de revista', vidro: 'Palavra de vidro', holofote: 'Holofote' };
   var FORMATOS = { vertical: '9:16', horizontal: '16:9', quadrado: '1:1', manter: 'original' };
 
   function injetar() {
@@ -159,7 +162,8 @@
       root.style.setProperty('--pv-cor', cor);
       root.style.setProperty('--pv-fonte', fontes[cfg.fonte] || "'Montserrat',Inter,sans-serif");
       root.classList.toggle('pip', !!ad.pip);
-      root.classList.toggle('tela', !!ad.tela);
+      root.classList.toggle('tela', !!ad.tela || (!!ad.gravacao && !ad.pip));
+      root.classList.toggle('verde', !!ad.verde);
       root.classList.toggle('simples', !ad.legendas);
       q('.pv-broll').hidden = !ad.broll;
       q('.pv-lower').hidden = !ad.motion_leve;

@@ -324,7 +324,7 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { document.querySelector('.barra').classList.toggle('fora', es[0].isIntersecting); }, { threshold: 0.15 }).observe($('compra'));
 
   Promise.all([
-    fetch('/api/catalogo?v=2').then(function (r) { if (!r.ok) throw new Error('Não conseguimos carregar os preços. Recarregue a página.'); return r.json(); }),
+    fetch('/api/catalogo?v=3').then(function (r) { if (!r.ok) throw new Error('Não conseguimos carregar os preços. Recarregue a página.'); return r.json(); }),
     M.modelos(),
     PE.api('/api/conta', { noRedirect: true }).catch(function () { return null; })
   ]).then(function (r) {

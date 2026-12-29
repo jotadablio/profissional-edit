@@ -378,8 +378,9 @@ $('som').onclick=()=>{if(f.muted){paraOutros();f.muted=false;f.currentTime=0;f.p
 const GRUPOS=[
  {n:'Montagem e legenda',t:'A partir de +0,1 crédito',f:[
   ['tela','doddle','Tela dividida','Quem fala embaixo, imagem ou animação em cima.',15,'tela'],
+  ['verde','f-verde','Tela verde','A pessoa recortada sobre outro fundo.',15,'verde'],
+  ['gravacao','f-gravacao','Gravação de tela','A tela do seu app, site ou sistema, com destaques.',15,'gravacao'],
   ['janela','q3','Janela','Quem fala aparece pequeno sobre a tela.',10,'pip'],
-  ['verde','f-verde','Tela verde','A pessoa recortada sobre outro fundo.',15,'tela'],
   ['apoio','broll','Imagens de apoio','Até 7 fotos ou vídeos que você manda.',15,'broll'],
   ['legenda','legenda','Legenda dinâmica','A palavra importante ganha cor na hora em que é dita.',15,'legendas']]},
  {n:'Cards animados',t:'A partir de +0,15 crédito',f:[
@@ -411,7 +412,7 @@ const durs=()=>{const s=document.querySelector('[name=dur]:checked')?.value||'cu
 durs(); if(!document.querySelector('[name=dur]:checked'))document.querySelector('[name=dur]').checked=true;
 const tipo=()=>TIPOS.find(t=>t[0]===document.querySelector('[name=dur]:checked').value);
 /* janela e telas contam por minuto; legenda, a cada 2 minutos (como em src/lib/catalogo.js) */
-const vezes=(ad,m)=>ad==='tela'||ad==='pip'?m:ad==='legendas'?Math.ceil(m/2):1, CADA={broll:' a cada 7',cards:' a cada 3',motion_leve:' a cada 3'};
+const vezes=(ad,m)=>['tela','verde','gravacao','pip'].includes(ad)?m:ad==='legendas'?Math.ceil(m/2):1, CADA={broll:' a cada 7',cards:' a cada 3',motion_leve:' a cada 3'};
 const soma=(f,m)=>{const c=f[4]*vezes(f[5],m);return `+${cr(c)} crédito${c>=200?'s':''}${CADA[f[5]]||''}`};
 let PAC=(window.LP_CONFIG?.pacotes||[]).map(p=>[p.creditos,p.preco,p.id]);
 $('grupos').innerHTML=GRUPOS.map((g,i)=>`<details class="grupo"><summary><h3>${g.n}</h3><b></b><span>${g.t}</span></summary><div class="grade">${g.f.map(([id,v,n,d,c],k)=>`<label class="fmt"><input type="checkbox" id="op-${id}" data-g="${i}" data-k="${k}"><span class="tela"><video src="/midia/l/${v}.mp4" poster="/midia/p/${v}.jpg" muted playsinline preload="none"></video></span><b>${n}</b><small>${d}</small><em></em><small class="alerta" hidden></small></label>`).join('')}</div></details>`).join('');
@@ -428,7 +429,6 @@ $('ir').addEventListener('click',()=>{
  const M=window.PEMontagem,todos=marcados().flat(),ad={};
  todos.forEach(f=>ad[f[5]]=1);
  M.salvar({...M.padrao(),...M.ler(),tipo:tipo()[0],minutosExtras:0,modelo:'',adicionais:ad});
- M.salvarFormatos(todos.filter(f=>f[5]==='tela').map(f=>f[2]));
  window.LP_TRACK?.('AddToCart',{value:compra.preco,currency:'BRL',content_name:'Profissional Edit',num_items:compra.creditos})});
 
 const conta=()=>{
@@ -438,7 +438,7 @@ const conta=()=>{
   document.querySelectorAll('.grupo summary b')[i].textContent=m.length?m.length+(m.length>1?' escolhidos':' escolhido'):'';
   const vis={};m.forEach(f=>{const j=vis[f[5]];if(j)j[0]+=', '+f[2];else it.push(vis[f[5]]=[f[2],f[4]*vezes(f[5],min)])})});
  document.querySelectorAll('#grupos input').forEach(e=>{const f=GRUPOS[e.dataset.g].f[e.dataset.k],l=e.closest('label'),al=l.querySelector('.alerta');
-  l.querySelector('em').textContent=soma(f,min);al.textContent=e.checked&&f[0]!=='tela'?window.PEMontagem.notaMinimo(f[5],min):'';al.hidden=!al.textContent});
+  l.querySelector('em').textContent=soma(f,min);al.textContent=e.checked?window.PEMontagem.notaMinimo(f[5],min):'';al.hidden=!al.textContent});
  const t=it.reduce((s,x)=>s+x[1],0), pl=t>=200?'s':'', pk=PAC.map(([creditos,preco,id])=>({creditos,preco,id})), ex=window.PEMontagem.exato(pk,t,EXMIN);
  const lista=[...(ex?[ex]:[]),...pk], cobre=p=>p.creditos*100>=t-.001;
  compra=lista.find(p=>p.id===pref&&cobre(p))||lista.filter(cobre).sort((a,b)=>a.preco-b.preco)[0]||lista.at(-1);
@@ -453,7 +453,7 @@ const conta=()=>{
  $('ir').href=destino(compra.id)};
 $('grupos').onchange=conta;
 $('pacs').onchange=e=>{pref=e.target.value;conta();$('pac-'+pref)?.focus()}; $('dur').onchange=conta; conta();
-fetch('/api/pacotes?v=2').then(r=>r.ok?r.json():null).then(d=>{
+fetch('/api/pacotes?v=3').then(r=>r.ok?r.json():null).then(d=>{
  if(!d)return;
  const custo=id=>d.catalogo?.adicionais.find(a=>a.id===id)?.custo;
  GRUPOS.forEach((g,i)=>{g.f.forEach(f=>f[4]=custo(f[5])??f[4]);

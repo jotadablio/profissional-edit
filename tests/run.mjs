@@ -185,6 +185,7 @@ console.log('ok  recibo só para o dono da compra');
 const { orcamento } = await import('../src/lib/catalogo.js');
 assert.equal(orcamento({ tipo: 'curto' }).custo, 100);
 assert.equal(orcamento({ tipo: 'curto', adicionais: { legendas: true, broll: 2 } }).custo, 100 + 15 + 30);
+assert.equal(orcamento({ tipo: 'medio', adicionais: { tela: 1, verde: 1, gravacao: 1 } }).custo, 400 + 3 * 75, 'cada tela conta por minuto');
 assert.equal(orcamento({ tipo: 'medio', adicionais: { pip: true, legendas: true, tela: true } }).custo, 400 + 50 + 45 + 75);
 assert.equal(orcamento({ tipo: 'youtube', minutosExtras: 2, adicionais: { legendas: true } }).custo, 700 + 200 + 90);
 assert.equal(orcamento({ tipo: 'curto', adicionais: { consultoria: true, motion_inter: 1 } }).custo, 100 + 400 + 45);
@@ -199,7 +200,7 @@ assert.equal(orcamento({ tipo: 'medio', adicionais: { orbit: 2 } }).custo, 460, 
   const { readFileSync, existsSync } = await import('node:fs');
   const html = readFileSync(new URL('../public/a/index.html', import.meta.url), 'utf8');
   const itens = [...html.matchAll(/^ {2}\['(\w+)','[^']*','[^']*','[^']*',(\d+),'(\w+)'\]/gm)];
-  assert.equal(itens.length, 26);
+  assert.equal(itens.length, 27);
   for (const [, id, custo, ad] of itens) assert.equal(Number(custo), ADICIONAIS.find(a => a.id === ad)?.custo, id);
   for (const a of ADICIONAIS) {
     assert.ok(GRUPOS.some(g => g.id === a.grupo), a.id);
@@ -241,6 +242,7 @@ assert.equal((await post('/api/conta/pedidos/concluir', { id: st.id }, bia)).sta
 assert.equal((await post('/api/conta/pedidos/arquivo', { id: st.id, parts: [p2, p1] }, bia)).status, 200);
 // arquivo extra (logo em PNG)
 assert.equal((await post('/api/conta/pedidos/anexo', { id: st.id, arquivo: { nome: 'x.exe', tipo: 'application/x-msdownload', tamanho: 5 } }, bia)).status, 400);
+for (const [nome, tipo] of [['manual.pdf', 'application/pdf'], ['foto.heic', 'image/heic'], ['cena.mov', 'video/quicktime']]) assert.equal((await post('/api/conta/pedidos/anexo', { id: st.id, arquivo: { nome, tipo, tamanho: 4 } }, bia)).status, 200, nome);
 res = await post('/api/conta/pedidos/anexo', { id: st.id, arquivo: { nome: 'logo.png', tipo: 'image/png', tamanho: 4 } }, bia);
 assert.equal(res.status, 200);
 const a1 = await (await put(st.id, 1, new Uint8Array([1, 2, 3, 4]))).json();
