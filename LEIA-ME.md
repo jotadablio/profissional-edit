@@ -4,8 +4,8 @@ O site virou um sistema de compra de serviço:
 
 - **Landing A** em `/` e **B** em `/b/`, com título adaptável ao anúncio (`?v=`) e os pacotes de créditos.
 - **Contas sem senha:** o cliente entra com o e-mail e um código de 6 dígitos (`/entrar/`).
-- **Créditos (planilha de precificação):** avulso R$ 59 e pacotes de 10 (R$ 490), 20 (R$ 860), 30 (R$ 1.140), 50 (R$ 1.700) e 100 (R$ 2.990), pelo Mercado Pago. Validade de 6 meses.
-- **Pedido guiado:** tipo de vídeo (curto 1 crédito, médio 3, YouTube 10, podcast 20), minutos extras, adicionais em créditos fracionados (PiP, B-roll, legendas dinâmicas, tela dividida, motion, cards, consultoria), personalização (formato, fonte, cor, chamada) e arquivos extras. O total aparece antes de enviar e o servidor recalcula.
+- **Créditos (planilha de precificação):** avulso R$ 59 e pacotes de 10 (R$ 490), 20 (R$ 860), 30 (R$ 1.140), 50 (R$ 1.700) e 100 (R$ 2.990), pelo Mercado Pago. Também dá para comprar a quantidade exata do vídeo (`EXATO_MIN` em `src/lib/credits.js`), com o valor por crédito do maior pacote já alcançado: 12,3 créditos = 12,3 × R$ 49. Validade de 6 meses.
+- **Pedido guiado:** tipo de vídeo (curto 1 crédito, médio de até 5 min 4, YouTube de até 10 min 7), minutos extras, adicionais em créditos fracionados (PiP, B-roll, legendas dinâmicas, tela dividida, motion, cards, consultoria), personalização (formato, fonte, cor, chamada) e arquivos extras. O total aparece antes de enviar e o servidor recalcula.
 - **Área do cliente** (`/conta/`): saldo, enviar novo vídeo, acompanhar, baixar o vídeo pronto, recibos das compras.
 - **Painel da equipe** (`/admin/`): fila de edição, baixar original, subir a entrega, avisar no WhatsApp, clientes, vendas, dar créditos de cortesia/teste.
 - **Exclusão automática** dos vídeos em 7 dias (cron diário às 3h de Brasília).

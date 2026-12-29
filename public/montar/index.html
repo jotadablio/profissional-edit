@@ -192,8 +192,8 @@
 (function () {
   var M = window.PEMontagem, $ = function (s) { return document.getElementById(s); };
   var q = new URLSearchParams(location.search);
-  var cat = null, pacotes = [], modelos = [], conta = null, st = M.padrao(), pacoteSel = q.get('pacote') || '', pacoteManual = !!q.get('pacote');
-  var previa = null;
+  var cat = null, pacotes = [], exatoMin = 0, modelos = [], conta = null, st = M.padrao(), pacoteSel = q.get('pacote') || '', pacoteManual = !!q.get('pacote') && q.get('pacote') !== 'exato';
+  var previa = null, compraSel = null;
   var CORES = ['#C6FF3D', '#FFFFFF', '#FFB020', '#FF4D6D', '#5B7BFF', '#22D3EE'];
   var FMT = { vertical: ['Vertical', '9:16 · Reels, TikTok', 18, 32], horizontal: ['Horizontal', '16:9 · YouTube', 34, 19], quadrado: ['Quadrado', '1:1 · Feed', 26, 26], manter: ['Original', 'mantém o seu', 26, 26] };
 
@@ -257,11 +257,15 @@
       return '<label class="extra"><input type="checkbox" data-x="' + a.id + '"' + (on ? ' checked' : '') + '>' +
         '<b>' + PE.esc(a.nome) + '</b><span class="c">+' + M.precoExtra(a, o.finalMin) + '</span>' +
         '<small>' + PE.esc(a.descricao) + '</small>' +
+        (on && M.notaMinimo(a.id, o.finalMin) ? '<small style="color:var(--warn)">' + M.notaMinimo(a.id, o.finalMin) + '</small>' : '') +
         (a.cobranca === 'bloco' && on ? '<span class="qty">Quantidade de blocos <span class="step"><button type="button" data-q="' + a.id + '" data-d="-1" aria-label="Menos um bloco">−</button><span>' + st.adicionais[a.id] + '</span><button type="button" data-q="' + a.id + '" data-d="1" aria-label="Mais um bloco">+</button></span></span>' : '') +
         '</label>';
     }).join('');
     $('extras').querySelectorAll('input[data-x]').forEach(function (c) {
-      c.onchange = function () { var a = c.dataset.x; if (c.checked) st.adicionais[a] = 1; else delete st.adicionais[a]; update(); };
+      c.onchange = function () { var a = c.dataset.x; 
+        if (!c.checked) { delete st.adicionais[a]; return update(); }
+        M.avisar(a, o.finalMin).then(function (sim) { if (sim) st.adicionais[a] = 1; update(); });
+      };
     });
     $('extras').querySelectorAll('button[data-q]').forEach(function (b) {
       b.onclick = function (e) {
@@ -281,7 +285,7 @@
     }
     var o = M.orcamento(cat, st), total = o.custo / 100;
     $('min-extra').textContent = st.minutosExtras;
-    $('tipo-info').textContent = 'Vídeo final de até ' + o.finalMin + ' min · você envia até ' + Math.round(o.brutoMaxSeg / 60) + ' min de material gravado (até ' + o.tipo.maxGB + ' GB)';
+    $('tipo-info').textContent = 'Vídeo final de até ' + o.finalMin + ' min · você envia até ' + Math.round(o.brutoMaxSeg / 60) + ' min de material gravado (até ' + o.tipo.maxGB + ' GB).' + M.dicaTipo(cat, st);
     renderExtras(o);
     previa.atualizar(st);
     var mod = modelos.filter(function (x) { return x.id === st.modelo; })[0];
@@ -296,9 +300,10 @@
 
     // Pacotes e recomendação
     var saldo = conta ? conta.saldo : 0;
-    var rec = M.recomendar(pacotes, o.custo, saldo);
+    var rec = M.recomendar(pacotes, o.custo, saldo, exatoMin);
+    var lista = (rec.exato ? [rec.exato] : []).concat(pacotes);
     var cobre = function (p) { return p.creditos + saldo >= total - 1e-9; };
-    var escolhido = pacotes.filter(function (p) { return p.id === pacoteSel; })[0];
+    var escolhido = lista.filter(function (p) { return p.id === pacoteSel; })[0];
     if (!escolhido || !cobre(escolhido) || (!pacoteManual && rec.pacote && escolhido.id !== rec.pacote.id)) escolhido = rec.pacote || escolhido || pacotes[0];
     var pedido = q.get('pacote') && pacotes.filter(function (p) { return p.id === q.get('pacote'); })[0];
     $('pk-nota').hidden = !(pedido && !cobre(pedido));
@@ -313,23 +318,24 @@
     var tst = !!(conta && conta.testador);
     $('pacotes-box').hidden = tst; $('comprar').hidden = tst; $('como').hidden = tst;
     $('usar').textContent = conta && conta.testador ? 'Enviar vídeo de teste' : 'Usar meus créditos e enviar o vídeo';
-    $('pk-titulo').textContent = temSaldo ? 'Ou compre mais créditos' : rec.falta > 1 ? 'Pacote recomendado para ' + PE.credTxt(total) : 'Escolha o pacote';
+    $('pk-titulo').textContent = temSaldo ? 'Ou compre mais créditos' : rec.falta > 1 ? 'Opções para ' + PE.credTxt(rec.falta) : 'Escolha o pacote';
     var maxC = Math.max.apply(null, pacotes.map(function (p) { return p.creditos; }));
-    $('pacotes').innerHTML = pacotes.map(function (p) {
-      var ok = cobre(p), n = Math.floor((p.creditos + saldo) / total + 1e-9);
+    $('pacotes').innerHTML = lista.map(function (p) {
+      var ex = p.id === 'exato', ok = cobre(p), n = Math.floor((p.creditos + saldo) / total + 1e-9);
       var tag = rec.pacote && p.id === rec.pacote.id ? 'RECOMENDADO' : p.creditos === maxC && pacotes.length > 1 ? 'MAIS VANTAJOSO' : '';
       return '<label class="pk' + (ok ? '' : ' no') + '">' + (tag ? '<span class="tg">' + tag + '</span>' : '') +
         '<input type="radio" name="pk" value="' + PE.esc(p.id) + '"' + (p.id === pacoteSel ? ' checked' : '') + (ok ? '' : ' disabled') + '>' +
-        '<b>' + PE.credTxt(p.creditos) + '</b><span class="pr">' + PE.brl(p.preco) + '</span>' +
-        '<small>' + (ok ? 'rende ' + n + (n === 1 ? ' vídeo' : ' vídeos') + ' assim' : 'não cobre este vídeo') + '</small>' +
+        '<b>' + PE.credTxt(p.creditos) + (ex ? ' (exato)' : '') + '</b><span class="pr">' + PE.brl(p.preco) + '</span>' +
+        '<small>' + (ex ? 'só o que falta para este vídeo' : ok && rec.exato && p.preco <= rec.exato.preco ? 'sai mais barato e sobram créditos' : ok ? 'rende ' + n + (n === 1 ? ' vídeo' : ' vídeos') + ' assim' : 'não cobre este vídeo') + '</small>' +
         '<small style="text-align:right">' + (p.creditos > 1 ? PE.brl(p.preco / p.creditos) + '/crédito' : '') + '</small></label>';
     }).join('');
     $('pacotes').querySelectorAll('input').forEach(function (r) { r.onchange = function () { pacoteSel = r.value; pacoteManual = true; update(); }; });
 
-    var p = pacotes.filter(function (x) { return x.id === pacoteSel; })[0];
+    var p = lista.filter(function (x) { return x.id === pacoteSel; })[0];
+    compraSel = p;
     $('comprar').className = temSaldo ? 'btn alt' : 'btn';
     $('comprar').textContent = p ? 'Comprar ' + PE.credTxt(p.creditos) + ' · ' + PE.brl(p.preco) : 'Continuar';
-    $('comprar').href = p ? '/api/checkout?pacote=' + encodeURIComponent(p.id) + '&' + origem.toString() : '#';
+    $('comprar').href = p ? '/api/checkout?pacote=' + encodeURIComponent(p.id) + (p.id === 'exato' ? '&creditos=' + p.creditos : '') + '&' + origem.toString() : '#';
     $('como').textContent = conta ? 'Pagamento com Pix ou cartão pelo Mercado Pago. Suas escolhas ficam salvas para o envio do vídeo.'
       : 'Na próxima tela você cria sua conta com e-mail e senha e paga com Pix ou cartão pelo Mercado Pago. Suas escolhas ficam salvas para o envio do vídeo.';
     if (temSaldo) $('usar').parentNode.insertBefore($('usar'), $('comprar')); else $('comprar').parentNode.insertBefore($('comprar'), $('usar'));
@@ -342,7 +348,7 @@
   $('chamada').oninput = function () { st.chamada = this.value; previa.atualizar(st); M.salvar(st); };
   $('comprar').onclick = function () {
     M.salvar(st);
-    var p = pacotes.filter(function (x) { return x.id === pacoteSel; })[0];
+    var p = compraSel;
     if (p && window.LP_TRACK) window.LP_TRACK('InitiateCheckout', { value: p.preco, currency: 'BRL', content_name: 'Profissional Edit', num_items: p.creditos });
   };
   $('usar').onclick = function () { M.salvar(st); };
@@ -354,7 +360,7 @@
     M.modelos(),
     PE.api('/api/conta', { noRedirect: true }).catch(function () { return null; })
   ]).then(function (r) {
-    cat = r[0].catalogo; pacotes = r[0].pacotes; modelos = r[1]; conta = r[2];
+    cat = r[0].catalogo; pacotes = r[0].pacotes; exatoMin = r[0].exatoMin; modelos = r[1]; conta = r[2];
     if (conta) { $('conta-link').textContent = 'Minha conta'; document.querySelectorAll('.passos span')[1].textContent = '2 · Conta ✓'; }
     var salvo = M.ler();
     var mod = modelos.filter(function (m) { return m.id === q.get('modelo'); })[0];

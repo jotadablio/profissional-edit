@@ -70,12 +70,59 @@
     return c(a.custo);
   }
 
-  // Quantos créditos inteiros faltam e qual o menor pacote que cobre.
-  function recomendar(pacotes, custoCenti, saldo) {
-    var falta = Math.max(0, Math.ceil(custoCenti / 100 - (saldo || 0) - 1e-9));
-    var ord = pacotes.slice().sort(function (a, b) { return a.creditos - b.creditos; });
-    var ideal = ord.filter(function (p) { return p.creditos >= falta; })[0] || ord[ord.length - 1];
-    return { falta: falta, pacote: falta ? ideal : null, videos: function (p) { return Math.floor((p.creditos + (saldo || 0)) / (custoCenti / 100) + 1e-9); } };
+  // Quantidade exata: mesma regra de src/lib/credits.js -> exactPackage(). centi = centésimos de crédito.
+  // null quando está abaixo do mínimo ou quando já existe um pacote com essa quantidade.
+  function exato(pacotes, centi, min) {
+    centi = Math.round(centi);
+    if (!min || centi < min || pacotes.some(function (p) { return p.creditos * 100 === centi; })) return null;
+    var base = pacotes.filter(function (p) { return p.creditos * 100 <= centi; }).sort(function (a, b) { return b.creditos - a.creditos; })[0];
+    return base ? { id: 'exato', creditos: centi / 100, preco: Math.round(centi * base.preco / base.creditos) / 100 } : null;
+  }
+
+  // Quantos créditos faltam e a opção mais barata que cobre (pacote ou quantidade exata).
+  function recomendar(pacotes, custoCenti, saldo, min) {
+    var centi = Math.max(0, Math.round(custoCenti - (saldo || 0) * 100));
+    var ex = exato(pacotes, centi, min);
+    var ord = pacotes.concat(ex || []).filter(function (p) { return p.creditos * 100 >= centi; })
+      .sort(function (a, b) { return a.preco - b.preco || b.creditos - a.creditos; });
+    return { falta: centi / 100, exato: ex, pacote: centi ? ord[0] || null : null };
+  }
+
+  // Outro tipo que dá o mesmo tempo (ou mais) sem custar mais que o tipo atual com minutos extras.
+  function tipoMelhor(cat, st) {
+    var o = orcamento(cat, st), base = o.tipo.custo + st.minutosExtras * cat.minutoExtra.custo;
+    return cat.tipos.filter(function (t) { return t.id !== st.tipo && t.finalMin >= o.finalMin && t.custo <= base; })[0] || null;
+  }
+  function dicaTipo(cat, st) {
+    var t = tipoMelhor(cat, st);
+    return t ? ' Dica: ' + t.nome + ' (até ' + t.finalMin + ' min) usa ' + t.custo / 100 + ' créditos e dá o mesmo tempo ou mais.' : '';
+  }
+
+  // Imagens de apoio e tela verde precisam de material: pelo menos 6 inserções por minuto final.
+  var POR_MINUTO = 6, PEDEM = { broll: 'o B-roll', tela: 'a tela dividida ou verde' };
+  function minimo(id, finalMin) { return PEDEM[id] ? POR_MINUTO * finalMin : 0; }
+  function notaMinimo(id, finalMin) {
+    var n = minimo(id, finalMin);
+    return n ? 'Separe pelo menos ' + n + ' fotos ou vídeos (' + POR_MINUTO + ' por minuto).' : '';
+  }
+  // Pergunta antes de somar o adicional. Devolve uma Promise: true = prosseguir.
+  function avisar(id, finalMin) {
+    var n = minimo(id, finalMin);
+    if (!n || !window.HTMLDialogElement) return Promise.resolve(true);
+    return new Promise(function (ok) {
+      var d = document.createElement('dialog'), b = 'min-height:48px;padding:0 20px;border-radius:6px;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;flex:1 1 auto;';
+      d.setAttribute('aria-labelledby', 'pe-aviso-t');
+      d.style.cssText = 'max-width:460px;width:calc(100vw - 32px);box-sizing:border-box;padding:24px;border:1px solid #3b475d;border-radius:10px;background:#0c1017;color:#f2f5f9;font:400 16px/1.5 Inter,system-ui,sans-serif';
+      d.innerHTML = '<h2 id="pe-aviso-t" style="font:700 24px/1.15 \'Space Grotesk\',sans-serif;letter-spacing:-.02em;margin:0 0 12px">Você precisa de pelo menos ' + POR_MINUTO + ' inserções por minuto</h2>' +
+        '<p style="margin:0 0 12px;color:#b4bdcb">Para ' + PEDEM[id] + ' funcionar bem, envie no mínimo ' + POR_MINUTO + ' fotos ou vídeos por minuto do vídeo final. O seu, de até ' + finalMin + (finalMin > 1 ? ' minutos' : ' minuto') + ', pede <b style="color:#f2f5f9">pelo menos ' + n + '</b>.' +
+        (id === 'broll' && n > 7 ? ' Cada bloco de B-roll cobre até 7, então são ' + Math.ceil(n / 7) + ' blocos. Você ajusta a quantidade na montagem.' : '') + '</p>' +
+        '<p style="margin:0 0 20px;font-weight:600;color:#f2f5f9">Deseja prosseguir?</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" value="sim" style="' + b + 'border:0;background:#c6ff3d;color:#06080c">Sim, prosseguir</button>' +
+        '<button type="button" value="" style="' + b + 'border:1px solid #3b475d;background:none;color:#f2f5f9">Não, voltar</button></div>';
+      d.querySelectorAll('button').forEach(function (x) { x.onclick = function () { d.close(x.value); }; });
+      d.onclose = function () { var r = d.returnValue === 'sim'; d.remove(); ok(r); };
+      document.body.appendChild(d); d.showModal();
+    });
   }
 
   function salvar(st) { try { localStorage.setItem(CHAVE, JSON.stringify({ st: st, em: Date.now() })); } catch (e) { /* modo privado */ } }
@@ -113,7 +160,7 @@
   }
 
   window.PEMontagem = {
-    padrao: padrao, normalizar: normalizar, orcamento: orcamento, precoExtra: precoExtra, recomendar: recomendar,
+    padrao: padrao, normalizar: normalizar, orcamento: orcamento, precoExtra: precoExtra, exato: exato, recomendar: recomendar, dicaTipo: dicaTipo, notaMinimo: notaMinimo, avisar: avisar,
     salvar: salvar, ler: ler, limpar: limpar, salvarFormatos: salvarFormatos, lerFormatos: lerFormatos, modelos: modelos, carregarFontes: carregarFontes,
     FONTES_CSS: FONTES_CSS, FORMATO_NOME: FORMATO_NOME
   };

@@ -1,9 +1,9 @@
-// GET /api/checkout?pacote=5&src=a&v=jump-cut&utm_...
+// GET /api/checkout?pacote=10&src=a&v=jump-cut&utm_...   ou   ?pacote=exato&creditos=12.3 (quantidade exata)
 // Precisa estar logado (os créditos vão para a conta). Sem login, manda para /entrar/ e volta aqui depois.
 import { settings, PRODUCT_ID } from '../lib/shared.js';
 import { getDb } from '../lib/db.js';
 import { currentUser } from '../lib/auth.js';
-import { packages, createPurchase } from '../lib/credits.js';
+import { packages, exactPackage, createPurchase } from '../lib/credits.js';
 
 const clean = (s, max = 40) => String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, max);
 const text = (msg, status) => new Response(msg, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -15,7 +15,9 @@ export default async (req, env) => {
   const db = await getDb(env);
   if (!db) return text('Loja em manutenção. Tente de novo em alguns minutos.', 503);
 
-  const pkg = packages(env).find(p => p.id === url.searchParams.get('pacote')) || packages(env)[0];
+  const exato = url.searchParams.get('pacote') === 'exato';
+  const pkg = exato ? exactPackage(env, url.searchParams.get('creditos')) : packages(env).find(p => p.id === url.searchParams.get('pacote')) || packages(env)[0];
+  if (!pkg) return text('Quantidade de créditos inválida. Volte e monte o vídeo de novo.', 400);
   const user = await currentUser(db, req);
   if (!user) {
     const volta = `/api/checkout?${url.searchParams}`;
@@ -30,13 +32,14 @@ export default async (req, env) => {
     if (val) utm[k] = String(val).slice(0, 60);
   }
   const compraId = await createPurchase(db, { userId: user.id, pkg, nota: `${src}/${v}` });
-  const titulo = pkg.creditos === 1 ? '1 edição de vídeo' : `${pkg.creditos} edições de vídeo`;
+  const qtd = String(pkg.creditos).replace('.', ',');
+  const titulo = pkg.creditos === 1 ? '1 crédito de edição de vídeo' : `${qtd} créditos de edição de vídeo`;
 
   const preference = {
     items: [{
       id: `${PRODUCT_ID}-${pkg.id}`,
       title: `Profissional Edit · ${titulo}`,
-      description: `${pkg.creditos} crédito(s) de edição de vídeo com IA e revisão humana`,
+      description: `${qtd} crédito(s) de edição de vídeo com IA e revisão humana`,
       category_id: 'services',
       quantity: 1,
       currency_id: 'BRL',

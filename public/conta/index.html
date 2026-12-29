@@ -58,6 +58,7 @@
     <h2>Comprar créditos</h2>
     <p>Créditos valem <span id="val-dias">6 meses</span> a partir da compra. Pix ou cartão em até 12x.</p>
     <div class="grid3" id="pacotes"></div>
+    <p class="mono">Seu vídeo usa mais de 10 créditos? <a href="/montar/">Monte o vídeo</a> e compre a quantidade exata.</p>
   </div>
 
   <div class="card" id="compras-card" hidden>
@@ -118,7 +119,7 @@
       var cobre = d.testador || d.saldo >= custo - 1e-9;
       $('montado').hidden = false;
       $('montado').innerHTML = '<strong>Seu vídeo montado está salvo</strong> (' + PE.credTxt(custo) + '). ' +
-        (cobre ? '<a href="/conta/novo/">Enviar o material agora →</a>' : '<a href="/montar/">Ver o pacote que cobre →</a>') +
+        (cobre ? '<a href="/conta/novo/">Enviar o material agora →</a>' : '<a href="/montar/">Comprar o que falta →</a>') +
         ' <button class="link" type="button" id="descartar" style="padding:0 0 0 8px">descartar</button>';
       $('descartar').onclick = function () { PEMontagem.limpar(); $('montado').hidden = true; };
     } else $('montado').hidden = true;

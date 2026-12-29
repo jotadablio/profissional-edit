@@ -8,11 +8,11 @@ import admin from './handlers/admin.js';
 import { getDb } from './lib/db.js';
 import { appSettings } from './lib/files.js';
 import { cleanup } from './lib/cleanup.js';
-import { packages, creditDays } from './lib/credits.js';
+import { packages, creditDays, EXATO_MIN } from './lib/credits.js';
 import { catalogo } from './lib/catalogo.js';
 import { midia } from './lib/midia.js';
 
-const pacotes = (req, env) => new Response(JSON.stringify({ pacotes: packages(env), validadeDias: creditDays(env), catalogo: catalogo() }), {
+const pacotes = (req, env) => new Response(JSON.stringify({ pacotes: packages(env), exatoMin: EXATO_MIN, validadeDias: creditDays(env), catalogo: catalogo() }), {
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' }
 });
 

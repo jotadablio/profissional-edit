@@ -124,7 +124,7 @@ export default async (req, env, ctx) => {
   if (path === '/api/conta/pedidos/anexo' && req.method === 'POST') {
     if (order.status !== 'enviando') return json({ error: 'Este pedido já foi enviado.' }, 409);
     if (!order.original) return json({ error: 'Envie o vídeo principal primeiro.' }, 409);
-    if ((order.anexos || []).length >= 10) return json({ error: 'Máximo de 10 arquivos extras por pedido.' }, 400);
+    if ((order.anexos || []).length >= 60) return json({ error: 'Máximo de 60 arquivos extras por pedido.' }, 400);
     const a = body.arquivo || {};
     const r = await beginUpload(o.bucket, order, { kind: 'anexo', nome: a.nome, tipo: a.tipo, tamanho: a.tamanho }, { ...o, maxBytes: 1024 ** 3 });
     if (r.error) return json({ error: r.error }, 400);

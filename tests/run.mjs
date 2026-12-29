@@ -120,7 +120,7 @@ res = await call('/api/conta', { headers: bia });
 let conta = await res.json();
 assert.equal(conta.saldo, 0);
 assert.deepEqual(conta.pacotes.map(p => [p.id, p.creditos, p.preco]), [['1', 1, 59], ['10', 10, 490], ['20', 20, 860], ['30', 30, 1140], ['50', 50, 1700], ['100', 100, 2990]]);
-assert.equal(conta.catalogo.tipos.length, 4);
+assert.equal(conta.catalogo.tipos.length, 3);
 
 res = await call('/api/checkout?pacote=10&src=b&v=jump-cut');
 assert.equal(res.status, 303);
@@ -136,6 +136,13 @@ assert.match(compraId, /^c[0-9a-f]{12}$/);
 assert.equal(pref.metadata.compra_id, compraId);
 assert.equal(pref.metadata.utm_campaign, 'teste');
 assert.equal(pref.back_urls.success, `https://site.com/conta/?compra=${compraId}`);
+// quantidade exata: valor por crédito do maior pacote já alcançado
+const exato = async (n) => { const r = await call('/api/checkout?pacote=exato&creditos=' + n, { headers: bia }); return r.status === 303 ? JSON.parse(calls.at(-1).opts.body).items[0] : r.status; };
+for (const [n, preco] of [['12.3', 602.7], ['19.99', 979.51], ['20.5', 881.5], ['35', 1330], ['64.4', 2189.6], ['120', 3588]]) assert.equal((await exato(n)).unit_price, preco, n);
+assert.equal((await exato('12.3')).title, 'Profissional Edit · 12,3 créditos de edição de vídeo');
+for (const n of ['', '0', '9.99', '-12', '12,3', '1e2', '12.345', 'abc', '99999']) assert.equal(await exato(n), 400, 'recusa ' + n);
+assert.equal(ENV.DB._sql.prepare("SELECT creditos FROM compras WHERE pacote = 'exato' AND valor = 602.7").get().creditos, 1230);
+console.log('ok  quantidade exata de créditos');
 console.log('ok  checkout exige login, volta depois do login e cria a preferência do pacote certo');
 
 // Pagamento pendente não libera; aprovado libera 5 créditos uma única vez
@@ -177,10 +184,10 @@ console.log('ok  recibo só para o dono da compra');
 // ---------- Catálogo ----------
 const { orcamento } = await import('../src/lib/catalogo.js');
 assert.equal(orcamento({ tipo: 'curto' }).custo, 100);
-assert.equal(orcamento({ tipo: 'curto', adicionais: { legendas: true, broll: 2 } }).custo, 100 + 30 + 60);
-assert.equal(orcamento({ tipo: 'medio', adicionais: { pip: true, legendas: true, tela: true } }).custo, 300 + 75 + 60 + 120);
-assert.equal(orcamento({ tipo: 'youtube', minutosExtras: 2, adicionais: { legendas: true } }).custo, 1000 + 200 + 180);
-assert.equal(orcamento({ tipo: 'curto', adicionais: { consultoria: true, motion_inter: 1 } }).custo, 100 + 400 + 110);
+assert.equal(orcamento({ tipo: 'curto', adicionais: { legendas: true, broll: 2 } }).custo, 100 + 15 + 30);
+assert.equal(orcamento({ tipo: 'medio', adicionais: { pip: true, legendas: true, tela: true } }).custo, 400 + 50 + 45 + 75);
+assert.equal(orcamento({ tipo: 'youtube', minutosExtras: 2, adicionais: { legendas: true } }).custo, 700 + 200 + 90);
+assert.equal(orcamento({ tipo: 'curto', adicionais: { consultoria: true, motion_inter: 1 } }).custo, 100 + 400 + 45);
 assert.equal(orcamento({ tipo: 'curto' }).brutoMaxSeg, 360);
 assert.equal(orcamento({ tipo: 'curto', minutosExtras: 1 }).brutoMaxSeg, 540);
 assert.ok(orcamento({ tipo: 'xx' }).error);
@@ -209,7 +216,7 @@ res = await post('/api/conta/pedidos/iniciar', brief, bia);
 assert.equal(res.status, 200);
 const st = await res.json();
 assert.equal(st.partes, 2);
-assert.equal(st.custo, 190);
+assert.equal(st.custo, 145);
 const bytes = new Uint8Array(file.tamanho).map((_, i) => i % 251);
 const put = (id, n, chunk, base = '/api/conta/pedidos/parte', headers = bia) =>
   call(`${base}?id=${id}&n=${n}`, { method: 'PUT', headers: { 'content-length': String(chunk.length), ...headers }, body: chunk });
@@ -227,17 +234,17 @@ assert.equal((await post('/api/conta/pedidos/arquivo', { id: st.id, parts: [a1] 
 calls.length = 0;
 res = await post('/api/conta/pedidos/concluir', { id: st.id }, bia);
 assert.equal(res.status, 200);
-assert.equal((await res.json()).saldo, 8.1, 'desconta 1,9 crédito');
+assert.equal((await res.json()).saldo, 8.55, 'desconta 1,45 crédito');
 const team = lastMail();
 assert.deepEqual(team.to, ['equipe@exemplo.com']);
-assert.match(team.subject, /1,9 crédito/);
+assert.match(team.subject, /1,45 crédito/);
 assert.match(team.text, /Legendas dinâmicas/);
 assert.match(team.text, /Montserrat/);
 assert.equal((await post('/api/conta/pedidos/concluir', { id: st.id }, bia)).status, 409, 'não conclui duas vezes');
 conta = await (await call('/api/conta', { headers: bia })).json();
 assert.equal(conta.pedidos.length, 1);
 assert.equal(conta.pedidos[0].status, 'recebido');
-assert.equal(conta.pedidos[0].custo, 1.9);
+assert.equal(conta.pedidos[0].custo, 1.45);
 assert.equal(conta.pedidos[0].original.tamanho, file.tamanho);
 console.log('ok  pedido: tipo + adicionais, limites do tipo, vídeo + arquivo extra e débito fracionado (1,9)');
 
@@ -288,11 +295,11 @@ assert.equal((await call('/api/admin/resumo')).status, 401);
 let resumo = await (await call('/api/admin/resumo', { headers: ADMIN })).json();
 const ped = resumo.pedidos.find(p => p.id === st.id);
 assert.equal(ped.cliente.nome, 'Bia');
-assert.equal(ped.custo, 1.9);
+assert.equal(ped.custo, 1.45);
 assert.equal(ped.itens.length, 3);
 assert.equal(ped.personalizacao.cor, '#6E44FF');
 assert.equal(ped.anexos.length, 1);
-assert.equal(resumo.clientes.find(c => c.email === 'bia@gmail.com').saldo, 8.1);
+assert.equal(resumo.clientes.find(c => c.email === 'bia@gmail.com').saldo, 8.55);
 assert.equal(resumo.codigos, null, 'com e-mail configurado, códigos não aparecem no painel');
 const { url: dl } = await (await call(`/api/admin/link?id=${st.id}&tipo=original`, { headers: ADMIN })).json();
 res = await call(dl);
@@ -319,19 +326,19 @@ res = await post('/api/admin/creditos', { email: 'Ze@Gmail.com', creditos: 2, no
 assert.equal(res.status, 200);
 const medio = { ...brief, tipo: 'medio', adicionais: { pip: true }, arquivo: { nome: 'a.mp4', tipo: 'video/mp4', tamanho: 10, duracao: 800 } };
 res = await post('/api/conta/pedidos/iniciar', medio, other);
-assert.equal(res.status, 402, 'médio + PiP = 3,75 créditos; só tem 2');
-await post('/api/admin/creditos', { email: 'ze@gmail.com', creditos: 2, nota: 'mais teste' }, ADMIN);
+assert.equal(res.status, 402, 'médio + PiP = 4,5 créditos; só tem 2');
+await post('/api/admin/creditos', { email: 'ze@gmail.com', creditos: 3, nota: 'mais teste' }, ADMIN);
 res = await post('/api/conta/pedidos/iniciar', medio, other);
 assert.equal(res.status, 200, 'médio aceita 13 min de bruto');
 const ze = await res.json();
 const z1 = await (await put(ze.id, 1, new Uint8Array(10), '/api/conta/pedidos/parte', other)).json();
 await post('/api/conta/pedidos/arquivo', { id: ze.id, parts: [z1] }, other);
 res = await post('/api/conta/pedidos/concluir', { id: ze.id }, other);
-assert.equal((await res.json()).saldo, 0.25);
+assert.equal((await res.json()).saldo, 0.5);
 res = await post('/api/admin/status', { id: ze.id, status: 'cancelado' }, ADMIN);
-assert.equal((await res.json()).creditosDevolvidos, 3.75);
+assert.equal((await res.json()).creditosDevolvidos, 4.5);
 await post('/api/admin/status', { id: ze.id, status: 'cancelado' }, ADMIN);
-assert.equal((await (await call('/api/conta', { headers: other })).json()).saldo, 4, 'cancelar devolve aos dois lotes, uma vez só');
+assert.equal((await (await call('/api/conta', { headers: other })).json()).saldo, 5, 'cancelar devolve aos dois lotes, uma vez só');
 console.log('ok  cortesia, débito em dois lotes e devolução ao cancelar');
 
 // Estorno do pagamento: créditos restantes deixam de valer

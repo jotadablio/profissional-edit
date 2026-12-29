@@ -156,8 +156,8 @@ export default async (req, env) => {
   return json({ error: 'Rota não encontrada.' }, 404);
 };
 
-// tipo do arquivo: 'original', 'entrega' ou 'anexo0'..'anexo9'
-const fileKind = t => (t === 'entrega' ? 'entrega' : /^anexo\d$/.test(t || '') ? t : 'original');
+// tipo do arquivo: 'original', 'entrega' ou 'anexo0'..'anexo59'
+const fileKind = t => (t === 'entrega' ? 'entrega' : /^anexo\d{1,2}$/.test(t || '') ? t : 'original');
 const fileOf = (order, kind) => (kind.startsWith('anexo') ? (order.anexos || [])[Number(kind.slice(5))] : order[kind]);
 
 async function signedFile(url, o, db) {

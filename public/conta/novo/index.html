@@ -130,7 +130,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
       </label>
       <div class="file" id="file" hidden><span id="file-name"></span><span class="mono" id="file-meta"></span></div>
       <p class="err" id="file-err" hidden></p>
-      <label style="font-weight:600">Arquivos extras <small id="extras-hint">Opcional: logo, manual da marca (MIV), paleta, fotos ou vídeos de B-roll, referências (até 10 arquivos, 1 GB cada).</small>
+      <label style="font-weight:600">Arquivos extras <small id="extras-hint">Opcional: logo, manual da marca (MIV), paleta, fotos ou vídeos de B-roll, referências (até 60 arquivos, 1 GB cada).</small>
         <input type="file" id="anexos" multiple accept="video/*,image/*,application/pdf" style="font:14px Inter;color:var(--mute)">
       </label>
       <div class="files" id="anexos-list"></div>
@@ -205,11 +205,15 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
       return '<label class="extra"><input type="checkbox" data-x="' + a.id + '"' + (on ? ' checked' : '') + '>' +
         '<b>' + PE.esc(a.nome) + '</b><span class="c">' + precoExtra(a, finalMin) + '</span>' +
         '<small>' + PE.esc(a.descricao) + '</small>' +
+        (on && M.notaMinimo(a.id, finalMin) ? '<small style="color:var(--warn)">' + M.notaMinimo(a.id, finalMin) + '</small>' : '') +
         (a.cobranca === 'bloco' && on ? '<span class="qty">Quantidade de blocos <span class="step"><button type="button" data-q="' + a.id + '" data-d="-1">−</button><span>' + st.adicionais[a.id] + '</span><button type="button" data-q="' + a.id + '" data-d="1">+</button></span></span>' : '') +
         '</label>';
     }).join('');
     $('extras').querySelectorAll('input[data-x]').forEach(function (c) {
-      c.onchange = function () { var a = c.getAttribute('data-x'); if (c.checked) st.adicionais[a] = 1; else delete st.adicionais[a]; update(); };
+      c.onchange = function () { var a = c.getAttribute('data-x'); 
+        if (!c.checked) { delete st.adicionais[a]; return update(); }
+        M.avisar(a, finalMin).then(function (sim) { if (sim) st.adicionais[a] = 1; update(); });
+      };
     });
     $('extras').querySelectorAll('button[data-q]').forEach(function (b) {
       b.onclick = function (e) {
@@ -223,10 +227,10 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
   function update() {
     var o = orcamento();
     $('min-extra').textContent = st.minutosExtras;
-    $('tipo-info').textContent = 'Vídeo final de até ' + o.finalMin + ' min · material gravado de até ' + Math.round(o.brutoMaxSeg / 60) + ' min e ' + o.tipo.maxGB + ' GB';
+    $('tipo-info').textContent = 'Vídeo final de até ' + o.finalMin + ' min · material gravado de até ' + Math.round(o.brutoMaxSeg / 60) + ' min e ' + o.tipo.maxGB + ' GB.' + M.dicaTipo(cat, st);
     $('limites').textContent = 'Até ' + Math.round(o.brutoMaxSeg / 60) + ' minutos e ' + o.tipo.maxGB + ' GB · MP4, MOV ou WEBM';
     renderExtras();
-    $('extras-hint').textContent = st.adicionais.broll ? 'Envie aqui as fotos ou vídeos do B-roll (até 10 arquivos, 1 GB cada). Logo e referências também.' : 'Opcional: logo, manual da marca (MIV), paleta, fotos ou vídeos de B-roll, referências (até 10 arquivos, 1 GB cada).';
+    $('extras-hint').textContent = st.adicionais.broll ? 'Envie aqui as fotos ou vídeos do B-roll (até 60 arquivos, 1 GB cada). Logo e referências também.' : 'Opcional: logo, manual da marca (MIV), paleta, fotos ou vídeos de B-roll, referências (até 60 arquivos, 1 GB cada).';
     var total = o.custo / 100, saldo = data.saldo;
     $('resumo').innerHTML = o.itens.map(function (i) { return '<div class="l"><span>' + PE.esc(i.nome) + '</span><span>' + PE.cred(i.custo / 100) + '</span></div>'; }).join('') +
       '<div class="l t"><span>Total</span><span>' + PE.credTxt(total) + '</span></div>' +
@@ -234,7 +238,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     $('total-bar').textContent = PE.credTxt(total);
     var falta = !data.testador && total - saldo > 0.0001;
     $('falta').hidden = !falta;
-    if (falta) $('falta').innerHTML = 'Faltam <strong>' + PE.credTxt(total - saldo) + '</strong> para este pedido. <a href="/conta/#comprar">Comprar créditos</a> ou tire algum adicional.';
+    if (falta) $('falta').innerHTML = 'Faltam <strong>' + PE.credTxt(total - saldo) + '</strong> para este pedido. <a href="/montar/">Comprar o que falta</a> ou tire algum adicional.';
     if (!busy) { $('enviar').disabled = falta; $('enviar').textContent = falta ? 'Créditos insuficientes' : data.testador ? 'Enviar vídeo de teste' : 'Enviar e usar ' + PE.credTxt(total); }
     if (file) checkFile(file);
     mostrarPrevia();
@@ -319,7 +323,7 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
   $('anexos').onchange = function () {
     var err = [];
     [].slice.call(this.files).forEach(function (f) {
-      if (anexos.length >= 10) return err.push('Máximo de 10 arquivos extras.');
+      if (anexos.length >= 60) return err.push('Máximo de 60 arquivos extras.');
       if (f.size > 1073741824) return err.push(f.name + ' passa de 1 GB.');
       if (!/^(video|image)\//.test(f.type) && f.type !== 'application/pdf') return err.push(f.name + ' não é vídeo, imagem ou PDF.');
       anexos.push(f);

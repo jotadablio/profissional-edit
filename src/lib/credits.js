@@ -11,6 +11,21 @@ export function packages(env = {}) {
   }).filter(p => /^[a-z0-9_-]{1,20}$/i.test(p.id) && p.creditos > 0 && p.preco > 0);
 }
 
+// Compra da quantidade exata: a partir de quantos centésimos de crédito ela é oferecida.
+export const EXATO_MIN = 1000;
+
+// Pacote sob medida (ex.: 12,3 créditos). O valor por crédito é o do maior pacote já alcançado:
+// de 10 a menos de 20 vale o unitário do pacote de 10, de 20 a menos de 30 o do de 20, e assim por diante.
+// Mesma regra em public/assets/montagem.js -> exato(). Devolve null se a quantidade não vale.
+export function exactPackage(env, raw) {
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(String(raw || ''))) return null;
+  const centi = Math.round(Number(raw) * 100);
+  if (centi < EXATO_MIN) return null;
+  const base = packages(env).filter(p => p.creditos * 100 <= centi).sort((a, b) => b.creditos - a.creditos)[0];
+  if (!base) return null;
+  return { id: 'exato', creditos: centi / 100, preco: Math.round(centi * base.preco / base.creditos) / 100 };
+}
+
 export function creditDays(env = {}) {
   const n = Number(env.CREDITO_DIAS);
   return Number.isFinite(n) && n > 0 ? n : 180;

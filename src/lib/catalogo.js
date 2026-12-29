@@ -5,9 +5,8 @@
 
 export const TIPOS = [
   { id: 'curto', nome: 'Vídeo curto', resumo: 'Reels, TikTok, Shorts', finalMin: 1, brutoMin: 6, maxGB: 3, custo: 100 },
-  { id: 'medio', nome: 'Vídeo médio', resumo: 'Vídeos de até 3 minutos', finalMin: 3, brutoMin: 15, maxGB: 6, custo: 300 },
-  { id: 'youtube', nome: 'YouTube / Aula', resumo: 'Vídeos de até 10 minutos', finalMin: 10, brutoMin: 30, maxGB: 10, custo: 1000 },
-  { id: 'podcast', nome: 'Longo / Podcast', resumo: 'Vídeos de até 20 minutos', finalMin: 20, brutoMin: 60, maxGB: 20, custo: 2000 }
+  { id: 'medio', nome: 'Vídeo médio', resumo: 'Vídeos de até 5 minutos', finalMin: 5, brutoMin: 15, maxGB: 6, custo: 400 },
+  { id: 'youtube', nome: 'YouTube / Aula', resumo: 'Vídeos de até 10 minutos', finalMin: 10, brutoMin: 30, maxGB: 10, custo: 700 }
 ];
 
 // Minuto final acima do limite do tipo: +1 crédito cada; libera +3 min de material bruto.
@@ -15,13 +14,13 @@ export const MINUTO_EXTRA = { custo: 100, brutoMin: 3, max: 10 };
 
 // cobranca: 'minuto' = por minuto final | '2min' = a cada 2 minutos finais | 'bloco' = por bloco escolhido | 'fixo'
 export const ADICIONAIS = [
-  { id: 'pip', nome: 'Janela / PiP', descricao: 'Apresentador pequeno sobre tela ou imagem', cobranca: 'minuto', custo: 25 },
-  { id: 'broll', nome: 'B-roll', descricao: 'Fotos ou vídeos que você envia, em blocos de até 7 inserções', cobranca: 'bloco', unidade: 'bloco de 7 inserções', max: 10, custo: 30 },
-  { id: 'legendas', nome: 'Legendas dinâmicas', descricao: 'Destaque animado em template predefinido', cobranca: '2min', custo: 30 },
-  { id: 'tela', nome: 'Tela dividida, verde ou gravação de tela', descricao: 'Dois quadros, recorte chroma ou tela com destaques', cobranca: 'minuto', custo: 40 },
-  { id: 'motion_leve', nome: 'Motion leve', descricao: 'Tarjas, títulos e momentos animados, em blocos de 3', cobranca: 'bloco', unidade: 'bloco de 3 momentos', max: 10, custo: 50 },
-  { id: 'cards', nome: 'Cards animados', descricao: 'Palestrantes, ofertas ou dados, em blocos de 3 cards', cobranca: 'bloco', unidade: 'bloco de 3 cards', max: 10, custo: 70 },
-  { id: 'motion_inter', nome: 'Motion intermediário', descricao: 'Sequências em template mais elaborado', cobranca: 'bloco', unidade: 'bloco em template', max: 10, custo: 110 },
+  { id: 'pip', nome: 'Janela / PiP', descricao: 'Apresentador pequeno sobre tela ou imagem', cobranca: 'minuto', custo: 10 },
+  { id: 'broll', nome: 'B-roll', descricao: 'Fotos ou vídeos que você envia, em blocos de até 7 inserções', cobranca: 'bloco', unidade: 'bloco de 7 inserções', max: 10, custo: 15 },
+  { id: 'legendas', nome: 'Legendas dinâmicas', descricao: 'Destaque animado em template predefinido', cobranca: '2min', custo: 15 },
+  { id: 'tela', nome: 'Tela dividida, verde ou gravação de tela', descricao: 'Dois quadros, recorte chroma ou tela com destaques', cobranca: 'minuto', custo: 15 },
+  { id: 'motion_leve', nome: 'Motion leve', descricao: 'Tarjas, títulos e momentos animados, em blocos de 3', cobranca: 'bloco', unidade: 'bloco de 3 momentos', max: 10, custo: 20 },
+  { id: 'cards', nome: 'Cards animados', descricao: 'Palestrantes, ofertas ou dados, em blocos de 3 cards', cobranca: 'bloco', unidade: 'bloco de 3 cards', max: 10, custo: 30 },
+  { id: 'motion_inter', nome: 'Motion intermediário', descricao: 'Sequências em template mais elaborado', cobranca: 'bloco', unidade: 'bloco em template', max: 10, custo: 45 },
   { id: 'consultoria', nome: 'Consultoria com briefing', descricao: '30 a 45 minutos para entender marca, público e estilo. Agendamos pelo WhatsApp', cobranca: 'fixo', custo: 400 }
 ];
 
