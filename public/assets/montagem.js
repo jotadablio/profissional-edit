@@ -86,7 +86,17 @@
     } catch (e) { /* nada salvo */ }
     return null;
   }
-  function limpar() { try { localStorage.removeItem(CHAVE); } catch (e) { /* nada */ } }
+  // Formatos escolhidos pelo nome na página inicial C (ex.: "Orbit"). O pedido só guarda a categoria
+  // ("Cards animados"), então os nomes seguem como sugestão de texto em /conta/novo/.
+  function salvarFormatos(nomes) { try { localStorage.setItem(CHAVE + '_formatos', JSON.stringify({ nomes: nomes, em: Date.now() })); } catch (e) { /* modo privado */ } }
+  function lerFormatos() {
+    try {
+      var v = JSON.parse(localStorage.getItem(CHAVE + '_formatos') || 'null');
+      if (v && Array.isArray(v.nomes) && Date.now() - v.em < 30 * 86400000) return v.nomes.map(String);
+    } catch (e) { /* nada salvo */ }
+    return [];
+  }
+  function limpar() { try { localStorage.removeItem(CHAVE); localStorage.removeItem(CHAVE + '_formatos'); } catch (e) { /* nada */ } }
 
   var modelosP = null;
   function modelos() {
@@ -104,7 +114,7 @@
 
   window.PEMontagem = {
     padrao: padrao, normalizar: normalizar, orcamento: orcamento, precoExtra: precoExtra, recomendar: recomendar,
-    salvar: salvar, ler: ler, limpar: limpar, modelos: modelos, carregarFontes: carregarFontes,
+    salvar: salvar, ler: ler, limpar: limpar, salvarFormatos: salvarFormatos, lerFormatos: lerFormatos, modelos: modelos, carregarFontes: carregarFontes,
     FONTES_CSS: FONTES_CSS, FORMATO_NOME: FORMATO_NOME
   };
 })();

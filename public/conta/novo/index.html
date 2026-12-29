@@ -262,6 +262,8 @@ input[type=color]{padding:4px;width:64px;cursor:pointer}
     var fr = document.querySelector('input[name=formato][value=' + st.formato + ']'); if (fr) fr.checked = true;
     if (st.cor) { $('cor').value = st.cor; $('cor-livre').checked = false; }
     $('chamada').value = st.chamada;
+    var formatos = mod ? [] : M.lerFormatos();
+    if (formatos.length && !$('prompt').value) $('prompt').value = 'Formatos que escolhi no site: ' + formatos.join(', ') + '.\n';
     var md = modelos.filter(function (m) { return m.id === st.modelo; })[0];
     $('modelo-txt').hidden = !md;
     if (md) $('modelo-txt').textContent = 'Modelo: ' + md.titulo + '. Você pode mudar qualquer escolha.';

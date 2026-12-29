@@ -8,7 +8,8 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     // /api/* sempre vai para o código (checkout, verificação, webhooks), mesmo em cliques de link.
-    "run_worker_first": ["/api/*"]
+    // /midia/* (vídeos da página inicial) passa por src/lib/midia.js, que responde em pedaços: o Safari do iPhone exige.
+    "run_worker_first": ["/api/*", "/midia/*"]
   },
   "observability": { "enabled": true },
   // Domínio próprio (o certificado e o DNS são criados pela Cloudflare no deploy)

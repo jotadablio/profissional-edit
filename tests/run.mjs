@@ -409,4 +409,21 @@ console.log('ok  assinatura do webhook');
   console.log('ok  migração: créditos antigos viram centésimos uma única vez');
 }
 
+// ---------- Vídeos da página inicial (/midia/) ----------
+{
+  const pedidos = [];
+  const env = { ...ENV, ASSETS: { fetch: async r => { pedidos.push(r.headers.get('range')); return r.url.endsWith('x.mp4') ? new Response('0123456789', { headers: { 'content-type': 'video/mp4', etag: '"e"' } }) : new Response('nada', { status: 404 }); } } };
+  const pede = (range, u = '/midia/v/x.mp4') => call(u, range ? { headers: { range } } : {}, env);
+  let r = await pede();
+  assert.equal(r.status, 200); assert.equal(r.headers.get('accept-ranges'), 'bytes'); assert.equal(await r.text(), '0123456789');
+  for (const [range, corpo, cr] of [['bytes=0-1', '01', 'bytes 0-1/10'], ['bytes=4-', '456789', 'bytes 4-9/10'], ['bytes=-3', '789', 'bytes 7-9/10'], ['bytes=8-99', '89', 'bytes 8-9/10']]) {
+    r = await pede(range);
+    assert.equal(r.status, 206, range); assert.equal(r.headers.get('content-range'), cr); assert.equal(r.headers.get('content-type'), 'video/mp4'); assert.equal(await r.text(), corpo);
+  }
+  assert.equal((await pede('bytes=50-')).status, 416);
+  assert.equal((await pede('bytes=0-1', '/midia/nao.mp4')).status, 404);
+  assert.ok(pedidos.every(x => x === null));
+  console.log('ok  vídeos: entrega inteira e em pedaços');
+}
+
 console.log('\nTodos os testes passaram.');

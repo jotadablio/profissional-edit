@@ -10,6 +10,7 @@ import { appSettings } from './lib/files.js';
 import { cleanup } from './lib/cleanup.js';
 import { packages, creditDays } from './lib/credits.js';
 import { catalogo } from './lib/catalogo.js';
+import { midia } from './lib/midia.js';
 
 const pacotes = (req, env) => new Response(JSON.stringify({ pacotes: packages(env), validadeDias: creditDays(env), catalogo: catalogo() }), {
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' }
@@ -43,6 +44,7 @@ export default {
     if (pathname.startsWith('/api/')) {
       return new Response(JSON.stringify({ error: 'Rota não encontrada.' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
+    if (pathname.startsWith('/midia/')) return midia(request, env);
     return env.ASSETS.fetch(request);
   },
 
