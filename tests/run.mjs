@@ -15,7 +15,7 @@ const ENV = {
   NOTIFY_EMAIL: 'equipe@exemplo.com',
   APP_SECRET: 'segredo-do-app-0123456789abcdef',
   ADMIN_TOKEN: 'senha-do-painel-123',
-  PACOTES: '1:1:59,10:10:490,20:20:860,30:30:1140,50:50:1700,100:100:3000',
+  PACOTES: '1:1:59,10:10:490,20:20:860,30:30:1140,50:50:1700,100:100:2990',
   CREDITO_DIAS: '180',
   MAX_SECONDS: '180', MAX_MB: '1024', KEEP_DAYS: '7', DELIVERY_HOURS: '48',
   FILES: makeBucket(),
@@ -119,7 +119,7 @@ assert.equal((await call('/api/conta')).status, 401);
 res = await call('/api/conta', { headers: bia });
 let conta = await res.json();
 assert.equal(conta.saldo, 0);
-assert.deepEqual(conta.pacotes.map(p => [p.id, p.creditos, p.preco]), [['1', 1, 59], ['10', 10, 490], ['20', 20, 860], ['30', 30, 1140], ['50', 50, 1700], ['100', 100, 3000]]);
+assert.deepEqual(conta.pacotes.map(p => [p.id, p.creditos, p.preco]), [['1', 1, 59], ['10', 10, 490], ['20', 20, 860], ['30', 30, 1140], ['50', 50, 1700], ['100', 100, 2990]]);
 assert.equal(conta.catalogo.tipos.length, 4);
 
 res = await call('/api/checkout?pacote=10&src=b&v=jump-cut');

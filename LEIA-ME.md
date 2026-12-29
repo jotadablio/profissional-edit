@@ -4,7 +4,7 @@ O site virou um sistema de compra de serviço:
 
 - **Landing A** em `/` e **B** em `/b/`, com título adaptável ao anúncio (`?v=`) e os pacotes de créditos.
 - **Contas sem senha:** o cliente entra com o e-mail e um código de 6 dígitos (`/entrar/`).
-- **Créditos (planilha de precificação):** avulso R$ 59 e pacotes de 10 (R$ 490), 20 (R$ 860), 30 (R$ 1.140), 50 (R$ 1.700) e 100 (R$ 3.000), pelo Mercado Pago. Validade de 6 meses.
+- **Créditos (planilha de precificação):** avulso R$ 59 e pacotes de 10 (R$ 490), 20 (R$ 860), 30 (R$ 1.140), 50 (R$ 1.700) e 100 (R$ 2.990), pelo Mercado Pago. Validade de 6 meses.
 - **Pedido guiado:** tipo de vídeo (curto 1 crédito, médio 3, YouTube 10, podcast 20), minutos extras, adicionais em créditos fracionados (PiP, B-roll, legendas dinâmicas, tela dividida, motion, cards, consultoria), personalização (formato, fonte, cor, chamada) e arquivos extras. O total aparece antes de enviar e o servidor recalcula.
 - **Área do cliente** (`/conta/`): saldo, enviar novo vídeo, acompanhar, baixar o vídeo pronto, recibos das compras.
 - **Painel da equipe** (`/admin/`): fila de edição, baixar original, subir a entrega, avisar no WhatsApp, clientes, vendas, dar créditos de cortesia/teste.
@@ -104,7 +104,7 @@ wrangler.jsonc               configuração e valores públicos
 | `NOTIFY_EMAIL` | e-mail da equipe que recebe aviso de vídeo novo |
 
 **Valores públicos** em `wrangler.jsonc` > `vars`:
-- `PACOTES`: `id:créditos:preço` separados por vírgula. Hoje `1:1:59,10:10:490,20:20:860,30:30:1140,50:50:1700,100:100:3000`. A landing lê daqui.
+- `PACOTES`: `id:créditos:preço` separados por vírgula. Hoje `1:1:59,10:10:490,20:20:860,30:30:1140,50:50:1700,100:100:2990`. A landing lê daqui.
 - Consumo de créditos por tipo e adicional: `src/lib/catalogo.js` (em centésimos: 25 = 0,25 crédito).
 - `CREDITO_DIAS`: validade dos créditos (180).
 - `LOGIN_CODIGO_NO_PAINEL`: `"1"` enquanto não houver domínio. O código de login aparece no painel em vez de ir por e-mail. Mude para `"0"` depois de configurar o Resend.

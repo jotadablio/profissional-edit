@@ -19,6 +19,7 @@
 <style>
 :root{color-scheme:dark;--bg:#06080c;--card:#0c1017;--ink:#f2f5f9;--soft:#b4bdcb;--line:#263042;--lime:#c6ff3d;--blue:#5b7bff}
 .claro{--ink:#06080c;--soft:#465062;--line:#cbd3de;background:#f2f5f9;color:var(--ink);color-scheme:light}
+.ardosia{--line:#4d5a72;--soft:#c3cbd8;background:#263042}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 body{margin:0;background:linear-gradient(#c6ff3d0b 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#c6ff3d0b 1px,transparent 1px) 0 0/48px 48px,var(--bg);color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -73,25 +74,33 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px}
 .tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ctl{position:absolute;inset:auto 0 0;padding:44px 8px 8px;color:#f2f5f9;background:linear-gradient(#06080c00,#06080ce0 55%);pointer-events:none}
 .ctl>*{pointer-events:auto}
-.ctl button{height:44px;border:0;border-radius:6px;background:#06080c8c;color:inherit;display:grid;place-items:center;padding:0}
+.ctl button{position:relative;width:34px;height:32px;border:0;border-radius:6px;background:#06080c8c;color:inherit;display:grid;place-items:center;padding:0}
+.ctl button::after{content:"";position:absolute;inset:-6px -3px}
 .ctl button:hover{background:#263042}
-.ctl svg{width:22px;height:22px}
-.bot{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px}
-.ctl .play{background:var(--lime);color:#06080c}.ctl .play:hover{background:#d6ff72}
+.ctl svg{width:18px;height:18px}
+.bot{display:flex;gap:6px}
+.ctl .mudo{margin-left:auto}
+.ctl .play{width:42px;background:#c6ff3db3;color:#06080c}.ctl .play:hover{background:var(--lime)}
 .ctl .b,.tocando .ctl .a{display:none}.tocando .ctl .play .b,.comsom .ctl .mudo .b{display:block}.comsom .ctl .mudo .a{display:none}.ctl .mudo .a{display:block}
 .linha{display:flex;align-items:center;gap:8px;padding:0 4px;visibility:hidden;font:500 13px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .ativo .linha{visibility:visible}
-.linha input{flex:1;height:32px;margin:0;accent-color:var(--lime);cursor:pointer}
+.linha input{flex:1;height:28px;margin:0;accent-color:var(--lime);cursor:pointer}
 .ctl :focus-visible{outline-offset:1px}
 #fila strong{display:flex;justify-content:space-between;gap:12px;font:600 19px/1.25 "Space Grotesk",sans-serif;margin-top:14px}
 #fila time{font:400 15px/1.6 Inter,sans-serif;color:var(--soft)}
 #fila small{display:block;font-size:15.5px;line-height:1.45;color:var(--soft);margin-top:4px}
 
-.grupo{margin-top:48px}
-.grupo>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;border-top:1px solid var(--line);padding-top:16px}
+#grupos{margin-top:36px;border-bottom:1px solid var(--line)}
+.grupo,.grupo:first-child{border:0;border-top:1px solid var(--line)}
+.grupo summary{justify-content:flex-start;flex-wrap:wrap;gap:4px 20px;min-height:76px;padding-right:40px;position:relative}
+.grupo summary:hover{text-decoration:none}.grupo summary:hover h3{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.grupo summary::after{position:absolute;right:4px;top:29px}
 .grupo h3{font-size:24px}
-.grupo>div:first-child span{color:var(--soft);font-size:16px}
-.grade{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 16px;margin-top:20px}
+.grupo summary span{color:var(--soft);font:400 16px/1.4 Inter,sans-serif;margin-left:auto}
+.grupo summary b{font:600 15px/1.4 Inter,sans-serif;color:var(--lime)}
+.grupo[open] .grade{animation:surge .3s ease-out}
+@keyframes surge{from{opacity:0;transform:translateY(-8px)}}
+.grade{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 16px;padding:8px 0 36px}
 .fmt{display:block;cursor:pointer;position:relative}
 .fmt input{position:absolute;top:10px;right:10px;z-index:1;appearance:none;width:30px;height:30px;margin:0;border-radius:6px;background:#06080cb8;border:2px solid #f2f5f9;display:grid;place-items:center;cursor:pointer}
 .fmt input:checked{background:var(--lime);border-color:var(--lime)}
@@ -125,10 +134,14 @@ legend{font:600 20px/1.2 "Space Grotesk",sans-serif;padding:0;margin-bottom:12px
 .conta .btn{width:100%;margin-top:20px}
 .miudo{font-size:15px;color:var(--soft);margin-top:14px}
 
-.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:44px;border-top:3px solid var(--ink)}
-.passos div{padding:22px 28px 0 0;position:relative}
-.passos div+div{padding-left:28px}
-.passos div+div::before{content:"";position:absolute;left:0;top:-14px;width:3px;height:25px;background:var(--ink);transform:rotate(28deg)}
+.passos{--p:0;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:44px;padding-top:10px}
+.trilho{position:absolute;inset:0 0 auto;height:10px;border-radius:3px;background:#06080c;overflow:hidden}
+.trilho::after{content:"";position:absolute;inset:0;background:var(--lime);transform:scaleX(var(--p));transform-origin:0 0;transition:transform .25s ease-out}
+.passos section{padding:24px 28px 0 0;position:relative}
+.passos section+section{padding-left:28px}
+.passos section+section::before{content:"";position:absolute;left:0;top:-14px;width:5px;height:18px;background:#f2f5f9;transform:rotate(28deg)}
+.passos h3,.passos p{opacity:.45;transition:opacity .3s}
+.passos .on h3,.passos .on p{opacity:1}
 .passos p{color:var(--soft);margin-top:8px}
 .duv{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:28px clamp(28px,5vw,72px);align-items:start}
 details{border-bottom:1px solid var(--line)}
@@ -160,8 +173,10 @@ footer{border-top:1px solid var(--line);padding:24px max(24px,calc((100vw - 1180
  .conta{grid-template-columns:minmax(0,1fr)}
  .grade{gap:24px 14px}
  .barra{gap:12px;padding-left:16px}.barra span{display:none}.barra strong{margin-right:auto;font-size:22px;white-space:nowrap}.barra small{display:block;font-size:14px}.barra .btn{padding-left:18px;padding-right:18px}
- .passos{border-top:0;gap:26px}.passos div,.passos div+div{padding:0 0 0 20px;border-left:3px solid var(--ink)}
- .passos div+div::before{display:none}
+ .grupo summary span{width:100%;margin:0}
+ .passos{gap:30px;padding:0 0 0 30px}.passos section,.passos section+section{padding:0}
+ .trilho{inset:0 auto 0 0;width:10px;height:auto}.trilho::after{transform:scaleY(var(--p))}
+ .passos section+section::before{left:-34px;top:-24px;width:18px;height:5px;transform:rotate(-28deg)}
  .setas{display:none}
  header{gap:18px}
  footer span{width:100%}
@@ -169,7 +184,7 @@ footer{border-top:1px solid var(--line);padding:24px max(24px,calc((100vw - 1180
 @media(max-width:600px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.logo span{display:none}}
 @media(min-width:600px) and (max-width:760px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px}.hero h1{font-size:34px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grupo[open] .grade{animation:none}.trilho::after{transition:none}}
 </style>
 </head>
 <body data-page="a">
@@ -197,7 +212,7 @@ footer{border-top:1px solid var(--line);padding:24px max(24px,calc((100vw - 1180
   <video id="fonte" src="/midia/l/compara.mp4" muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>
 </section>
 
-<section class="faixa claro" id="videos">
+<section class="faixa ardosia" id="videos">
   <div class="topo"><div><h2>Vídeos que a gente editou</h2><p class="sub">Dê o play em qualquer um para assistir inteiro, com som, aqui mesmo.</p></div>
   <div class="setas"><button type="button" id="ant" aria-label="Vídeos anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" id="prox" aria-label="Próximos vídeos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
   <div id="fila" tabindex="0" role="region" aria-label="Vídeos editados"></div>
@@ -205,7 +220,7 @@ footer{border-top:1px solid var(--line);padding:24px max(24px,calc((100vw - 1180
 
 <section class="faixa" id="preco">
   <h2>Escolha a edição e veja o preço</h2>
-  <p class="sub">Todo vídeo já vem com cortes, pausas removidas, legenda simples, ajuste de áudio e enquadramento. Toque nos formatos que você quer somar.</p>
+  <p class="sub">Todo vídeo já vem com cortes, pausas removidas, legenda simples, ajuste de áudio e enquadramento. Abra um tópico e toque nos formatos que você quer somar.</p>
   <div id="catalogo">
     <div id="grupos"></div>
     <div class="barra"><strong id="bvalor"></strong><span id="bitens"></span><a class="btn" href="#pacotes">Ver pacotes</a></div>
@@ -228,10 +243,11 @@ footer{border-top:1px solid var(--line);padding:24px max(24px,calc((100vw - 1180
 
 <section class="faixa claro" id="como">
   <h2>Do celular ao vídeo pronto</h2>
-  <div class="passos">
-    <div><h3>Você envia</h3><p>Suba até 6 minutos de gravação, a logo e as referências. Escreva em uma frase como quer o resultado. Funciona pelo celular.</p></div>
-    <div><h3>A gente edita e confere</h3><p>Montamos a edição que você escolheu. Antes de liberar, uma pessoa da equipe revisa o vídeo.</p></div>
-    <div><h3>Você baixa e posta</h3><p>Em até 48 horas o vídeo aparece na sua conta, e avisamos no seu WhatsApp.</p></div>
+  <div class="passos" id="passos">
+    <span class="trilho" aria-hidden="true"></span>
+    <section><h3>Você envia</h3><p>Suba até 6 minutos de gravação, a logo e as referências. Escreva em uma frase como quer o resultado. Funciona pelo celular.</p></section>
+    <section><h3>A gente edita e confere</h3><p>Montamos a edição que você escolheu. Antes de liberar, uma pessoa da equipe revisa o vídeo.</p></section>
+    <section><h3>Você baixa e posta</h3><p>Em até 48 horas o vídeo aparece na sua conta, e avisamos no seu WhatsApp.</p></section>
   </div>
 </section>
 
@@ -311,6 +327,13 @@ $('fila').onkeydown=e=>{if(e.target!==$('fila'))return;const d={ArrowLeft:-1,Arr
  addEventListener('pointerup',solta);addEventListener('pointercancel',solta);
  F.addEventListener('click',e=>{if(andou){e.stopPropagation();e.preventDefault();andou=false}},true)}
 
+/* a barra de "Do celular ao vídeo pronto" enche conforme a rolagem; cada etapa acende quando o verde chega nela */
+{const B=$('passos'),et=[...B.querySelectorAll('section')];let pede=0;
+ const enche=()=>{pede=0;const r=B.getBoundingClientRect(),h=innerHeight,alto=innerWidth<=760?r.height:0,p=Math.min(1,Math.max(0,(h*.82-r.top)/(h*.5+alto*.6)));
+  B.style.setProperty('--p',p.toFixed(3));et.forEach((e,i)=>e.classList.toggle('on',p>i/3+.02))};
+ const quando=()=>{pede||=requestAnimationFrame(enche)};
+ addEventListener('scroll',quando,{passive:true});addEventListener('resize',quando);enche()}
+
 /* player no próprio card: parado mostra um trecho mudo em loop; no play entra o vídeo inteiro, com som. Só um toca por vez */
 let semsom=false;
 const tempo=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -371,7 +394,7 @@ const GRUPOS=[
   ['holofote','f-holofote','Holofote','Fundo escuro e luz só em quem fala.',110],
   ['animacao','st','Animação sob medida','Uma sequência criada para o seu tema.',110]]}];
 let PAC=(window.LP_CONFIG?.pacotes||[]).map(p=>[p.creditos,p.preco,p.id]);
-$('grupos').innerHTML=GRUPOS.map((g,i)=>`<div class="grupo"><div><h3>${g.n}</h3><span>${g.t}</span></div><div class="grade">${g.f.map(([id,v,n,d,c],k)=>`<label class="fmt"><input type="checkbox" id="op-${id}" data-g="${i}" data-k="${k}"${id==='tela'?' checked':''}><span class="tela"><video src="/midia/l/${v}.mp4" poster="/midia/p/${v}.jpg" muted playsinline preload="none"></video></span><b>${n}</b><small>${d}</small>${c&&c<110?`<em>+${cr(c)} crédito</em>`:''}</label>`).join('')}</div></div>`).join('');
+$('grupos').innerHTML=GRUPOS.map((g,i)=>`<details class="grupo"><summary><h3>${g.n}</h3><b></b><span>${g.t}</span></summary><div class="grade">${g.f.map(([id,v,n,d,c],k)=>`<label class="fmt"><input type="checkbox" id="op-${id}" data-g="${i}" data-k="${k}"><span class="tela"><video src="/midia/l/${v}.mp4" poster="/midia/p/${v}.jpg" muted playsinline preload="none"></video></span><b>${n}</b><small>${d}</small>${c&&c<110?`<em>+${cr(c)} crédito</em>`:''}</label>`).join('')}</div></details>`).join('');
 const pacs=()=>$('pacs').innerHTML=PAC.map(([q,p])=>`<label class="pac"><input type="radio" name="pac" id="pac-${q}" value="${q}"${q==10?' checked':''}><b>${q} crédito${q>1?'s':''}</b><b>R$ ${p.toLocaleString('pt-BR')}</b><span></span></label>`).join('');
 pacs();
 
@@ -400,6 +423,7 @@ const conta=()=>{
  const it=[['Corte, legenda simples e áudio',100]], nomes=[];
  GRUPOS.forEach((g,i)=>{
   const m=[...document.querySelectorAll(`#grupos input[data-g="${i}"]:checked`)].map(e=>g.f[e.dataset.k]); nomes.push(...m.map(f=>f[2]));
+  document.querySelectorAll('.grupo summary b')[i].textContent=m.length?m.length+(m.length>1?' escolhidos':' escolhido'):'';
   if(g.b){for(let k=0;k<m.length;k+=3)it.push([m.slice(k,k+3).map(f=>f[2]).join(', '),g.b])}
   else{const vis={};m.forEach(f=>{const j=f[5]&&vis[f[5]];if(j)j[0]+=', '+f[2];else{const x=[f[2],f[4]];it.push(x);if(f[5])vis[f[5]]=x}})}});
  const t=it.reduce((s,x)=>s+x[1],0), q=+document.querySelector('[name=pac]:checked').value, p=PAC.find(x=>x[0]===q)[1], cabe=q*100>=t, pl=t>=200?'s':'';
@@ -416,7 +440,7 @@ fetch('/api/pacotes').then(r=>r.ok?r.json():null).then(d=>{
  const custo=id=>d.catalogo?.adicionais.find(a=>a.id===id)?.custo;
  GRUPOS.forEach((g,i)=>{if(!i)g.f.forEach(f=>f[4]=custo(NOPEDIDO[f[0]])??f[4]);else if(g.b)g.b=custo(DOGRUPO[i])??g.b;else g.f.forEach(f=>f[4]=custo(DOGRUPO[i])??f[4])});
  document.querySelectorAll('#grupos input').forEach(e=>{const g=GRUPOS[e.dataset.g],em=e.closest('label').querySelector('em');if(em)em.textContent=`+${cr(g.f[e.dataset.k][4])} crédito`});
- [1,2,3].forEach(i=>{const g=GRUPOS[i],t=document.querySelectorAll('.grupo>div:first-child span')[i];t.textContent=g.b?`Até 3 por +${cr(g.b)} crédito`:`+${cr(g.f[0][4])} crédito cada`});
+ [1,2,3].forEach(i=>{const g=GRUPOS[i],t=document.querySelectorAll('.grupo summary span')[i];t.textContent=g.b?`Até 3 por +${cr(g.b)} crédito`:`+${cr(g.f[0][4])} crédito cada`});
  if(d.pacotes?.length){const q=+document.querySelector('[name=pac]:checked').value;PAC=d.pacotes.map(p=>[p.creditos,p.preco,p.id]);pacs();
   const s=$('pac-'+q)||document.querySelector('[name=pac]');s.checked=true;
   const dez=PAC.find(p=>p[0]===10);if(dez){const v=dez[1]/10;$('apartir').textContent='R$ '+(Number.isInteger(v)?v:br(v))}}

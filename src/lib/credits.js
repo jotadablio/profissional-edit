@@ -4,7 +4,7 @@ import { nowIso, randomId } from './db.js';
 // Formato da variável PACOTES: "1:1:59,10:10:490"  (id:créditos:preço). Créditos inteiros aqui;
 // no banco tudo é guardado em centésimos de crédito (1 crédito = 100).
 export function packages(env = {}) {
-  const raw = env.PACOTES || '1:1:59,10:10:490,20:20:860,30:30:1140,50:50:1700,100:100:3000';
+  const raw = env.PACOTES || '1:1:59,10:10:490,20:20:860,30:30:1140,50:50:1700,100:100:2990';
   return raw.split(',').map(s => s.trim()).filter(Boolean).map(s => {
     const [id, creditos, preco] = s.split(':');
     return { id: String(id), creditos: Number(creditos), preco: Number(preco) };

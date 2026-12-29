@@ -11,6 +11,6 @@ window.LP_CONFIG = {
     { id: '20', creditos: 20, preco: 860 },
     { id: '30', creditos: 30, preco: 1140 },
     { id: '50', creditos: 50, preco: 1700 },
-    { id: '100', creditos: 100, preco: 3000 }
+    { id: '100', creditos: 100, preco: 2990 }
   ]
 };
