@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#06080C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
@@ -95,8 +95,8 @@
       ? '<a class="btn sm" style="align-self:flex-start" href="/api/conta/pedidos/baixar?id=' + encodeURIComponent(p.id) + '">Baixar vídeo editado</a><span class="mono">Disponível até ' + PE.dateTime(p.entrega.expiraEm) + '</span>'
       : '<span class="mono">' + (p.status === 'recebido' || p.status === 'em_edicao' ? 'O vídeo editado aparece aqui quando ficar pronto.' : p.status === 'entregue' ? 'O vídeo editado já foi apagado.' : '—') + '</span>';
     return '<details' + (p.status === 'entregue' && p.entrega ? ' open' : '') + ' style="border-top:1px solid var(--line2);padding-top:8px"><summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)">Pasta do pedido · ' + (linhas.length + (p.entrega ? 1 : 0)) + ' arquivo(s)</summary>' +
-      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><span class="mono" style="color:var(--acc)">ENVIADOS POR VOCÊ</span>' + (linhas.join('') || '<span class="mono">—</span>') +
-      '<span class="mono" style="color:var(--acc);margin-top:6px">EDITADO PELA EQUIPE</span>' + pronto + '</div></details>';
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><span class="mono" style="color:var(--acc)">Enviados por você</span>' + (linhas.join('') || '<span class="mono">—</span>') +
+      '<span class="mono" style="color:var(--acc);margin-top:6px">Editado pela equipe</span>' + pronto + '</div></details>';
   }
 
   function render() {

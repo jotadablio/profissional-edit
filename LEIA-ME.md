@@ -20,7 +20,7 @@ Hospedagem: Cloudflare Workers (grátis), com D1 (banco de dados) e R2 (vídeos)
 ```
 public/
   a/index.html               opção A: a página inicial, com vídeos reais no fundo, antes e depois e catálogo de formatos
-  midia/                     vídeos da opção A: fundo/ (raias), l/ (trechos em loop), p/ (capas), v/ (vídeos completos)
+  midia/                     vídeos da opção A: l/ (trechos em loop), p/ (capas), v/ (vídeos completos)
   b/index.html               opção B: mesma identidade (preto, verde e branco), outra estrutura e outro texto
   _redirects                 qual opção (A ou B) aparece na página inicial: uma linha
   montar/                    monta o vídeo (formato, tipo, adicionais, fonte, cor), prévia, total de créditos e pacote recomendado
@@ -76,7 +76,7 @@ wrangler.jsonc               configuração e valores públicos
 ## Vídeos da opção A
 
 - Tudo está em `public/a/index.html`. A lista `VID` é o carrossel "Vídeos que a gente editou"; `GRUPOS` são os formatos.
-- Para trocar um vídeo de fundo, use um MP4 (432x768, sem som, 6 a 9 segundos) e um JPG de mesmo nome em `public/midia/fundo/`. O navegador guarda os vídeos por 1 dia; com um nome novo a troca aparece na hora.
+- O carrossel toca no próprio card: parado, mostra o trecho mudo de `l/`; no play, entra o vídeo inteiro de `v/`, com som. O navegador guarda os vídeos por 1 dia; com um nome novo a troca aparece na hora.
 - Preços e pacotes vêm de `/api/pacotes`. O botão "Montar este vídeo" salva os formatos e o cliente continua em `/montar/`.
 
 ## Vídeos de exemplo dos modelos (/montar/ e opção B)

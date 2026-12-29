@@ -21,7 +21,7 @@
 .claro{--ink:#06080c;--soft:#465062;--line:#cbd3de;background:#f2f5f9;color:var(--ink);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:linear-gradient(#c6ff3d0b 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#c6ff3d0b 1px,transparent 1px) 0 0/48px 48px,var(--bg);color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(36px,4.7vw,62px)}
 h2{font-size:clamp(30px,3.6vw,46px)}
@@ -67,12 +67,22 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px}
 .setas svg{width:22px}
 #fila{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px max(24px,calc((100vw - 1180px)/2)) 12px;margin-inline:calc(-1*max(24px,calc((100vw - 1180px)/2)));scroll-padding-inline:max(24px,calc((100vw - 1180px)/2));scrollbar-width:thin}
 #fila.puxa{scroll-snap-type:none;cursor:grabbing;user-select:none}
-#fila button{flex:0 0 clamp(216px,22vw,276px);scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;display:block}
+#fila article{flex:0 0 clamp(236px,22vw,276px);scroll-snap-align:start}
+#fila .tela video{cursor:pointer}
 .tela{position:relative;display:block;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#10151e}
 .tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tela i{position:absolute;left:12px;bottom:12px;width:44px;height:44px;border-radius:6px;background:#06080cd9;color:#f2f5f9;display:grid;place-items:center}
-.tela i svg{width:18px}
-#fila button:hover i{background:var(--lime);color:#06080c}
+.ctl{position:absolute;inset:auto 0 0;padding:44px 8px 8px;color:#f2f5f9;background:linear-gradient(#06080c00,#06080ce0 55%);pointer-events:none}
+.ctl>*{pointer-events:auto}
+.ctl button{height:44px;border:0;border-radius:6px;background:#06080c8c;color:inherit;display:grid;place-items:center;padding:0}
+.ctl button:hover{background:#263042}
+.ctl svg{width:22px;height:22px}
+.bot{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px}
+.ctl .play{background:var(--lime);color:#06080c}.ctl .play:hover{background:#d6ff72}
+.ctl .b,.tocando .ctl .a{display:none}.tocando .ctl .play .b,.comsom .ctl .mudo .b{display:block}.comsom .ctl .mudo .a{display:none}.ctl .mudo .a{display:block}
+.linha{display:flex;align-items:center;gap:8px;padding:0 4px;visibility:hidden;font:500 13px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.ativo .linha{visibility:visible}
+.linha input{flex:1;height:32px;margin:0;accent-color:var(--lime);cursor:pointer}
+.ctl :focus-visible{outline-offset:1px}
 #fila strong{display:flex;justify-content:space-between;gap:12px;font:600 19px/1.25 "Space Grotesk",sans-serif;margin-top:14px}
 #fila time{font:400 15px/1.6 Inter,sans-serif;color:var(--soft)}
 #fila small{display:block;font-size:15.5px;line-height:1.45;color:var(--soft);margin-top:4px}
@@ -136,32 +146,7 @@ details p{color:var(--soft);max-width:60ch;padding:0 44px 22px 0}
 .fim dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--line);padding:24px max(24px,calc((100vw - 1180px)/2));display:flex;flex-wrap:wrap;gap:8px 28px;color:var(--soft);font-size:15px;align-items:center}
 
-dialog{border:0;padding:0;background:none;color:#f2f5f9;max-width:none;max-height:none;margin:auto}
-dialog::backdrop{background:#030406e8}
-dialog video{display:block;height:min(82vh,calc((100vw - 32px)*16/9));aspect-ratio:9/16;border-radius:10px;background:#000}
-dialog div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px;font-weight:600}
-dialog button{background:#0c1017;border:1px solid #263042;border-radius:6px;min-height:44px;padding:0 18px}
-
-/* raias de vídeo no fundo, inclinadas no ângulo da logo */
-.comfundo{position:relative;isolation:isolate;overflow:hidden}
-.fundo{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#06080c}
-.raias{position:absolute;inset:0 -8vw;display:flex;gap:12px;transform:skewX(-9deg)}
-.raia{position:relative;flex:1 1 0;overflow:hidden;background:#10151e}
-.raia video{position:absolute;top:0;left:-32%;width:164%;height:100%;object-fit:cover;transform:skewX(9deg)}
-.fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(#06080ccc,#06080c00 22%,#06080c00 74%,#06080c),linear-gradient(90deg,#06080cf5 0,#06080cdb 38%,#06080c80 58%,#06080c7a)}
-.fim .fundo::after{background:linear-gradient(#06080c,#06080c00 26%,#06080c00 74%,#06080c),linear-gradient(90deg,#06080cf2 0,#06080cc7 50%,#06080cd9)}
-.comfundo .sub,.comfundo .preco,.comfundo .pe,.comfundo figcaption,.comfundo dt{color:#d3dae5}
-.comfundo .pe span,.comfundo figcaption{text-shadow:0 1px 8px #000,0 0 2px #000}
-.corte canvas{box-shadow:0 18px 50px #000a}
-.comfundo .som{background:#06080cb8}
-.pausa{position:absolute;right:16px;bottom:14px;width:44px;height:44px;border-radius:6px;border:1px solid #ffffff40;background:#06080cb8;display:grid;place-items:center;padding:0}
-.pausa:hover{border-color:#f2f5f9}
-.pausa svg{width:18px}
-.pausa .ir,.parado .pausa .pa{display:none}.parado .pausa .ir{display:block}
-
-@media(max-width:1300px){.hero{padding-bottom:76px}}
 @media(max-width:980px){
- .raia:nth-child(n+4){display:none}
  header nav{display:none}
  .grade{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
@@ -180,10 +165,6 @@ dialog button{background:#0c1017;border:1px solid #263042;border-radius:6px;min-
  .setas{display:none}
  header{gap:18px}
  footer span{width:100%}
- .hero .raia:not(:nth-child(2),:nth-child(3)),.fim .raia:nth-child(n+3){display:none}
- .fundo::after{background:linear-gradient(#06080cd9,#06080cd1 60%,#06080c)}
- .fim .fundo::after{background:linear-gradient(#06080c,#06080ccc 30%,#06080cd9 75%,#06080c)}
- .hero{padding-bottom:72px}.fim{padding-bottom:84px}
 }
 @media(max-width:600px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.logo span{display:none}}
@@ -201,8 +182,7 @@ dialog button{background:#0c1017;border:1px solid #263042;border-radius:6px;min-
 </header>
 
 <main id="topo">
-<section class="faixa hero comfundo">
-  <div class="fundo" aria-hidden="true"><div class="raias"><div class="raia"><video src="/midia/fundo/quintal.mp4" poster="/midia/fundo/quintal.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/desafio.mp4" poster="/midia/fundo/desafio.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/corrida.mp4" poster="/midia/fundo/corrida.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/kr.mp4" poster="/midia/fundo/kr.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/doddle.mp4" poster="/midia/fundo/doddle.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div></div></div>
+<section class="faixa hero">
   <div>
     <h1><span id="h1a">Você grava no celular.</span> <span id="h1b">A gente entrega pronto para postar.</span></h1>
     <p class="sub" id="sub">Cortes, legendas, animações e som, do jeito da sua marca. Uma pessoa confere cada vídeo, e ele volta para você em até 48 horas.</p>
@@ -215,11 +195,10 @@ dialog button{background:#0c1017;border:1px solid #263042;border-radius:6px;min-
     <div class="pe"><span>Vídeo da Polus, a mesma fala nos dois.</span><button class="som" id="som" type="button" aria-pressed="false">Ouvir</button></div>
   </div>
   <video id="fonte" src="/midia/l/compara.mp4" muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>
-  <button class="pausa" type="button" aria-label="Pausar vídeos de fundo"><svg class="pa" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><svg class="ir" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg></button>
 </section>
 
 <section class="faixa claro" id="videos">
-  <div class="topo"><div><h2>Vídeos que a gente editou</h2><p class="sub">Toque em qualquer um para assistir inteiro, com som.</p></div>
+  <div class="topo"><div><h2>Vídeos que a gente editou</h2><p class="sub">Dê o play em qualquer um para assistir inteiro, com som, aqui mesmo.</p></div>
   <div class="setas"><button type="button" id="ant" aria-label="Vídeos anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" id="prox" aria-label="Próximos vídeos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
   <div id="fila" tabindex="0" role="region" aria-label="Vídeos editados"></div>
 </section>
@@ -272,18 +251,14 @@ dialog button{background:#0c1017;border:1px solid #263042;border-radius:6px;min-
   </div>
 </section>
 
-<section class="faixa fim comfundo">
-  <div class="fundo" aria-hidden="true"><div class="raias"><div class="raia"><video src="/midia/fundo/quintal2.mp4" poster="/midia/fundo/quintal2.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/provas.mp4" poster="/midia/fundo/provas.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/polus.mp4" poster="/midia/fundo/polus.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/desafio.mp4" poster="/midia/fundo/desafio.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div><div class="raia"><video src="/midia/fundo/eixao.mp4" poster="/midia/fundo/eixao.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div></div></div>
+<section class="faixa fim" style="border-top:1px solid var(--line)">
   <div><h2>Já tem um vídeo gravado?</h2><p class="sub">Escolha a edição, envie o arquivo e receba pronto em até 48 horas.</p><a class="btn" href="/montar/" data-montar>Montar meu vídeo</a></div>
   <dl>
     <div><dt>E-mail</dt><dd><a href="mailto:suporte@profissionaledit.com">suporte@profissionaledit.com</a></dd></div>
   </dl>
-  <button class="pausa" type="button" aria-label="Pausar vídeos de fundo"><svg class="pa" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><svg class="ir" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg></button>
 </section>
 </main>
 <footer><span style="margin-right:auto">Profissional Edit. Este site não é afiliado ao Facebook nem à Meta Platforms, Inc.</span><a class="elo" href="/termos/">Termos de uso</a><a class="elo" href="/privacidade/">Privacidade</a></footer>
-
-<dialog id="player" aria-label="Vídeo"><div><span id="nome"></span><button type="button" id="fechar">Fechar</button></div><video controls playsinline></video></dialog>
 
 <script>
 window.LP_COPY = {
@@ -315,38 +290,43 @@ const VID=[
  ['c3','c3','SporTickets','0:17','Título atrás da pessoa e página do Instagram montada na tela.'],
  ['q1','q1','Quintal','1:12','Legenda dinâmica e lista que vai sendo marcada.'],
  ['c5','c5','SporTickets','0:19','Lista de serviços, perfil e parceiros animados em tela cheia.']];
-$('fila').innerHTML=VID.map(([l,v,n,t,d],i)=>`<button type="button" data-i="${i}" aria-label="Assistir: ${n}. ${d}"><span class="tela"><video src="/midia/l/${l}.mp4" poster="/midia/p/${l}.jpg" muted loop playsinline preload="none"></video><i><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 2v16l13-8z"/></svg></i></span><strong>${n}<time>${t}</time></strong><small>${d}</small></button>`).join('');
+const S=(c,d)=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, CINCO='<text x="12" y="16" text-anchor="middle" font-size="8.5" font-weight="700" font-family="Inter,sans-serif" fill="currentColor" stroke="none">5</text>', FALA='<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/>';
+$('fila').innerHTML=VID.map(([l,v,n,t,d],i)=>`<article data-i="${i}" aria-label="${n}. ${d}"><div class="tela"><video src="/midia/l/${l}.mp4" poster="/midia/p/${l}.jpg" muted loop playsinline preload="none"></video><div class="ctl"><div class="linha"><input type="range" min="0" max="100" step=".1" value="0" aria-label="Posição do vídeo"><span>0:00</span></div><div class="bot"><button type="button" class="play" aria-label="Tocar">${S('a','<path d="M7 4v16l13-8z" fill="currentColor"/>')}${S('b','<path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/>')}</button><button type="button" class="volta" aria-label="Voltar 5 segundos">${S('','<path d="M4 4v5h5M4.6 9A8.5 8.5 0 1 1 3.5 13"/>'+CINCO)}</button><button type="button" class="avanca" aria-label="Avançar 5 segundos">${S('','<path d="M20 4v5h-5M19.4 9A8.5 8.5 0 1 0 20.5 13"/>'+CINCO)}</button><button type="button" class="mudo" aria-label="Ligar o som">${S('a',FALA+'<path d="m16 9 5 6M21 9l-5 6"/>')}${S('b',FALA+'<path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>')}</button></div></div></div><strong>${n}<time>${t}</time></strong><small>${d}</small></article>`).join('');
 
 const roda=v=>{if(!calmo)v.play().catch(()=>{})};
-const olho=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?roda(e.target):e.target.pause()),{threshold:.35});
+const olho=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:on})=>{if(!on)v.pause();else if(!v.closest('.ativo'))roda(v)}),{threshold:.35});
 document.querySelectorAll('#fila video').forEach(v=>olho.observe(v));
 
 const passo=d=>$('fila').scrollBy({left:d*($('fila').firstElementChild.offsetWidth+20)*2,behavior:calmo?'auto':'smooth'});
 $('ant').onclick=()=>passo(-1); $('prox').onclick=()=>passo(1);
-$('fila').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();passo(d)}};
+$('fila').onkeydown=e=>{if(e.target!==$('fila'))return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();passo(d)}};
 
 /* arrastar com o mouse; no celular a rolagem com o dedo já é nativa */
 {const F=$('fila');let x0=null,s0=0,andou=false;
  F.ondragstart=e=>e.preventDefault();
- F.addEventListener('pointerdown',e=>{andou=false;if(e.pointerType==='mouse'&&e.button===0){x0=e.clientX;s0=F.scrollLeft}});
+ F.addEventListener('pointerdown',e=>{andou=false;if(e.pointerType==='mouse'&&e.button===0&&!e.target.closest('input')){x0=e.clientX;s0=F.scrollLeft}});
  addEventListener('pointermove',e=>{if(x0===null)return;const d=e.clientX-x0;if(!andou&&Math.abs(d)<6)return;andou=true;F.classList.add('puxa');F.scrollLeft=s0-d});
  const solta=e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(!andou)return;F.classList.remove('puxa');
   const w=F.firstElementChild.offsetWidth+20,n=Math.round((s0-d)/w+(Math.abs(d)>40&&Math.abs(d)<w/2?-Math.sign(d)*.5:0));F.scrollTo({left:s0-d,behavior:'instant'});F.scrollTo({left:n*w,behavior:calmo?'auto':'smooth'})};
  addEventListener('pointerup',solta);addEventListener('pointercancel',solta);
  F.addEventListener('click',e=>{if(andou){e.stopPropagation();e.preventDefault();andou=false}},true)}
 
-const P=$('player'), pv=P.querySelector('video');
-$('fila').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=VID[b.dataset.i];calar();$('nome').textContent=x[2];pv.src='/midia/v/'+x[1]+'.mp4';P.showModal();pv.play().catch(()=>{})};
-$('fechar').onclick=()=>P.close(); P.onclick=e=>{if(e.target===P)P.close()}; P.onclose=()=>{pv.pause();pv.removeAttribute('src');pv.load()};
-
-/* fundo: só toca na tela, depois que a página carregou, e respeita a pausa do visitante */
-let parado=calmo||!!navigator.connection?.saveData; const nofundo=new Set();
-const fundos=[...document.querySelectorAll('.raia video')], toca=v=>v.play().catch(()=>{});
-const estado=()=>document.querySelectorAll('.comfundo').forEach(s=>{s.classList.toggle('parado',parado);s.querySelector('.pausa').setAttribute('aria-label',parado?'Tocar vídeos de fundo':'Pausar vídeos de fundo')});
-const of=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:on})=>{if(on){nofundo.add(v);if(!parado)toca(v)}else{nofundo.delete(v);v.pause()}}));
-const liga=()=>fundos.forEach(v=>of.observe(v));
-document.readyState==='complete'?liga():addEventListener('load',liga);
-document.querySelectorAll('.pausa').forEach(b=>b.onclick=()=>{parado=!parado;estado();nofundo.forEach(v=>parado?v.pause():toca(v))}); estado();
+/* player no próprio card: parado mostra um trecho mudo em loop; no play entra o vídeo inteiro, com som. Só um toca por vez */
+let semsom=false;
+const tempo=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const paraOutros=c=>document.querySelectorAll('#fila .ativo').forEach(o=>{if(o!==c)o.querySelector('video').pause()});
+document.querySelectorAll('#fila article').forEach(c=>{
+ const v=c.querySelector('video'),q=s=>c.querySelector(s),barra=q('input'),ativo=()=>c.classList.contains('ativo');
+ const toca=()=>{calar();paraOutros(c);v.play().catch(()=>{})};
+ const abre=()=>{c.classList.add('ativo');v.loop=false;v.muted=semsom;v.preload='auto';v.src='/midia/v/'+VID[c.dataset.i][1]+'.mp4';toca()};
+ const alterna=()=>{if(!ativo())abre();else if(v.paused)toca();else v.pause()};
+ const pula=s=>{if(!ativo())return abre();if(v.duration)v.currentTime=Math.min(v.duration,Math.max(0,v.currentTime+s))};
+ const pinta=()=>{const on=ativo()&&!v.paused,som=ativo()&&!v.muted;c.classList.toggle('tocando',on);c.classList.toggle('comsom',som);q('.play').setAttribute('aria-label',on?'Pausar':'Tocar');q('.mudo').setAttribute('aria-label',som?'Tirar o som':'Ligar o som')};
+ v.onclick=q('.play').onclick=alterna; q('.volta').onclick=()=>pula(-5); q('.avanca').onclick=()=>pula(5);
+ q('.mudo').onclick=()=>{if(!ativo()){semsom=false;return abre()}semsom=v.muted=!v.muted};
+ v.onplay=v.onpause=v.onvolumechange=pinta;
+ v.ontimeupdate=()=>{if(!ativo()||!v.duration)return;barra.value=v.currentTime/v.duration*100;barra.setAttribute('aria-valuetext',tempo(v.currentTime));q('.linha span').textContent=tempo(v.currentTime)};
+ barra.oninput=()=>{if(v.duration)v.currentTime=barra.value/100*v.duration}});
 
 /* antes e depois: um vídeo só, com as duas metades lado a lado, para nunca sair de sincronia */
 const f=$('fonte'), ca=$('antes').getContext('2d'), cd=$('depois').getContext('2d');
@@ -355,7 +335,7 @@ const capa=new Image();capa.onload=()=>{if(f.readyState<2||f.paused)pinta(capa)}
 const laco=()=>{if(f.readyState>1&&!f.paused)pinta(f);f.requestVideoFrameCallback?f.requestVideoFrameCallback(laco):requestAnimationFrame(laco)};laco();
 const vis=new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!calmo||!f.muted)f.play().catch(()=>{})}else{f.pause();calar()}},{threshold:.1});vis.observe($('depois'));
 function calar(){f.muted=true;$('som').textContent='Ouvir';$('som').setAttribute('aria-pressed','false');if(calmo)f.pause()}
-$('som').onclick=()=>{if(f.muted){f.muted=false;f.currentTime=0;f.play().catch(calar);$('som').textContent='Tirar o som';$('som').setAttribute('aria-pressed','true')}else calar()};
+$('som').onclick=()=>{if(f.muted){paraOutros();f.muted=false;f.currentTime=0;f.play().catch(calar);$('som').textContent='Tirar o som';$('som').setAttribute('aria-pressed','true')}else calar()};
 
 /* conta em centésimos de crédito, com a tabela do site atual.
    regra de cada grupo: 'um' soma uma vez, 'tres' cobra um bloco a cada 3, 'cada' soma sempre */
